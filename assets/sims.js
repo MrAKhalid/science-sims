@@ -2,7 +2,7 @@
 // 1. Put the .html file in the right course/unit folder.
 // 2. Add one line to that unit's "sims" list below: { title, file, blurb }.
 // Bump this number whenever a simulation file changes, so browsers load the new copy.
-window.SIMS_VERSION = "202611301030";
+window.SIMS_VERSION = "202611301040";
 
 window.COURSES = {
   sph4u1: {
@@ -18,7 +18,9 @@ window.COURSES = {
         { title: "Spring Energy Challenge", file: "spring-energy-challenge.html", blurb: "Random spring, friction and hill problems at four levels. Solve for the unknown with correct sig digs and units, with hints and worked solutions." },
         { title: "Conservation of Energy in Elastic Collisions", file: "elastic-collision-energy.html", blurb: "A cart hits a cart carrying a spring. Watch kinetic energy turn into elastic potential energy and back, with energy and velocity graphs, max compression, optional track friction, and random practice problems." }
       ]},
-      { id: "fields", name: "Gravitational, Electric, and Magnetic Fields", sims: [] },
+      { id: "fields", name: "Gravitational, Electric, and Magnetic Fields", sims: [
+        { title: "Weighing the Earth: Cavendish and Eratosthenes", file: "weighing-the-earth.html", blurb: "Watch Cavendish's torsion balance from outside his garden shed (walk in and see why he didn't), read the period and shift off the graph to find G, then follow Eratosthenes' shadows to Earth's radius and calculate Earth's mass." }
+      ]},
       { id: "light", name: "The Wave Nature of Light", sims: [] },
       { id: "modern-physics", name: "Revolutions in Modern Physics", sims: [] }
     ]

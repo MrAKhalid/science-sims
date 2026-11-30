@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Weighing the Earth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a classroom lab bench, clear and exact
+   IDEA a scientific plate from an old natural-philosophy text, brought to life
+   PICTURE tab 1 the garden shed cut away with Cavendish at the telescope; tab 2 the sun's parallel rays on a bendable Earth
+   COLOUR white plate, ink, carmine for forces and results, prussian for apparatus; subject colours for wood, grass, sand
+   TYPE Literata display + Literata text
+   LAYOUT laptop: scene left 3/5, balance + telescope stacked right; phone: title, scene, views, controls, graph */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--muted:light-dark(#555c6b,#a0a7b5);--rule:light-dark(#d9dce3,#2b303b);--panel:light-dark(#f4f5f8,#171b23);--red:light-dark(#c1121f,#ff5c66);--blue:light-dark(#0b4f8a,#72b4f2);--lead:light-dark(#6b7280,#8b93a1);--sky:light-dark(#dbe9f4,#18233a);--grass:light-dark(#7aa35a,#2f4a2a);--tree:light-dark(#a9c79a,#24382a);--wood:light-dark(#8a5a32,#7a5030);--woodin:light-dark(#d8b98f,#3b2c20);--plank:light-dark(#b8946a,#4a3828);--roof:light-dark(#5b3a22,#4a2e1b);--glass:light-dark(#e9f4fb,#22303f);--sun:light-dark(#f2a900,#ffc83d);--ray:light-dark(#e8a200,#d9a634);--sand:light-dark(#e3c98f,#8a7146);--sandd:light-dark(#c9a865,#6b5634);--skye:light-dark(#fdf3dc,#1d1a14);--coat:light-dark(#4c5d4f,#6d8371);--skin:light-dark(#e8c4a0,#c9a283);--ivory:light-dark(#f6efdc,#d9d0b8)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1340px;margin:0 auto}
+header.band{padding-bottom:0}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;font-weight:700}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.15;letter-spacing:-.01em;margin:0 0 10px;font-weight:600}
+h3{font-size:18px;margin:0 0 6px;font-weight:600}
+p{margin:0 0 10px}
+.lede{color:var(--muted);max-width:70ch}
+.tabs{display:flex;gap:4px;margin-top:18px;border-bottom:2px solid var(--ink);flex-wrap:wrap}
+.tabs button{font:600 16px Literata,serif;padding:10px 16px;border:2px solid transparent;border-bottom:none;background:none;color:var(--muted);cursor:pointer;border-radius:6px 6px 0 0;margin-bottom:-2px;min-height:44px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink);background:var(--bg)}
+.tabs button:hover{color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px;align-items:stretch}
+.side{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.side .card{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:14px;align-items:center}
+.side h3{grid-column:1/-1;margin:0}
+@media(max-width:900px){.side{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.side .card{grid-template-columns:minmax(0,1fr)}}
+
+.card{border:1px solid var(--rule);border-radius:8px;padding:14px;background:var(--bg)}
+.card.tint{background:var(--panel)}
+.cap{font-size:14px;color:var(--muted);margin:6px 0 0}
+.scene svg{width:100%;height:auto;display:block;border-radius:6px}
+.mini svg{width:100%;height:auto;display:block}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.btn{font:600 15px Literata,serif;min-height:44px;padding:8px 14px;border-radius:6px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--panel)}
+.btn.on{background:var(--ink);color:var(--bg)}
+.btn.warn{border-color:var(--red);color:var(--red)}
+.btn.warn.on{background:var(--red);color:#fff}
+.btn:focus-visible,.tabs button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}
+.seg .btn{border:none;border-radius:0}
+.seg .btn+.btn{border-left:1.5px solid var(--ink)}
+.status{margin-top:12px;padding:10px 14px;border-left:4px solid var(--blue);background:var(--panel);border-radius:0 6px 6px 0}
+.status.bad{border-left-color:var(--red)}
+.fig{position:relative;height:260px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;fill:var(--ink);font-family:Literata,serif}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;margin-right:8px;vertical-align:middle}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:15px;color:var(--muted)}
+input[type=number]{font:16px Literata,serif;padding:8px 10px;border:1.5px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:100%;max-width:11em}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin:10px 0}
+.math{font-size:17px;line-height:1.9;overflow-x:auto}
+.big{font-size:clamp(26px,4vw,36px);font-weight:700;color:var(--red);white-space:nowrap}
+.ok{color:var(--blue);font-weight:600}
+.lock{border:2px dashed var(--red);border-radius:8px;padding:14px;margin-top:12px}
+input[type=range]{width:100%;accent-color:var(--red);height:44px}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-top:10px}
+.ro b{display:block;font-size:26px;color:var(--red);white-space:nowrap}
+.ro span{font-size:14px;color:var(--muted)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.flow{animation:flow 2.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-40}}
+@media(prefers-reduced-motion:reduce){.flow{animation:none}}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+#fs{display:none}
+#hdr #fs:not([hidden]){display:inline-block}
+#hdr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:start}
+#hdr>.lede,#hdr>.tabs{grid-column:1/-1}
+.graphcard{margin-top:16px}
+@media (orientation:landscape) and (min-width:900px){
+.band{padding-block:12px;max-width:1800px}
+header.band{padding-top:12px}
+#hdr{grid-template-columns:auto minmax(0,1fr) auto;align-items:end}
+#hdr h1{font-size:30px;margin:0 0 8px;white-space:nowrap}
+#hdr>.lede{display:none}
+#hdr>.tabs{grid-column:2;grid-row:1;margin:0;border-bottom:none;justify-content:center}
+#hdr #fs{grid-column:3;grid-row:1;margin-bottom:6px}
+#hdr{border-bottom:2px solid var(--ink)}
+.tabs button[aria-selected=true]{border-bottom:2px solid var(--bg);margin-bottom:-2px}
+.stage{height:calc(100svh - var(--hdr,80px) - 24px);min-height:520px;display:grid;grid-template-rows:minmax(0,1.4fr) auto auto minmax(0,1fr);gap:10px}
+.stage .controls .btn{min-height:38px;padding:6px 11px;font-size:14px}
+.stage .controls{gap:6px;font-size:15px}
+.stage .grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;min-height:0}
+.stage .grid>*{min-height:0}
+.stage .card{padding:10px 12px}
+.stage .scene{display:flex;flex-direction:column}
+.stage .scene svg{flex:1 1 0;min-height:0;height:100%}
+.stage .scap{display:none}
+.stage .side{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:12px}
+.stage .side .card{display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.stage .side svg{flex:1 1 0;min-height:0;width:100%;height:100%}
+.stage .side .cap{margin:0;font-size:13px;line-height:1.4}
+.stage .controls{margin:0}
+.stage .status{margin:0;padding:6px 12px;font-size:15px}
+.stage .graphcard{margin:0;display:flex;flex-direction:column;min-height:0}
+.stage .graphcard .fig{flex:1 1 0;height:auto;min-height:110px}
+.stage .graphcard .cap{margin:2px 0 0}
+.stage2{height:calc(100svh - var(--hdr,80px) - 24px);min-height:480px;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr)}
+.stage2>.scene{display:flex;min-height:0}
+.stage2>.scene{padding:0;overflow:hidden;background:linear-gradient(var(--skye) 50%,var(--sand) 50%)}
+.stage2>.scene svg{width:100%;height:100%;border-radius:0}
+.stage2>.tint{overflow:auto}
+}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.tabs button{font-size:15px;padding:8px 10px}}
+</style>
+</head>
+<body>
+
+<header class="band" id="hdr">
+  <h1>Weighing the Earth</h1>
+  <button class="btn" id="fs" hidden>Full screen</button>
+  <p class="lede">To find the mass of the Earth you need two numbers: the gravitational constant G, and the Earth's radius rₑ. Cavendish measured the first in a garden shed in 1798. Eratosthenes had found the second about 2000 years earlier, with sticks and shadows.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-cav" aria-selected="true" data-t="cavendish">1. Cavendish's shed</button>
+    <button role="tab" id="tab-era" aria-selected="false" data-t="eratosthenes">2. Eratosthenes' shadows</button>
+  </div>
+</header>
+
+<main>
+<section id="cavendish" class="band">
+ <div class="stage">
+  <div class="grid">
+    <div class="card scene">
+      <svg id="shed" viewBox="0 0 800 440" role="img" aria-label="Cutaway of a garden shed with the torsion balance inside, Cavendish outside at a telescope"></svg>
+      <p class="cap scap">Cavendish's garden shed. He sealed the balance inside a wooden case, fixed a small ivory scale beside each end of the arm, lit it with a lamp through a small window, read it through a telescope in the wall, and turned the frame holding the heavy lead balls with a rope from outside.</p>
+    </div>
+    <div class="side">
+      <div class="card mini">
+        <h3>From above</h3>
+        <svg id="top" viewBox="0 0 320 320" role="img" aria-label="Top view of the torsion balance"></svg>
+        <p class="cap">Rotation drawn 25× larger. Red arrows: gravitational pulls.</p>
+      </div>
+      <div class="card mini">
+        <h3>Through the telescope</h3>
+        <svg id="scope" viewBox="0 0 300 300" role="img" aria-label="Telescope view of the scale at the end of the arm"></svg>
+        <p class="cap">The ivory scale beside the arm's tip, magnified. True motion in mm. Reading: <b id="reading">0.0 mm</b></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <span>Move the heavy balls:</span>
+    <div class="seg" role="group" aria-label="Large mass position">
+      <button class="btn" data-p="-1">Other side</button>
+      <button class="btn" data-p="0">Moved away</button>
+      <button class="btn on" data-p="1">Moved in</button>
+    </div>
+    <div class="seg" role="group" aria-label="Simulation speed">
+      <button class="btn" data-s="0">Pause</button>
+      <button class="btn on" data-s="60">1 s = 1 min</button>
+      <button class="btn" data-s="240">1 s = 4 min</button>
+    </div>
+    <button class="btn warn" id="walk">Walk into the shed</button>
+    <button class="btn" id="restart">Restart</button>
+  </div>
+  <div class="status" id="status"></div>
+
+  <div class="card graphcard">
+    <h3>Scale reading over time</h3>
+    <div class="fig" id="graphbox"><svg id="graph"></svg></div>
+    <p class="cap">Hover or tap the graph to read values. Period T: time from one peak to the next. Shift d: how far the centre of the swing moved.</p>
+  </div>
+ </div>
+
+  <h2 style="margin-top:32px">From the shed to G</h2>
+  <div class="steps">
+    <div class="card tint">
+      <h3><span class="num">1</span>The apparatus</h3>
+      <p>Small balls m = 0.73 kg on an arm L = 1.86 m long. Heavy lead balls M = 158 kg, centres r = 0.23 m from the small balls.</p>
+      <p>The pull between each pair is only F = GMm/r² ≈ 1.5 × 10⁻⁷ N, about the weight of a grain of sand. That is why a warm body or a draught ruins the experiment.</p>
+    </div>
+    <div class="card tint">
+      <h3><span class="num">2</span>The wire acts like a spring</h3>
+      <p>Twist the wire and it pulls back, like a stretched spring. So each small ball bobs back and forth in simple harmonic motion. Time one swing and you get the wire's spring constant:</p>
+      <p class="math">T = 2π√(m/k)<br>k = 4π²m / T²</p>
+    </div>
+    <div class="card tint">
+      <h3><span class="num">3</span>Balance the forces</h3>
+      <p>The heavy ball pulls the small ball sideways until it rests a distance d from where it started. There, the gravitational pull equals the wire's spring force:</p>
+      <p class="math">F<sub>g</sub> = GMm / r² = kd<br>GMm / r² = (4π²m / T²) d<br>G = 4π²r²d / (MT²)</p>
+      <p>The small mass m cancels out. This F<sub>g</sub> is ball pulling ball, not the Earth pulling the ball: mg ≈ 7 N acts straight down and doesn't twist the wire.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3>Your measurement</h3>
+    <div class="form">
+      <label class="f" for="inT">Period T (minutes)<input id="inT" type="number" step="0.1" placeholder="e.g. 15"></label>
+      <label class="f" for="inD">Shift d (mm)<input id="inD" type="number" step="0.1" placeholder="e.g. 4"></label>
+    </div>
+    <div id="gout" class="math"></div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>Now weigh the Earth</h2>
+    <p>Now use the same law a second time, for the Earth pulling a ball of mass m on its surface. Here the force of gravity is the ball's weight:</p>
+    <p class="math">F<sub>g</sub> = mg = Gmₑm / rₑ²</p>
+    <p>The m cancels again, leaving g = Gmₑ / rₑ², so</p>
+    <p class="math" style="font-size:22px">mₑ = g rₑ² / G</p>
+    <p>You have g = 9.81 m/s² and G from the shed. But the torsion balance tells you nothing about the Earth's radius rₑ.</p>
+    <div class="lock" id="lock">
+      <p><b>Missing: the radius of the Earth.</b> Nobody in 1798 needed to measure it. It had been known since about 240 BCE, when Eratosthenes worked it out from the shadows of sticks in two Egyptian cities.</p>
+      <button class="btn" id="goEra">See how Eratosthenes did it</button>
+    </div>
+    <div class="form">
+      <label class="f" for="inR">Earth's radius rₑ (km)<input id="inR" type="number" step="1" placeholder="from tab 2"></label>
+    </div>
+    <div id="mout" class="math"></div>
+    <p class="cap">History note: Cavendish reported his result as the Earth's density, 5.48 times that of water. G was named as a constant about a century later, but his data give it directly.</p>
+  </div>
+</section>
+
+<section id="eratosthenes" class="band" hidden>
+  <div class="grid stage2">
+    <div class="card scene">
+      <svg id="earth" viewBox="0 0 800 520" role="img" aria-label="Sun's rays falling on two sticks on a curved Earth" style="overflow:hidden"></svg>
+    </div>
+    <div class="card tint">
+      <h2>Bend the map</h2>
+      <p>Noon on the summer solstice. The sun is directly over Syene, so its stick casts no shadow. At the same moment a stick in Alexandria, about 800 km north, does cast one.</p>
+      <label class="f" for="bend">How curved is the Earth?<input id="bend" type="range" min="0" max="60" step="0.1" value="24"></label>
+      <div class="controls" style="margin-top:4px">
+        <button class="btn" data-b="0">Flat</button>
+        <button class="btn" data-b="7.2">Real Earth</button>
+        <button class="btn" data-b="30">Exaggerated</button>
+      </div>
+      <div class="readouts">
+        <div class="ro"><b id="roA">24.0°</b><span>Shadow angle at Alexandria</span></div>
+        <div class="ro"><b id="roC">12,000 km</b><span>Circumference this would mean</span></div>
+      </div>
+      <p class="cap" id="bendNote" style="margin-top:10px"></p>
+    </div>
+  </div>
+
+  <h2 style="margin-top:32px">The experiment, step by step</h2>
+  <div class="steps">
+    <div class="card tint">
+      <h3><span class="num">1</span>No shadow in Syene</h3>
+      <div class="two mini">
+        <div><svg id="wellS" viewBox="0 0 160 170"></svg><p class="cap">Syene: sunlight reaches the water at the bottom of a deep well. No shadow on the walls.</p></div>
+        <div><svg id="wellA" viewBox="0 0 160 170"></svg><p class="cap">Alexandria: the well wall shades part of the bottom. The sun is not overhead.</p></div>
+      </div>
+    </div>
+    <div class="card tint">
+      <h3><span class="num">2</span>Measure the shadow angle</h3>
+      <svg id="stick" viewBox="0 0 260 170" style="width:100%;height:auto"></svg>
+      <p>In Alexandria a vertical stick casts a shadow. tan θ = shadow ÷ height gives θ ≈ 7.2°, about 1/50 of a full circle.</p>
+    </div>
+    <div class="card tint">
+      <h3><span class="num">3</span>Same angle at the centre</h3>
+      <svg id="zang" viewBox="0 0 260 170" style="width:100%;height:auto"></svg>
+      <p>The sun is so far away that its rays arrive parallel. The line from Alexandria to Earth's centre cuts two parallel rays, so the shadow angle equals the angle between the cities at the centre (alternate angles).</p>
+    </div>
+    <div class="card tint">
+      <h3><span class="num">4</span>Measure the distance</h3>
+      <svg id="pace" viewBox="0 0 260 120" style="width:100%;height:auto"></svg>
+      <p>The distance from Alexandria to Syene was paced out: about 5000 stadia, roughly 800 km.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>Work it out</h2>
+    <div class="form">
+      <label class="f" for="eH">Stick height (m)<input id="eH" type="number" step="0.01" value="1.00"></label>
+      <label class="f" for="eS">Shadow length (m)<input id="eS" type="number" step="0.001" value="0.126"></label>
+      <label class="f" for="eDist">Alexandria to Syene (km)<input id="eDist" type="number" step="10" value="800"></label>
+    </div>
+    <div id="eout" class="math"></div>
+    <div class="controls"><button class="btn on" id="sendR">Use this rₑ to weigh the Earth</button></div>
+    <p class="cap">Modern values: circumference 40,075 km at the equator, mean radius 6,371 km.</p>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(x,d=1)=>Number(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sci=(x,d=2)=>{if(!isFinite(x)||x===0)return '0';const e=Math.floor(Math.log10(Math.abs(x)));return `${(x/10**e).toFixed(d)} × 10<sup>${e}</sup>`};
+
+/* ---------- tabs ---------- */
+const tabs=[...document.querySelectorAll('.tabs button')];
+function show(t){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$('cavendish').hidden=t!=='cavendish';$('eratosthenes').hidden=t!=='eratosthenes';if(t==='eratosthenes')drawEarth();if(t==='cavendish')drawGraph()}
+tabs.forEach(b=>b.onclick=()=>{location.hash=b.dataset.t});
+function route(){show(location.hash==='#eratosthenes'?'eratosthenes':'cavendish')}
+addEventListener('hashchange',route);
+
+/* ---------- Cavendish physics ---------- */
+const G0=6.674e-11,Mb=158,mb=0.73,L=1.86,r=0.23,T=900,w=2*Math.PI/T,zeta=0.035;
+const th0=G0*Mb*T*T/(2*Math.PI**2*L*r*r); // rad shift for masses swung in
+const EX=25, MM=L/2*1000; // view exaggeration, rad->mm at the ball
+let S;
+function fresh(){return{t:0,th:0,om:0,p:0,pT:0,n:0,q:0,inside:false,hist:[],marks:[],acc:0}}
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const gauss=()=>Math.sqrt(-2*Math.log(rnd()+1e-12))*Math.cos(2*Math.PI*rnd());
+function step(dt){
+  const pv=Math.sign(S.pT-S.p)*Math.min(Math.abs(S.pT-S.p),dt/60);S.p+=pv;
+  S.q+=((S.inside?1:0)-S.q)*dt/(S.inside?60:300);
+  const tc=150,sig=S.q*3*th0;S.n+=-S.n/tc*dt+sig*Math.sqrt(2*dt/tc)*gauss();
+  const a=-w*w*(S.th-S.p*th0-S.n)-2*zeta*w*S.om;S.om+=a*dt;S.th+=S.om*dt;S.t+=dt;
+  S.acc+=dt;if(S.acc>=10){S.acc=0;S.hist.push([S.t/60,S.th*MM]);if(S.hist.length>720)S.hist.shift()}
+}
+function advance(sec){let n=Math.ceil(sec/0.5);const dt=sec/n;for(let i=0;i<n;i++)step(dt)}
+function setP(p){if(p!==S.pT){S.pT=p;S.marks.push([S.t/60,p===1?'balls moved in':p===-1?'other side':'balls moved away'])}document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',+b.dataset.p===p))}
+function restart(){S=fresh();seed=7;advance(120);setP(1);advance(2280);setInside(false)}
+
+/* ---------- shed scene ---------- */
+function person(x,inside){
+  const arm=inside?`<path d="M${x+4} 300 l10 44" stroke="var(--coat)" stroke-width="11" stroke-linecap="round"/>`:`<path d="M${x+6} 298 l28 0" stroke="var(--coat)" stroke-width="11" stroke-linecap="round"/><circle cx="${x+36}" cy="298" r="6" fill="var(--skin)"/>`;
+  return `<g><rect x="${x-14}" y="352" width="10" height="34" fill="#2b2b33"/><rect x="${x+2}" y="352" width="10" height="34" fill="#2b2b33"/>
+  <path d="M${x-20} 360 L${x-14} 290 Q${x-1} 280 ${x+14} 290 L${x+22} 360 Z" fill="var(--coat)"/>
+  <circle cx="${x+2}" cy="270" r="14" fill="var(--skin)"/><path d="M${x-14} 266 a16 14 0 0 1 32 0 Z" fill="#e9e6df"/>
+  <path d="M${x-18} 260 L${x+2} 246 L${x+22} 260 L${x+2} 256 Z" fill="#1f1f26"/>${arm}</g>`}
+function drawShed(){
+  let pl='';for(let x=318;x<760;x+=28)pl+=`<line x1="${x}" y1="150" x2="${x}" y2="386" stroke="var(--plank)" stroke-width="2"/>`;
+  let trees='';[[40,330,46],[100,345,34],[790,330,40]].forEach(([x,y,s])=>trees+=`<circle cx="${x}" cy="${y}" r="${s}" fill="var(--tree)"/>`);
+  $('shed').innerHTML=`
+  <rect width="800" height="400" fill="var(--sky)"/>${trees}
+  <rect y="386" width="800" height="54" fill="var(--grass)"/>
+  <rect x="300" y="150" width="460" height="236" fill="var(--woodin)"/>${pl}
+  <polygon points="276,152 530,70 784,152" fill="var(--roof)"/>
+  <rect x="290" y="146" width="14" height="242" fill="var(--wood)"/><rect x="756" y="146" width="14" height="242" fill="var(--wood)"/>
+  <rect x="290" y="384" width="480" height="8" fill="var(--wood)"/>
+  <rect x="289" y="244" width="16" height="20" fill="var(--sky)"/>
+  <polygon points="305,248 305,262 448,322 448,300" fill="var(--sun)" opacity=".28"/>
+  <g transform="translate(262 228)"><rect x="0" y="6" width="20" height="26" rx="3" fill="#33302a"/><rect x="4" y="10" width="12" height="16" fill="var(--sun)"/><path d="M4 6 L10 0 L16 6" fill="#33302a"/></g>
+  <rect x="394" y="200" width="300" height="184" fill="var(--glass)" opacity=".55" stroke="var(--wood)" stroke-width="6"/>
+  <rect x="520" y="200" width="50" height="8" fill="var(--wood)"/>
+  <line x1="545" y1="208" x2="545" y2="318" stroke="var(--ink)" stroke-width="1.5"/>
+  <line x1="448" y1="318" x2="642" y2="318" stroke="var(--blue)" stroke-width="4"/>
+  <circle cx="448" cy="318" r="8" fill="var(--blue)"/><circle cx="642" cy="318" r="8" fill="var(--blue)"/>
+  <line x1="420" y1="214" x2="670" y2="214" stroke="var(--lead)" stroke-width="4"/>
+  <line x1="422" y1="214" x2="422" y2="314" stroke="var(--lead)" stroke-width="2"/><line x1="668" y1="214" x2="668" y2="314" stroke="var(--lead)" stroke-width="2"/>
+  <circle cx="422" cy="336" r="24" fill="var(--lead)"/><circle cx="668" cy="336" r="24" fill="var(--lead)"/>
+  <path d="M545 200 V168 H250 V230" fill="none" stroke="#7a6a4f" stroke-width="3"/><circle cx="545" cy="168" r="5" fill="#555"/><rect x="243" y="230" width="14" height="22" rx="3" fill="#5a4630"/>
+  <rect x="228" y="292" width="88" height="11" rx="3" fill="#3d3a35" transform="rotate(4 272 297)"/>
+  <line x1="316" y1="303" x2="456" y2="322" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="5 5"/>
+  <rect x="454" y="318" width="30" height="10" fill="var(--ivory)" stroke="var(--ink)" stroke-width="1"/>
+  ${[0,1,2,3,4,5].map(i=>`<line x1="${457+i*5}" y1="318" x2="${457+i*5}" y2="${i%5?323:326}" stroke="var(--ink)" stroke-width="1"/>`).join('')}
+  <g id="convect" visibility="hidden">
+    <circle cx="372" cy="300" r="60" fill="var(--red)" opacity=".12"/><circle cx="372" cy="300" r="36" fill="var(--red)" opacity=".12"/>
+    ${[0,1,2].map(i=>`<path class="flow" d="M${380+i*14} 360 C${410+i*14} 330 ${370+i*14} 290 ${408+i*16} 250 S ${440+i*10} 214 ${470+i*20} 222" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="10 10"/>`).join('')}
+  </g>
+  <g id="pOut">${person(194,false)}</g><g id="pIn" visibility="hidden">${person(356,true)}</g>
+  <text id="who" x="150" y="420" font-size="20">Cavendish, outside</text>
+  <text x="545" y="376" font-size="18" text-anchor="middle">sealed case</text>
+  <text x="470" y="306" font-size="16" style="fill:var(--red)">scale</text>`;
+}
+
+const fitShed=()=>$('shed').setAttribute('viewBox',innerWidth<600?'160 50 630 390':'0 0 800 440');fitShed();addEventListener('resize',fitShed);
+/* ---------- top view & telescope ---------- */
+const B0=-30;
+function drawTop(){
+  const th=S.th*EX*180/Math.PI, p=S.p;
+  const off=p>=0?90-66*p:-90-66*p, fa=(B0+off)*Math.PI/180, ba=(B0+th)*Math.PI/180;
+  const big=[0,1].map(k=>{const a=fa+k*Math.PI;return[160+118*Math.cos(a),160+118*Math.sin(a)]});
+  const sm=[0,1].map(k=>{const a=ba+k*Math.PI;return[160+110*Math.cos(a),160+110*Math.sin(a)]});
+  let arrows='';if(Math.abs(p)>.15)sm.forEach((s,k)=>{const b=big[k],dx=b[0]-s[0],dy=b[1]-s[1],d=Math.hypot(dx,dy),l=Math.min(30,22*Math.abs(p)+6),ex=s[0]+dx/d*(12+l),ey=s[1]+dy/d*(12+l),sx=s[0]+dx/d*12,sy=s[1]+dy/d*12;
+    arrows+=`<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="var(--red)" stroke-width="3" marker-end="url(#ah)"/>`});
+  $('top').innerHTML=`<defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--red)"/></marker></defs>
+  <circle cx="160" cy="160" r="114" fill="none" stroke="var(--rule)" stroke-width="2" stroke-dasharray="6 6"/>
+  ${big.map(b=>`<circle cx="${b[0]}" cy="${b[1]}" r="28" fill="var(--lead)"/><text x="${b[0]}" y="${b[1]+6}" font-size="17" text-anchor="middle" style="stroke:none;fill:#fff">M</text>`).join('')}
+  <line x1="${sm[0][0]}" y1="${sm[0][1]}" x2="${sm[1][0]}" y2="${sm[1][1]}" stroke="var(--blue)" stroke-width="5"/>
+  ${sm.map(s=>`<circle cx="${s[0]}" cy="${s[1]}" r="11" fill="var(--blue)"/>`).join('')}
+  <circle cx="160" cy="160" r="5" fill="var(--ink)"/>${arrows}`;
+}
+function initScope(){
+  let t='';for(let mm=-16;mm<=16;mm++){const x=150+mm*9,h=mm%5?12:mm%10?20:26;t+=`<line x1="${x}" y1="118" x2="${x}" y2="${118+h}" stroke="#222" stroke-width="${mm%5?1:2}"/>`;if(!(mm%5))t+=`<text x="${x}" y="172" font-size="15" text-anchor="middle" style="stroke:none;fill:#222">${mm}</text>`}
+  $('scope').innerHTML=`<defs><clipPath id="lens"><circle cx="150" cy="150" r="138"/></clipPath></defs>
+  <g clip-path="url(#lens)"><rect width="300" height="300" fill="#1b1d22"/><rect y="104" width="300" height="80" fill="var(--ivory)"/>${t}
+  <g id="needle"><rect x="-3" y="186" width="6" height="90" fill="var(--blue)"/><polygon points="-9,186 9,186 0,150" fill="var(--blue)"/></g>
+  <line x1="150" y1="0" x2="150" y2="300" stroke="var(--red)" stroke-width="1" opacity=".7"/><line x1="0" y1="230" x2="300" y2="230" stroke="var(--red)" stroke-width="1" opacity=".5"/></g>
+  <circle cx="150" cy="150" r="140" fill="none" stroke="#3d3a35" stroke-width="6"/>`;
+}
+function drawScope(){const d=S.th*MM;$('needle').setAttribute('transform',`translate(${150+Math.max(-17,Math.min(17,d))*9} 0)`);$('reading').textContent=fmt(d,1)+' mm'}
+
+/* ---------- graph ---------- */
+let hover=null;
+function drawGraph(){
+  const s=$('graph'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const m={l:44,r:14,t:12,b:34},h=S.hist;if(!h.length)return;
+  const span=W<520?35:50,t1=Math.max(span,h[h.length-1][0]),t0=t1-span;
+  let ymax=6;h.forEach(p=>{if(p[0]>=t0)ymax=Math.max(ymax,Math.abs(p[1])+1)});ymax=Math.ceil(ymax/2)*2;
+  const X=t=>m.l+(t-t0)/(t1-t0)*(W-m.l-m.r),Y=v=>m.t+(ymax-v)/(2*ymax)*(H-m.t-m.b);
+  const ph=H-m.t-m.b,ys=[2,5,10,20].find(v=>ph/(2*ymax/v)>=20)||50;let g='';
+  for(let v=-Math.floor(ymax/ys)*ys;v<=ymax;v+=ys)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)" ${v?'':'stroke-width="2"'}/><text x="${m.l-6}" y="${Y(v)+5}" font-size="13" text-anchor="end">${v}</text>`;
+  const xs=W<520?10:5;for(let t=Math.ceil(t0/xs)*xs;t<=t1;t+=xs)g+=`<line x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--rule)" opacity=".6"/><text x="${X(t)}" y="${H-m.b+18}" font-size="13" text-anchor="middle">${t}</text>`;
+  g+=`<text x="${W-m.r}" y="${H-4}" font-size="13" text-anchor="end">time (min)</text><text x="${m.l+4}" y="${m.t+14}" font-size="13">reading (mm)</text>`;
+  S.marks.forEach(([t,l])=>{if(t>=t0)g+=`<line x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--red)" stroke-dasharray="4 4"/><text x="${X(t)+4}" y="${H-m.b-8}" font-size="13" style="fill:var(--red)">${l}</text>`});
+  const pts=h.filter(p=>p[0]>=t0).map(p=>`${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ');
+  g+=`<polyline points="${pts}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  if(hover!==null){const tx=t0+(hover-m.l)/(W-m.l-m.r)*(t1-t0);let best=null;h.forEach(p=>{if(!best||Math.abs(p[0]-tx)<Math.abs(best[0]-tx))best=p});
+    if(best&&best[0]>=t0){const x=X(best[0]),y=Y(best[1]),right=x>W-150;g+=`<circle cx="${x}" cy="${y}" r="5" fill="var(--red)"/><text x="${x+(right?-10:10)}" y="${y-10}" font-size="14" text-anchor="${right?'end':'start'}">t = ${fmt(best[0],1)} min, ${fmt(best[1],1)} mm</text>`}}
+  s.innerHTML=g;
+}
+const gs=$('graph');gs.addEventListener('pointermove',e=>{const b=gs.getBoundingClientRect();hover=e.clientX-b.left;drawGraph()});gs.addEventListener('pointerleave',()=>{hover=null;drawGraph()});
+const gro=new ResizeObserver(drawGraph);gro.observe($('graphbox'));
+
+/* ---------- controls ---------- */
+let speed=60;
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>setP(+b.dataset.p));
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{speed=+b.dataset.s;document.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x===b))});
+function setInside(v){S.inside=v;$('pOut').setAttribute('visibility',v?'hidden':'visible');$('pIn').setAttribute('visibility',v?'visible':'hidden');$('convect').setAttribute('visibility',v?'visible':'hidden');
+  $('who').textContent=v?'Cavendish, inside':'Cavendish, outside';$('walk').textContent=v?'Go back outside':'Walk into the shed';$('walk').classList.toggle('on',v);status()}
+function status(){const st=$('status');
+  if(S.inside){st.className='status bad';st.innerHTML='<b>You are in the shed.</b> Your body heat warms one side of the case and sets up convection currents. They push on the arm far harder than gravity does, so the reading wanders off. Watch the graph.'}
+  else if(S.q>.05){st.className='status bad';st.innerHTML='<b>The air is still settling.</b> It takes a long time for the currents inside the case to die away. Cavendish would wait before trusting a reading.'}
+  else{st.className='status';st.innerHTML='<b>Watching from outside.</b> The air in the case is still. The only thing twisting the wire is the gravitational pull of the heavy balls.'}}
+$('walk').onclick=()=>setInside(!S.inside);
+$('restart').onclick=()=>{restart();drawGraph()};
+
+/* ---------- analysis ---------- */
+let Gs=null;
+function calcG(){const Tm=parseFloat($('inT').value),d=parseFloat($('inD').value),o=$('gout');
+  if(!(Tm>0&&d>0)){Gs=null;o.innerHTML='<span style="color:var(--muted)">Enter T and d from the graph to calculate G.</span>';calcM();return}
+  const Ts=Tm*60,th=d/1000/(L/2);Gs=2*Math.PI**2*L*r*r*th/(Mb*Ts*Ts);const err=(Gs-G0)/G0*100;
+  o.innerHTML=`T = ${fmt(Tm,1)} min = ${fmt(Ts,0)} s, &nbsp;d = ${fmt(d,1)} mm = ${fmt(d/1000,4)} m<br>G = 4π²(0.23)²(${fmt(d/1000,4)}) ÷ (158 × ${fmt(Ts,0)}²)<br><span class="big">G = ${sci(Gs,2)} N·m²/kg²</span><br><span class="ok">${Math.abs(err)<1?'Within 1% of':fmt(Math.abs(err),0)+'% '+(err>0?'above':'below')} the accepted 6.67 × 10<sup>-11</sup>.</span>`;calcM()}
+function calcM(){const R=parseFloat($('inR').value),o=$('mout'),G=Gs||G0;$('lock').hidden=R>0;
+  if(!(R>0)){o.innerHTML='';return}
+  const Rm=R*1000,Me=9.81*Rm*Rm/G,rho=Me/(4/3*Math.PI*Rm**3)/1000;
+  o.innerHTML=`mₑ = (9.81)(${fmt(Rm,0)})² ÷ ${sci(G)}${Gs?'':' (accepted G, enter your own above)'}<br><span class="big">mₑ = ${sci(Me,2)} kg</span><br>Density = mₑ ÷ (4/3 πrₑ³) = <b>${fmt(rho,2)} g/cm³</b>, about ${fmt(rho,1)} times water. Rock at the surface is only about 2.7 g/cm³, so the Earth's core must be much denser.`}
+['inT','inD'].forEach(i=>$(i).addEventListener('input',calcG));$('inR').addEventListener('input',calcM);
+$('goEra').onclick=()=>{location.hash='eratosthenes';scrollTo(0,0)};
+
+/* ---------- loop ---------- */
+let last=performance.now(),gt=0;
+function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(speed&&!$('cavendish').hidden){advance(dt*speed);drawTop();drawScope();gt+=dt;if(gt>.12){gt=0;drawGraph();status()}}
+  requestAnimationFrame(frame)}
+
+/* ---------- Eratosthenes ---------- */
+function drawEarth(){
+  const phi=parseFloat($('bend').value),pr=phi*Math.PI/180,xS=540,yS=170,h=72,Sl=360;
+  let ground,cx=xS,cy=1e9,R=1e9,xA,yA,topA,shadow='',arc='',rad='';
+  const rays=[];for(let x=20;x<=800;x+=44)rays.push(x);
+  if(phi<0.05){xA=xS-Sl;yA=yS;ground=`<rect x="0" y="${yS}" width="800" height="400" fill="var(--sand)"/>`;topA=[xA,yA-h]}
+  else{R=Sl/pr;cy=yS+R;xA=xS-R*Math.sin(pr);yA=cy-R*Math.cos(pr);ground=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="var(--sand)"/>`;topA=[xA-h*Math.sin(pr),yA-h*Math.cos(pr)]}
+  const gy=x=>phi<0.05?yS:(Math.abs(x-cx)<R?cy-Math.sqrt(R*R-(x-cx)**2):600);
+  const hit=[topA[0],gy(topA[0])];
+  if(phi>=0.05){shadow=`<polygon points="${xA},${yA} ${topA[0]},${topA[1]} ${hit[0]},${hit[1]}" fill="#000" opacity=".35"/>`;
+    const a1=Math.PI/2+pr,a2=Math.PI/2,ar=34;
+    arc=`<path d="M${topA[0]+ar*Math.cos(a1)} ${topA[1]+ar*Math.sin(a1)} A${ar} ${ar} 0 0 0 ${topA[0]+ar*Math.cos(a2)} ${topA[1]+ar*Math.sin(a2)}" fill="none" stroke="var(--red)" stroke-width="2.5"/>`;
+    const vis=cy<495;
+    rad=`<line x1="${xA}" y1="${yA}" x2="${cx}" y2="${cy}" stroke="var(--ink)" stroke-dasharray="6 6"/><line x1="${xS}" y1="${yS}" x2="${cx}" y2="${cy}" stroke="var(--ink)" stroke-dasharray="6 6"/>`;
+    if(vis){const cr=50;rad+=`<path d="M${cx-cr*Math.sin(pr)} ${cy-cr*Math.cos(pr)} A${cr} ${cr} 0 0 1 ${cx} ${cy-cr}" fill="none" stroke="var(--red)" stroke-width="2.5"/><circle cx="${cx}" cy="${cy}" r="4" fill="var(--ink)"/><text x="${cx+8}" y="${cy-cr-6}" font-size="20" style="fill:var(--red)">${fmt(phi,1)}°</text><text x="${cx+10}" y="${cy+6}" font-size="16">Earth's centre</text>`}
+    else rad+=`<text x="${xS+10}" y="508" font-size="16">to Earth's centre ↓</text>`}
+  const rayS=rays.map(x=>`<line x1="${x}" y1="0" x2="${x}" y2="${Math.min(520,gy(x))}" stroke="var(--ray)" stroke-width="1.5" opacity=".55"/>`).join('');
+  const wx=xS+34,wy=gy(wx);
+  $('earth').innerHTML=`<defs><clipPath id="ec"><rect width="800" height="520"/></clipPath></defs><g clip-path="url(#ec)"><rect width="800" height="520" fill="var(--skye)"/>
+  <circle cx="400" cy="-50" r="80" fill="var(--sun)"/>${rayS}${ground}
+  <line x1="${topA[0]}" y1="0" x2="${hit[0]}" y2="${hit[1]}" stroke="var(--ray)" stroke-width="3"/>
+  <line x1="${xS}" y1="0" x2="${xS}" y2="${yS-h}" stroke="var(--ray)" stroke-width="3"/>
+  ${rad}${shadow}
+  <rect x="${wx-9}" y="${wy-2}" width="18" height="40" fill="var(--sandd)"/><rect x="${wx-6}" y="${wy}" width="12" height="36" fill="#2c4a63"/><circle cx="${wx}" cy="${wy+34}" r="6" fill="#fff8d0"/>
+  <line x1="${xA}" y1="${yA}" x2="${topA[0]}" y2="${topA[1]}" stroke="#3a2a1a" stroke-width="7" stroke-linecap="round"/>
+  <line x1="${xS}" y1="${yS}" x2="${xS}" y2="${yS-h}" stroke="#3a2a1a" stroke-width="7" stroke-linecap="round"/>${arc}
+  ${phi>=0.05?`<text x="${topA[0]+14}" y="${topA[1]+56}" font-size="20" style="fill:var(--red)">${fmt(phi,1)}°</text>`:''}
+  <text x="${xA}" y="${Math.min(yA,topA[1])-16}" font-size="20" text-anchor="middle">Alexandria</text>
+  <text x="${xS}" y="${yS-h-16}" font-size="20" text-anchor="middle">Syene</text>
+  <text x="${wx+16}" y="${wy+30}" font-size="15">well</text>
+  <text x="20" y="${30}" font-size="17">Sun's rays arrive parallel</text></g>`;
+  $('roA').textContent=fmt(phi,1)+'°';
+  $('roC').textContent=phi<0.05?'infinite':fmt(Math.round(800*360/phi/100)*100,0)+' km';
+  $('bendNote').textContent=phi<0.05?'On a flat Earth both sticks would cast the same shadow. They don’t, so the Earth must be curved.':Math.abs(phi-7.2)<0.15?'The real measurement: 7.2°, one fiftieth of a circle. The more curved the Earth, the bigger the difference between the two shadows.':'The more curved the Earth, the longer Alexandria’s shadow. Curvature exaggerated here.';
+}
+$('bend').addEventListener('input',drawEarth);
+document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{$('bend').value=b.dataset.b;drawEarth()});
+
+function well(sh){ // sh: shadow angle in degrees
+  const L0=50,R0=110,top=40,bot=150,d=Math.tan(sh*Math.PI/180)*(bot-top),lit=Math.max(L0,Math.min(R0,L0+d));
+  return `<rect width="160" height="170" fill="var(--skye)"/><rect y="${top}" width="160" height="130" fill="var(--sandd)"/>
+  <rect x="${L0}" y="${top}" width="${R0-L0}" height="${bot-top}" fill="#3d3326"/>
+  <polygon points="${L0},${top} ${R0},${top} ${R0},${bot} ${lit},${bot}" fill="var(--sun)" opacity=".85"/>
+  ${[60,80,100].map(x=>`<line x1="${x+(lit-L0)*(x-L0)/(R0-L0)*0}" y1="0" x2="${x}" y2="${top}" stroke="var(--ray)" stroke-width="2" transform="rotate(${-sh} ${x} ${top})"/>`).join('')}
+  <rect x="${L0}" y="${bot-10}" width="${R0-L0}" height="10" fill="#2c4a63"/>
+  ${sh<1?`<circle cx="80" cy="${bot-6}" r="9" fill="#fff8d0"/>`:`<rect x="${L0}" y="${bot-10}" width="${lit-L0}" height="10" fill="#14202b"/><rect x="${lit}" y="${bot-10}" width="${R0-lit}" height="10" fill="#fff3b0"/>`}`}
+$('wellS').innerHTML=well(0);$('wellA').innerHTML=well(16);
+$('stick').innerHTML=`<rect width="260" height="170" fill="var(--skye)"/><rect y="140" width="260" height="30" fill="var(--sand)"/>
+  ${[40,80,120].map(x=>`<line x1="${x}" y1="0" x2="${x+Math.tan(.126)*140}" y2="140" stroke="var(--ray)" stroke-width="1.5" opacity=".6"/>`).join('')}
+  <line x1="130" y1="20" x2="${130+120*.126}" y2="140" stroke="var(--ray)" stroke-width="2.5"/>
+  <polygon points="130,140 130,20 ${130+120*.126},140" fill="#000" opacity=".3"/>
+  <line x1="130" y1="140" x2="130" y2="20" stroke="#3a2a1a" stroke-width="6" stroke-linecap="round"/>
+  <path d="M130 50 A30 30 0 0 0 ${130+30*Math.sin(.126)} ${20+30*Math.cos(.126)}" fill="none" stroke="var(--red)" stroke-width="2"/>
+  <text x="150" y="70" font-size="16" style="fill:var(--red)">θ</text><text x="88" y="90" font-size="14">height</text><text x="150" y="162" font-size="14">shadow</text>`;
+{const c=[130,330],R0=260,a=7.2*Math.PI/180*3,A=[c[0]-R0*Math.sin(a),c[1]-R0*Math.cos(a)],S0=[130,70],t=[A[0]-40*Math.sin(a),A[1]-40*Math.cos(a)];
+ $('zang').innerHTML=`<rect width="260" height="170" fill="var(--skye)"/><path d="M0 ${330-Math.sqrt(R0*R0-130*130)} A${R0} ${R0} 0 0 1 260 ${330-Math.sqrt(R0*R0-130*130)} V170 H0Z" fill="var(--sand)"/>
+  <line x1="${S0[0]}" y1="0" x2="${S0[0]}" y2="170" stroke="var(--ray)" stroke-width="2.5"/><line x1="${t[0]}" y1="0" x2="${t[0]}" y2="${t[1]}" stroke="var(--ray)" stroke-width="2.5"/>
+  <line x1="${t[0]}" y1="${t[1]}" x2="${t[0]+(c[0]-t[0])*.6}" y2="${t[1]+(c[1]-t[1])*.6}" stroke="var(--ink)" stroke-dasharray="5 5"/>
+  <line x1="${A[0]}" y1="${A[1]}" x2="${t[0]}" y2="${t[1]}" stroke="#3a2a1a" stroke-width="5"/><line x1="130" y1="70" x2="130" y2="40" stroke="#3a2a1a" stroke-width="5"/>
+  <text x="${t[0]+6}" y="${t[1]+30}" font-size="15" style="fill:var(--red)">θ</text><text x="136" y="160" font-size="15" style="fill:var(--red)">θ at centre ↓</text>
+  <text x="${A[0]-8}" y="${A[1]+22}" font-size="13">Alexandria</text><text x="136" y="64" font-size="13">Syene</text>`}
+$('pace').innerHTML=`<rect width="260" height="120" fill="var(--skye)"/><rect y="70" width="260" height="50" fill="var(--sand)"/>
+  <circle cx="30" cy="70" r="6" fill="var(--ink)"/><circle cx="230" cy="70" r="6" fill="var(--ink)"/>
+  ${Array.from({length:18},(_,i)=>`<ellipse cx="${42+i*10.5}" cy="${i%2?74:66}" rx="3.5" ry="2" fill="var(--sandd)"/>`).join('')}
+  <line x1="30" y1="96" x2="230" y2="96" stroke="var(--ink)"/><text x="130" y="112" font-size="14" text-anchor="middle">≈ 800 km</text>
+  <text x="30" y="52" font-size="13" text-anchor="middle">Alexandria</text><text x="230" y="52" font-size="13" text-anchor="middle">Syene</text>`;
+
+let Rera=null;
+function calcE(){const h=parseFloat($('eH').value),s=parseFloat($('eS').value),D=parseFloat($('eDist').value),o=$('eout');
+  if(!(h>0&&s>0&&D>0)){Rera=null;o.innerHTML='<span style="color:var(--muted)">Enter all three values.</span>';return}
+  const a=Math.atan(s/h)*180/Math.PI,f=360/a,C=D*f;Rera=C/(2*Math.PI);
+  o.innerHTML=`θ = tan⁻¹(${s} ÷ ${h}) = <b>${fmt(a,2)}°</b><br>Fraction of a circle = ${fmt(a,2)}° ÷ 360° = 1/${fmt(f,1)}<br>Circumference = ${fmt(D,0)} km × ${fmt(f,1)} = <span class="big">${fmt(Math.round(C/10)*10,0)} km</span><br>Radius rₑ = C ÷ 2π = <b>${fmt(Math.round(Rera),0)} km</b>`}
+['eH','eS','eDist'].forEach(i=>$(i).addEventListener('input',calcE));
+$('sendR').onclick=()=>{if(!Rera)return;$('inR').value=Math.round(Rera);calcM();location.hash='cavendish';requestAnimationFrame(()=>$('mout').scrollIntoView({block:'center'}))};
+
+/* ---------- landscape + fullscreen ---------- */
+const hdr=$('hdr');const setH=()=>document.documentElement.style.setProperty('--hdr',hdr.offsetHeight+'px');
+const hro=new ResizeObserver(setH);hro.observe(hdr);
+const de=document.documentElement,fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement;
+if(de.requestFullscreen||de.webkitRequestFullscreen){const fb=$('fs');fb.hidden=false;
+  fb.onclick=()=>{try{if(fsOn()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(r&&r.catch)r.catch(()=>{fb.textContent='Full screen unavailable'})}}catch(e){fb.textContent='Full screen unavailable'}};
+  const upd=()=>{fb.textContent=fsOn()?'Exit full screen':'Full screen';fb.classList.toggle('on',!!fsOn())};
+  document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd)}
+
+/* ---------- boot ---------- */
+drawShed();initScope();restart();calcG();calcE();drawTop();drawScope();route();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
