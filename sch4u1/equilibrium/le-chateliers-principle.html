@@ -1,0 +1,735 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le Châtelier's Principle</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,750&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE everyday classroom tool, projected
+   IDEA a sealed lab reaction vessel with piston, gas inlet, outlet, gauge, thermometer and hot plate
+   PICTURE the vessel with live molecules, beside a concentration–time graph that draws as it runs
+   COLOUR matches the series: blue-grey lab bench, teal accent, species colours
+   TYPE Bricolage Grotesque + Atkinson Hyperlegible (same as the other equilibrium sims)
+   LAYOUT laptop: controls | vessel | graph + response; phone: vessel, controls, graph */
+:root{
+  --bg:#EEF3F4; --surface:#FFFFFF; --surface-2:#E5ECEE; --ink:#11232B; --muted:#52646C; --line:#CFDADE;
+  --accent:#0A6A86; --accent-soft:rgba(10,106,134,.12); --on-accent:#FFFFFF;
+  --fwd:#C96A17; --rev:#5B46BD; --ok:#22744A; --ok-soft:rgba(34,116,74,.12); --tab-on:#FFFFFF;
+  --sp1:#C0392B; --sp2:#2563B0; --sp3:#2F8442; --sp4:#7A4FC0; --sp5:#B86E00;
+  --glass:#7D939C; --glass-fill:rgba(255,255,255,.55); --metal:#9AA8AE; --metal-dark:#5E6D73;
+  --o:#D8453A; --c:#3B4148; --h:#FFFFFF; --n:#3E6FD8; --i:#7B3FA8; --ar:#B7BEC2; --atomline:rgba(0,0,0,.38);
+  --no2:#9A4B14; --i2:#7B3FA8; --hot:#E2552B; --cold:#3B8FD0; --gas:#F7FAFB;
+  --font-display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --font-body:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E171B; --surface:#152229; --surface-2:#1C2C34; --ink:#E5EEF1; --muted:#97A9B1; --line:#2B3D46;
+  --accent:#4DB6D3; --accent-soft:rgba(77,182,211,.16); --on-accent:#06181F;
+  --fwd:#F0A24E; --rev:#A595F2; --ok:#5DCB8E; --ok-soft:rgba(93,203,142,.14); --tab-on:#06180E;
+  --sp1:#F07A6A; --sp2:#6FA8F0; --sp3:#6CC97E; --sp4:#B497F2; --sp5:#F0B04E;
+  --glass:#8FA6AF; --glass-fill:rgba(255,255,255,.06); --metal:#6F7F86; --metal-dark:#A9B6BB;
+  --o:#EE6A5E; --c:#8A949C; --h:#F1F5F7; --n:#78A0F5; --i:#B57BE0; --ar:#C9D0D4; --atomline:rgba(0,0,0,.55);
+  --no2:#C0682A; --i2:#B57BE0; --hot:#FF7A4D; --cold:#6FB6F0; --gas:#18262D; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0E171B; --surface:#152229; --surface-2:#1C2C34; --ink:#E5EEF1; --muted:#97A9B1; --line:#2B3D46;
+  --accent:#4DB6D3; --accent-soft:rgba(77,182,211,.16); --on-accent:#06181F;
+  --fwd:#F0A24E; --rev:#A595F2; --ok:#5DCB8E; --ok-soft:rgba(93,203,142,.14); --tab-on:#06180E;
+  --sp1:#F07A6A; --sp2:#6FA8F0; --sp3:#6CC97E; --sp4:#B497F2; --sp5:#F0B04E;
+  --glass:#8FA6AF; --glass-fill:rgba(255,255,255,.06); --metal:#6F7F86; --metal-dark:#A9B6BB;
+  --o:#EE6A5E; --c:#8A949C; --h:#F1F5F7; --n:#78A0F5; --i:#B57BE0; --ar:#C9D0D4; --atomline:rgba(0,0,0,.55);
+  --no2:#C0682A; --i2:#B57BE0; --hot:#FF7A4D; --cold:#6FB6F0; --gas:#18262D; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.5;margin:0;overflow-x:clip}
+.wrap{max-width:1680px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 32px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.brand .eyebrow{font-size:13px;color:var(--muted);font-weight:700}
+h1{font-family:var(--font-display);font-weight:750;font-size:clamp(26px,3vw,36px);line-height:1.05;margin:2px 0 0;letter-spacing:-.01em}
+h3{font-family:var(--font-display);font-weight:600;font-size:17px;margin:0 0 6px}
+sub,sup{font-size:.7em;line-height:0}
+.btn{font:inherit;font-weight:700;font-size:15px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 13px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.hot{border-color:var(--hot);color:var(--hot)} .btn.cold{border-color:var(--cold);color:var(--cold)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tabs{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:10px;background:var(--ok-soft);border:1.5px solid var(--ok);margin-bottom:10px;max-width:100%}
+.tabs button{font:inherit;font-weight:700;font-size:16px;border:0;background:transparent;color:var(--ok);padding:8px 16px;border-radius:7px;cursor:pointer}
+.tabs button:hover{background:var(--surface)}
+.tabs button[aria-selected="true"]{background:var(--ok);color:var(--tab-on)}
+.g-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-bottom:12px}
+.eqn{font-family:var(--font-mono);font-size:clamp(18px,1.9vw,26px);font-weight:600;overflow-wrap:anywhere}
+.eqn .arr{display:inline-block;padding:0 .3em;color:var(--accent)}
+.eqn .arr.f{color:var(--fwd)} .eqn .arr.r{color:var(--rev)}
+.eqn .en{color:var(--hot)}
+.shiftchip{font-weight:700;font-size:15px;padding:5px 12px;border-radius:99px;border:2px solid currentColor}
+.shiftchip.f{color:var(--fwd)} .shiftchip.r{color:var(--rev)} .shiftchip.n{color:var(--ok)}
+.dh{font-size:14px;color:var(--muted)}
+.lab{display:grid;gap:14px;grid-template-columns:minmax(0,250px) minmax(0,1fr) minmax(0,1.05fr);grid-template-areas:"ctrl stage right";align-items:start}
+@media (max-width:1250px){.lab{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"stage right" "ctrl right"}}
+@media (max-width:820px){.lab{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "ctrl" "right"}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.ctrl{grid-area:ctrl;display:flex;flex-direction:column;gap:12px}
+.stage{grid-area:stage;position:relative}
+.right{grid-area:right;display:flex;flex-direction:column;gap:12px;min-width:0}
+#vessel{display:block;width:100%;max-width:calc((100vh - 250px)*680/660);aspect-ratio:680/660;margin:0 auto;height:auto}
+:fullscreen #vessel{max-width:calc((100vh - 200px)*680/660)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px}
+.check{display:inline-flex;gap:7px;align-items:center;font-weight:700;font-size:15px;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--accent)}
+.clock{margin-left:auto;font-family:var(--font-mono);font-size:15px;color:var(--muted)}
+.banner{position:absolute;left:50%;top:18px;transform:translateX(-50%);width:min(88%,480px);background:var(--surface);border:2px solid var(--fwd);border-radius:10px;padding:10px 14px;font-weight:700;font-size:16px;box-shadow:0 4px 14px rgba(0,0,0,.18);text-align:center}
+.sprow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin-top:6px}
+.sprow .nm{font-family:var(--font-mono);font-weight:600;font-size:17px;display:flex;align-items:center;gap:8px}
+.sprow .sw{width:22px;height:0;border-top:4px solid}
+.sprow .btn{padding:6px 10px;min-height:36px;font-size:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.grid2 .btn{font-size:14px;padding:7px 8px}
+.full{grid-column:1/-1}
+.small{font-size:14px;color:var(--muted);margin:6px 0 0}
+.reads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.read{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.read .k{font-size:13px;color:var(--muted);font-weight:700}
+.read .v{font-family:var(--font-mono);font-size:clamp(16px,1.4vw,20px);font-weight:600;white-space:nowrap}
+@media (max-width:520px){.reads{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chart{display:block;width:100%;height:max(280px,calc(100vh - 560px))}
+:fullscreen .chart{height:max(280px,calc(100vh - 500px))}
+.marks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:14px}
+.marks span{padding:3px 9px;border-radius:99px;background:var(--surface-2)}
+.marks b{font-family:var(--font-mono)}
+.what{font-size:16px;margin:0}
+.why{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.why .verdict{font-family:var(--font-display);font-size:20px;font-weight:600;margin:0 0 4px}
+.why .verdict.f{color:var(--fwd)} .why .verdict.r{color:var(--rev)} .why .verdict.n{color:var(--ok)}
+.why p{margin:4px 0;font-size:15px}
+.qk{font-family:var(--font-mono);font-size:14px}
+:fullscreen body,body:fullscreen{overflow-y:auto}
+</style>
+
+</head><body>
+<div class="wrap">
+<header class="top">
+  <div class="brand">
+    <div class="eyebrow">SCH4U · Chemical Systems &amp; Equilibrium</div>
+    <h1>Le Châtelier's Principle</h1>
+  </div>
+  <button class="btn" id="fsBtn" title="Full screen (F)">⛶ Full screen</button>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Reaction" id="tabs"></nav>
+<div class="g-head">
+  <div class="eqn" id="eqn"></div>
+  <span class="shiftchip" id="shiftChip" hidden></span>
+  <button class="btn" id="flipBtn" aria-pressed="false">⇄ Write it in reverse</button>
+  <span class="dh" id="dh"></span>
+</div>
+
+<div class="lab">
+  <section class="ctrl">
+    <div class="card">
+      <h3>Add or remove a gas</h3>
+      <div id="spRows"></div>
+    </div>
+    <div class="card">
+      <h3>Pressure and volume</h3>
+      <div class="grid2">
+        <button class="btn" id="compBtn">⬇ Push piston in</button>
+        <button class="btn" id="expBtn">⬆ Pull piston out</button>
+        <button class="btn full" id="arBtn">Pump in argon (noble gas)</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Temperature</h3>
+      <div class="grid2">
+        <button class="btn hot" id="heatBtn">▲ Heat</button>
+        <button class="btn cold" id="coolBtn">▼ Cool</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card stage">
+    <canvas id="vessel" aria-label="Closed reaction vessel with piston, showing gas molecules"></canvas>
+    <div class="banner" id="banner" hidden></div>
+    <div class="bar">
+      <button class="btn primary" id="playBtn">▶ Play</button>
+      <button class="btn" id="resetBtn">↺ Reset</button>
+      <label class="check"><input type="checkbox" id="predictChk" checked> Pause to predict</label>
+      <label class="check"><input type="checkbox" id="molChk" checked> Molecules</label>
+      <span class="clock" id="clock">t = 0.0 s</span>
+    </div>
+  </section>
+
+  <section class="right">
+    <div class="reads">
+      <div class="read"><div class="k">Temperature</div><div class="v" id="rT"></div></div>
+      <div class="read"><div class="k">Volume</div><div class="v" id="rV"></div></div>
+      <div class="read"><div class="k">Total pressure</div><div class="v" id="rP"></div></div>
+      <div class="read"><div class="k">K at this T</div><div class="v" id="rK"></div></div>
+    </div>
+    <div class="card">
+      <h3>Concentration vs time</h3>
+      <canvas class="chart" id="chart" aria-label="Concentration of each gas versus time"></canvas>
+      <div class="marks" id="marks"></div>
+    </div>
+    <div class="card">
+      <p class="what" id="what">The system starts at equilibrium. Press ▶ Play, then disturb it.</p>
+      <label class="check" style="margin-top:10px"><input type="checkbox" id="revealChk"> Show how the system responds</label>
+      <div class="why" id="why" hidden></div>
+    </div>
+  </section>
+</div>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const R = 8.314;
+const SUBS = '₀₁₂₃₄₅₆₇₈₉';
+const subn = n => String(n).split('').map(d => SUBS[+d]).join('');
+
+/* species: k key, l label (unicode), html label, nu (− reactant, + product), n0 mol at V=1 L, add amount, line colour/dash */
+const RX = [
+  { id:'haber', tab:'N₂ + 3H₂ ⇌ 2NH₃', dH:-92, T0C:450, Tmin:300, Tmax:600, Tstep:50, s:10, ar:0.5,
+    sp:[ {k:'N2', l:'N₂', h:'N<sub>2</sub>', nu:-1, n0:0.5, add:0.5, col:'--sp2', dash:[]},
+         {k:'H2', l:'H₂', h:'H<sub>2</sub>', nu:-3, n0:1.5, add:0.5, col:'--sp5', dash:[1,7]},
+         {k:'NH3', l:'NH₃', h:'NH<sub>3</sub>', nu:2, n0:1.0, add:0.5, col:'--sp4', dash:[12,7]} ] },
+  { id:'no2', tab:'2NO₂ ⇌ N₂O₄', dH:-57, T0C:25, Tmin:0, Tmax:100, Tstep:25, s:200, ar:0.03,
+    tint:{k:0, col:'--no2', name:'brown NO₂'},
+    sp:[ {k:'NO2', l:'NO₂', h:'NO<sub>2</sub>', nu:-2, n0:0.040, add:0.04, col:'--no2', dash:[]},
+         {k:'N2O4', l:'N₂O₄', h:'N<sub>2</sub>O<sub>4</sub>', nu:1, n0:0.030, add:0.02, col:'--sp2', dash:[12,7]} ] },
+  { id:'hi', tab:'H₂ + I₂ ⇌ 2HI', dH:-9.5, T0C:450, Tmin:300, Tmax:600, Tstep:50, s:20, ar:0.4,
+    tint:{k:1, col:'--i2', name:'purple I₂'},
+    tnote:' ΔH is small for this reaction, so the shift (and the change in K) is small.',
+    sp:[ {k:'H2', l:'H₂', h:'H<sub>2</sub>', nu:-1, n0:0.40, add:0.20, col:'--sp5', dash:[1,7]},
+         {k:'I2', l:'I₂', h:'I<sub>2</sub>', nu:-1, n0:0.20, add:0.20, col:'--i2', dash:[]},
+         {k:'HI', l:'HI', h:'HI', nu:2, n0:1.20, add:0.40, col:'--sp3', dash:[12,7]} ] },
+  { id:'rwgs', tab:'CO₂ + H₂ ⇌ CO + H₂O', dH:41, T0C:830, Tmin:630, Tmax:1030, Tstep:100, s:20, ar:0.3,
+    sp:[ {k:'CO2', l:'CO₂', h:'CO<sub>2</sub>', nu:-1, n0:0.60, add:0.30, col:'--sp1', dash:[]},
+         {k:'H2', l:'H₂', h:'H<sub>2</sub>', nu:-1, n0:0.30, add:0.30, col:'--sp5', dash:[1,7]},
+         {k:'CO', l:'CO', h:'CO', nu:1, n0:0.45, add:0.30, col:'--sp2', dash:[12,7]},
+         {k:'H2O', l:'H₂O', h:'H<sub>2</sub>O', nu:1, n0:0.40, add:0.30, col:'--sp3', dash:[14,6,2,6]} ] },
+];
+const VSTEPS = [0.5, 0.75, 1.0, 1.5, 2.0];
+
+/* molecule shapes: [element, dx, dy] */
+const AR = { N:7, O:6.5, H:4.8, C:7, I:9.5, Ar:9 };
+const SHAPES = {
+  N2:[['N',-6,0],['N',6,0]], H2:[['H',-4.2,0],['H',4.2,0]],
+  NH3:[['H',0,-9],['H',8,5],['H',-8,5],['N',0,0]],
+  NO2:[['O',-9,5],['O',9,5],['N',0,-1]],
+  N2O4:[['O',-12,-7],['O',-12,7],['O',12,-7],['O',12,7],['N',-5,0],['N',5,0]],
+  I2:[['I',-8,0],['I',8,0]], HI:[['I',3,0],['H',-9,0]],
+  CO2:[['O',-11,0],['O',11,0],['C',0,0]], CO:[['C',-5,0],['O',6,0]],
+  H2O:[['H',-8,5],['H',8,5],['O',0,0]], Ar:[['Ar',0,0]]
+};
+
+/* colours resolved for canvas */
+let C = {};
+function readColors(){
+  const cs = getComputedStyle(document.documentElement);
+  ['--bg','--surface','--surface-2','--ink','--muted','--line','--accent','--fwd','--rev','--ok','--sp1','--sp2','--sp3','--sp4','--sp5',
+   '--glass','--glass-fill','--metal','--metal-dark','--o','--c','--h','--n','--i','--ar','--atomline','--no2','--i2','--hot','--cold','--gas']
+    .forEach(k => C[k] = cs.getPropertyValue(k).trim());
+  C.el = { N:C['--n'], O:C['--o'], H:C['--h'], C:C['--c'], I:C['--i'], Ar:C['--ar'] };
+}
+function hexA(hex, a){
+  const m = hex.replace('#',''); const v = m.length === 3 ? m.split('').map(x => x + x).join('') : m;
+  const n = parseInt(v, 16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;
+}
+
+/* ---------- state ---------- */
+let rx, st, flipped = false, parts = [], events = [], fx = [], Vdisp = 1;
+const fmt = (x, d) => x.toFixed(d);
+function sig(x){ if (x === 0) return '0'; const a = Math.abs(x);
+  if (a >= 1000 || a < 0.001) return x.toExponential(2).replace('e+', '×10^').replace('e-', '×10^-');
+  return Number(x.toPrecision(3)).toString(); }
+const Tk = () => st.T;
+const nOf = i => st.B[i] / rx.s + rx.sp[i].nu * st.xi;
+const concs = () => rx.sp.map((_, i) => nOf(i) / st.V);
+const lnKat = T => st.lnK0 - rx.dH * 1000 / R * (1 / T - 1 / (rx.T0C + 273.15));
+const lnQ = c => rx.sp.reduce((a, s, i) => a + s.nu * Math.log(c[i]), 0);
+const ntot = () => rx.sp.reduce((a, _, i) => a + nOf(i), 0) + st.ar;
+const pres = () => ntot() * R * st.T / st.V; /* kPa with V in L */
+const pCount = i => st.B[i] + rx.sp[i].nu * st.E;
+const cDec = () => rx.sp[0].n0 < 0.1 ? 3 : 2;
+
+function reset(){
+  st = { B: rx.sp.map(s => Math.round(s.n0 * rx.s)), xi:0, E:0, V:1, T:rx.T0C + 273.15, ar:0, t:0,
+         hist:[], marks:[], running:false, last:null, evT:0, lnK0:0, sampleT:0 };
+  st.lnK0 = rx.sp.reduce((a, s) => a + s.nu * Math.log(s.n0), 0);
+  st.hist.push({ t:0, c:concs() });
+  Vdisp = 1; parts = []; events = []; fx = [];
+  rx.sp.forEach((s, i) => { for (let j = 0; j < st.B[i]; j++) parts.push(newPart(s.k, 'live')); });
+  $('#banner').hidden = true; setPlay(false);
+  $('#what').textContent = 'The system starts at equilibrium. Press ▶ Play, then disturb it.';
+  renderAll();
+}
+
+/* ---------- vessel geometry (logical px) ---------- */
+const W = 680, H = 660, X0 = 170, X1 = 510, YB = 560, HMAX = 480;
+const pistonY = () => YB - Vdisp / 2 * HMAX;
+const RAD = 14;
+function rnd(a, b){ return a + Math.random() * (b - a); }
+function newPart(k, state, x, y){
+  const top = pistonY();
+  const p = { k, state, x: x ?? rnd(X0 + RAD, X1 - RAD), y: y ?? rnd(top + RAD, YB - RAD), ang:rnd(0, 6.28), va:rnd(-.8, .8), glow:0, alpha:1 };
+  const a = rnd(0, 6.28); p.vx = Math.cos(a); p.vy = Math.sin(a);
+  return p;
+}
+function speed(){ const r = st.T / (rx.T0C + 273.15); return 34 * Math.min(2.2, Math.max(.45, r * r)); }
+
+/* ---------- kinetics: relaxation toward K (Newton-type, time constant tau) ---------- */
+function tau(){ const r = (rx.T0C + 273.15) / st.T; return 2.4 * r * r; }
+function chem(dt){
+  const n = Math.max(1, Math.ceil(dt / 0.01)), h = dt / n;
+  for (let k = 0; k < n; k++){
+    const c = concs(), d = lnKat(st.T) - lnQ(c);
+    const coef = rx.sp.reduce((a, s, i) => a + s.nu * s.nu / c[i], 0);
+    let dxi = d / (coef * tau()) * st.V * h;
+    rx.sp.forEach((s, i) => { const m = 0.3 * nOf(i) / Math.abs(s.nu); if (s.nu * dxi < 0 && Math.abs(dxi) > m) dxi = Math.sign(dxi) * m; });
+    st.xi += dxi;
+  }
+}
+
+/* ---------- discrete particle events that mirror the extent of reaction ---------- */
+function liveOf(k, used){ return parts.filter(p => p.k === k && (p.state === 'live' || p.state === 'enter') && !used.has(p)); }
+function doEvent(dir){
+  const need = [], make = [];
+  rx.sp.forEach(s => { const c = Math.abs(s.nu); if ((s.nu < 0) === (dir > 0)) need.push([s.k, c]); else make.push([s.k, c]); });
+  const used = new Set(); let seed = null;
+  for (const [k, c] of need){
+    let pool = liveOf(k, used);
+    if (pool.length < c) return false;
+    for (let j = 0; j < c; j++){
+      pool = liveOf(k, used);
+      let best = pool[0];
+      if (seed) pool.forEach(p => { if (Math.hypot(p.x - seed.x, p.y - seed.y) < Math.hypot(best.x - seed.x, best.y - seed.y)) best = p; });
+      else best = pool[Math.floor(Math.random() * pool.length)];
+      used.add(best); if (!seed) seed = best;
+    }
+  }
+  const mem = [...used]; mem.forEach(p => p.state = 'merge');
+  const cx = mem.reduce((a, p) => a + p.x, 0) / mem.length, cy = mem.reduce((a, p) => a + p.y, 0) / mem.length;
+  const lhs = need.map(([k, c]) => (c > 1 ? c : '') + lab(k)).join(' + '), rhs = make.map(([k, c]) => (c > 1 ? c : '') + lab(k)).join(' + ');
+  events.push({ mem, cx, cy, t:0, make, dir, text: lhs + ' → ' + rhs });
+  return true;
+}
+const lab = k => rx.sp.find(s => s.k === k).l;
+function syncEvents(dt){
+  st.evT -= dt;
+  let target = Math.round(st.xi * rx.s);
+  /* keep displayed counts non-negative */
+  rx.sp.forEach((s, i) => { const lim = st.B[i] / Math.abs(s.nu);
+    if (s.nu < 0) target = Math.min(target, Math.floor(lim)); else target = Math.max(target, -Math.floor(lim)); });
+  if (target !== st.E && st.evT <= 0){
+    const dir = Math.sign(target - st.E);
+    if (doEvent(dir)){ st.E += dir; st.evT = 0.45; }
+  }
+}
+
+/* ---------- disturbances ---------- */
+function disturb(type, i){
+  const c0 = concs(), lnK0v = lnKat(st.T), P0 = pres(), T0 = st.T, V0 = st.V;
+  let amt = 0, k;
+  if (type === 'add'){ k = Math.round(rx.sp[i].add * rx.s); st.B[i] += k; amt = k / rx.s; spawn(rx.sp[i].k, k); }
+  else if (type === 'remove'){
+    k = Math.floor(pCount(i) / 2);
+    while (k > 0 && nOf(i) - k / rx.s < 0.25 * nOf(i)) k--;
+    if (k < 1) return;
+    st.B[i] -= k; amt = k / rx.s; drain(rx.sp[i].k, k);
+  }
+  else if (type === 'comp' || type === 'exp'){
+    const j = VSTEPS.indexOf(st.V) + (type === 'comp' ? -1 : 1);
+    if (j < 0 || j >= VSTEPS.length) return; st.V = VSTEPS[j];
+  }
+  else if (type === 'ar'){ k = Math.round(rx.ar * rx.s); st.ar += k / rx.s; amt = k / rx.s; spawn('Ar', k); }
+  else if (type === 'heat' || type === 'cool'){
+    const T = st.T + (type === 'heat' ? 1 : -1) * rx.Tstep;
+    if (T - 273.15 > rx.Tmax + .1 || T - 273.15 < rx.Tmin - .1) return; st.T = T;
+  }
+  const c1 = concs(), lnK1 = lnKat(st.T), lq = lnQ(c1), dd = lnK1 - lq;
+  const d = Math.abs(dd) < 1e-6 ? 0 : Math.sign(dd);
+  const num = st.marks.length + 1;
+  st.hist.push({ t:st.t, c:c0 }); st.hist.push({ t:st.t, c:c1 });
+  const sl = rx.sp[i]?.l;
+  const shortL = { add: sl + ' added', remove: sl + ' removed', comp:'V decreased', exp:'V increased', ar:'Ar added', heat:'heated', cool:'cooled' }[type];
+  st.marks.push({ t:st.t, n:num, short:shortL });
+  st.last = { type, i, d, amt, c0, c1, lnK0v, lnK1, lq, P0, P1:pres(), T0, T1:st.T, V0, V1:st.V, n:num };
+  if ($('#predictChk').checked){
+    setPlay(false);
+    $('#banner').innerHTML = `t${subn(num)}: ${shortL}. Predict which way the system will shift, then press ▶ Play.`;
+    $('#banner').hidden = false;
+  }
+  renderAll();
+}
+function spawn(k, n){ for (let j = 0; j < n; j++){ const p = newPart(k, 'enter', 96 - j * 22, 470); p.vx = 1; p.vy = 0; p.glow = 1.6; parts.push(p); } }
+function drain(k, n){
+  const pool = parts.filter(p => p.k === k && p.state === 'live').sort((a, b) => (b.x + b.y) - (a.x + a.y));
+  pool.slice(0, n).forEach(p => p.state = 'leave');
+}
+
+/* ---------- text: equation, explanations ---------- */
+function sideHTML(list){ return list.map(s => (Math.abs(s.nu) > 1 ? Math.abs(s.nu) : '') + s.h + '<sub>(g)</sub>').join(' + '); }
+function renderEqn(){
+  const re = rx.sp.filter(s => s.nu < 0), pr = rx.sp.filter(s => s.nu > 0);
+  let L = sideHTML(re), Rr = sideHTML(pr);
+  const en = ' <span class="en">+ energy</span>';
+  if (rx.dH < 0) Rr += en; else L += en;
+  const [a, b] = flipped ? [Rr, L] : [L, Rr];
+  let arr = '⇌', cls = '';
+  const sh = currentShift();
+  if ($('#revealChk').checked && sh) cls = (sh > 0) === !flipped ? 'f' : 'r';
+  $('#eqn').innerHTML = `${a}<span class="arr ${cls}">${arr}</span>${b}`;
+  const chip = $('#shiftChip');
+  if ($('#revealChk').checked && st.last){
+    const ds = dispDir(sh);
+    chip.hidden = false;
+    chip.className = 'shiftchip ' + (ds > 0 ? 'f' : ds < 0 ? 'r' : 'n');
+    chip.textContent = sh ? (ds > 0 ? 'shifting right →' : '← shifting left') : 'at equilibrium';
+  } else chip.hidden = true;
+  $('#dh').innerHTML = `ΔH = ${rx.dH > 0 ? '+' : '−'}${Math.abs(rx.dH)} kJ (forward reaction is ${rx.dH < 0 ? 'exothermic' : 'endothermic'})`;
+}
+function currentShift(){ if (!st) return 0; const d = lnKat(st.T) - lnQ(concs()); return Math.abs(d) > 0.004 ? Math.sign(d) : 0; }
+const dispDir = d => flipped ? -d : d;
+const dirWord = d => { const ds = dispDir(d); return ds > 0 ? 'right' : 'left'; };
+const gasCount = list => list.reduce((a, s) => a + Math.abs(s.nu), 0);
+function sideOfDir(d){ /* species favoured by internal direction d */ return rx.sp.filter(s => (s.nu > 0) === (d > 0)); }
+function names(list){ return list.map(s => s.l).join(' and '); }
+
+function explain(){
+  const L = st.last; if (!L) return '';
+  const s = rx.sp[L.i], d = L.d, dw = d ? dirWord(d) : '';
+  const nr = gasCount(rx.sp.filter(x => x.nu < 0)), np = gasCount(rx.sp.filter(x => x.nu > 0));
+  const exo = rx.dH < 0;
+  let why = '';
+  switch (L.type){
+    case 'add': why = `Adding ${s.l} raises [${s.l}]. The system opposes the change by using up some of the added ${s.l}, so it shifts ${dw}, toward ${names(sideOfDir(d))}.`; break;
+    case 'remove': why = `Removing ${s.l} lowers [${s.l}]. The system opposes the change by making more ${s.l}, so it shifts ${dw}, toward ${s.l}.`; break;
+    case 'comp': case 'exp': {
+      const up = L.type === 'comp';
+      if (nr === np) why = `${up ? 'Pushing the piston in raises' : 'Pulling the piston out lowers'} the pressure, but both sides have ${nr} gas molecules. Shifting either way would not change the number of gas molecules, so it cannot oppose the pressure change. Every concentration changed by the same factor and Q still equals K: no shift.`;
+      else { const few = nr < np ? 'reactant' : 'product';
+        why = `${up ? 'Pushing the piston in lowers the volume, which raises' : 'Pulling the piston out raises the volume, which lowers'} the pressure. The system opposes the change by shifting toward the side with ${up ? 'fewer' : 'more'} gas molecules (${Math.min(nr,np)} vs ${Math.max(nr,np)}), so it shifts ${dw}.`; }
+      break; }
+    case 'ar': why = `Argon is a noble gas and does not react. The total pressure rose, but the volume stayed the same, so the concentration of every reacting gas is unchanged. Q still equals K: no shift.`; break;
+    case 'heat': case 'cool': {
+      const h = L.type === 'heat';
+      why = `The forward reaction is ${exo ? 'exothermic, so energy is a product' : 'endothermic, so energy is a reactant'}. ${h ? 'Heating adds energy' : 'Cooling removes energy'}, so the system shifts ${dw} to ${h ? 'use up the added energy' : 'replace the lost energy'}. K ${L.lnK1 > L.lnK0v ? 'increases' : 'decreases'}: ${sig(Math.exp(L.lnK0v))} → ${sig(Math.exp(L.lnK1))}.${rx.tnote || ''}`;
+      break; }
+  }
+  const Q = Math.exp(L.lq), K = Math.exp(L.lnK1);
+  const rel = d === 0 ? '=' : (d > 0 ? '<' : '>');
+  const verdict = d === 0 ? 'No shift' : `Shifts ${dw} ${dispDir(d) > 0 ? '→' : '←'} (${dispDir(d) > 0 ? 'forward' : 'reverse'} reaction favoured)`;
+  const vc = d === 0 ? 'n' : (dispDir(d) > 0 ? 'f' : 'r');
+  return `<p class="verdict ${vc}">${verdict}</p><p>${why}</p><p class="qk">Right after the change: Q = ${sig(Q)}, K = ${sig(K)}, so Q ${rel} K.</p>`;
+}
+function whatText(){
+  const L = st.last; if (!L) return 'The system starts at equilibrium. Press ▶ Play, then disturb it.';
+  const s = rx.sp[L.i], t = `t${subn(L.n)}: `, dd = cDec();
+  switch (L.type){
+    case 'add': return t + `Pumped in ${sig(L.amt)} mol of ${s.l}. [${s.l}] jumped from ${fmt(L.c0[L.i], dd)} to ${fmt(L.c1[L.i], dd)} mol/L.`;
+    case 'remove': return t + `Removed ${sig(L.amt)} mol of ${s.l} through the outlet. [${s.l}] dropped from ${fmt(L.c0[L.i], dd)} to ${fmt(L.c1[L.i], dd)} mol/L.`;
+    case 'comp': case 'exp': return t + `Piston ${L.type === 'comp' ? 'pushed in' : 'pulled out'}: V ${fmt(L.V0, 2)} → ${fmt(L.V1, 2)} L. Every concentration changed instantly by ×${sig(L.V0 / L.V1)}, and the pressure went from ${pTxt(L.P0)} to ${pTxt(L.P1)}.`;
+    case 'ar': return t + `Pumped in ${sig(L.amt)} mol of argon. Total pressure rose from ${pTxt(L.P0)} to ${pTxt(L.P1)}; the volume did not change.`;
+    case 'heat': case 'cool': return t + `${L.type === 'heat' ? 'Heated' : 'Cooled'} from ${Math.round(L.T0 - 273.15)} °C to ${Math.round(L.T1 - 273.15)} °C. No concentration changed instantly.`;
+  }
+}
+const pTxt = kPa => kPa >= 1000 ? fmt(kPa / 1000, 1) + ' MPa' : Math.round(kPa) + ' kPa';
+
+/* ---------- controls ---------- */
+function buildControls(){
+  $('#spRows').innerHTML = rx.sp.map((s, i) => `<div class="sprow"><span class="nm"><span class="sw" style="border-color:var(${s.col});${s.dash.length ? 'border-top-style:' + (s.dash[0] < 3 ? 'dotted' : 'dashed') : ''}"></span><span>${s.h}</span></span>
+    <button class="btn" data-add="${i}">+ Add</button><button class="btn" data-rem="${i}">− Remove</button></div>`).join('')
+    + `<p class="small">Gas enters through the inlet on the left and leaves through the outlet on the right.</p>`;
+  $('#spRows').querySelectorAll('[data-add]').forEach(b => b.onclick = () => disturb('add', +b.dataset.add));
+  $('#spRows').querySelectorAll('[data-rem]').forEach(b => b.onclick = () => disturb('remove', +b.dataset.rem));
+}
+function renderAll(){
+  const TC = st.T - 273.15;
+  $('#rT').textContent = Math.round(TC) + ' °C';
+  $('#rV').textContent = fmt(st.V, 2) + ' L';
+  $('#rP').textContent = pTxt(pres());
+  $('#rK').textContent = sig(Math.exp(lnKat(st.T)));
+  $('#heatBtn').disabled = TC >= rx.Tmax - .1; $('#coolBtn').disabled = TC <= rx.Tmin + .1;
+  $('#compBtn').disabled = st.V <= VSTEPS[0]; $('#expBtn').disabled = st.V >= VSTEPS[VSTEPS.length - 1];
+  rx.sp.forEach((s, i) => { const b = $(`[data-rem="${i}"]`); if (b) b.disabled = pCount(i) < 2; });
+  $('#what').textContent = whatText();
+  const rev = $('#revealChk').checked && st.last;
+  $('#why').hidden = !rev; if (rev) $('#why').innerHTML = explain();
+  $('#marks').innerHTML = st.marks.map(m => `<span><b>t${subn(m.n)}</b> ${m.short}</span>`).join('');
+  renderEqn(); drawChart();
+}
+function setPlay(on){
+  st.running = on; $('#playBtn').textContent = on ? '⏸ Pause' : '▶ Play';
+  if (on) $('#banner').hidden = true;
+}
+$('#playBtn').onclick = () => setPlay(!st.running);
+$('#resetBtn').onclick = reset;
+$('#compBtn').onclick = () => disturb('comp');
+$('#expBtn').onclick = () => disturb('exp');
+$('#arBtn').onclick = () => disturb('ar');
+$('#heatBtn').onclick = () => disturb('heat');
+$('#coolBtn').onclick = () => disturb('cool');
+$('#revealChk').onchange = renderAll;
+$('#flipBtn').onclick = () => { flipped = !flipped; $('#flipBtn').setAttribute('aria-pressed', flipped); renderAll(); };
+
+$('#tabs').innerHTML = RX.map((r, i) => `<button role="tab" data-i="${i}">${r.tab}</button>`).join('');
+function setRx(i){
+  rx = RX[i]; flipped = false; $('#flipBtn').setAttribute('aria-pressed', 'false');
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', +b.dataset.i === i));
+  buildControls(); reset();
+  try { history.replaceState(null, '', '#' + rx.id); } catch (e) {}
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => setRx(+b.dataset.i));
+
+/* ---------- chart ---------- */
+const chart = $('#chart');
+function fitCanvas(cv){
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+  if (cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return [ctx, r.width, r.height];
+}
+function nice(x){ const e = Math.pow(10, Math.floor(Math.log10(x))), f = x / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e; }
+function drawChart(){
+  if (!st) return;
+  const [g, w, h] = fitCanvas(chart);
+  const ml = 58, mr = 62, mt = 12, mb = 42, pw = w - ml - mr, ph = h - mt - mb;
+  g.clearRect(0, 0, w, h);
+  const hist = st.hist.concat([{ t:st.t, c:concs() }]);
+  let ymax = 0; hist.forEach(p => p.c.forEach(v => ymax = Math.max(ymax, v)));
+  const step = nice(ymax * 1.15 / 5); ymax = Math.ceil(ymax * 1.12 / step) * step;
+  const tmax = Math.max(30, Math.ceil(st.t * 1.05 / 10) * 10);
+  const X = t => ml + t / tmax * pw, Y = v => mt + ph - v / ymax * ph;
+  g.font = '13px "Atkinson Hyperlegible", system-ui'; g.fillStyle = C['--muted']; g.strokeStyle = C['--line']; g.lineWidth = 1;
+  g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let v = 0; v <= ymax + 1e-9; v += step){
+    g.beginPath(); g.moveTo(ml, Y(v)); g.lineTo(ml + pw, Y(v)); g.stroke();
+    g.fillText(v.toFixed(step < 0.01 ? 3 : step < 0.1 ? 2 : 1), ml - 6, Y(v));
+  }
+  const tstep = tmax <= 60 ? 10 : tmax <= 150 ? 20 : tmax <= 400 ? 50 : 100;
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  for (let t = 0; t <= tmax; t += tstep) g.fillText(t, X(t), mt + ph + 5);
+  g.fillText('Time (s)', ml + pw / 2, mt + ph + 22);
+  g.save(); g.translate(14, mt + ph / 2); g.rotate(-Math.PI / 2); g.fillText('Concentration (mol/L)', 0, -6); g.restore();
+  g.strokeStyle = C['--ink']; g.lineWidth = 1.5; g.beginPath(); g.moveTo(ml, mt); g.lineTo(ml, mt + ph); g.lineTo(ml + pw, mt + ph); g.stroke();
+  /* disturbance markers */
+  st.marks.forEach(m => {
+    g.strokeStyle = C['--muted']; g.setLineDash([2, 4]); g.lineWidth = 1;
+    g.beginPath(); g.moveTo(X(m.t), mt); g.lineTo(X(m.t), mt + ph); g.stroke(); g.setLineDash([]);
+    g.fillStyle = C['--ink']; g.font = 'bold 14px "JetBrains Mono", monospace'; g.textBaseline = 'top';
+    g.fillText('t' + subn(m.n), X(m.t) + 2, mt + 2);
+  });
+  /* series */
+  const ends = [];
+  rx.sp.forEach((s, i) => {
+    g.strokeStyle = C[s.col]; g.lineWidth = s.dash[0] < 3 ? 3.5 : 3; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.setLineDash(s.dash); g.beginPath();
+    hist.forEach((p, j) => { const x = X(p.t), y = Y(p.c[i]); j ? g.lineTo(x, y) : g.moveTo(x, y); });
+    g.stroke(); g.setLineDash([]);
+    ends.push({ y: Y(hist[hist.length - 1].c[i]), l: s.l, col: C[s.col], x: X(st.t) });
+  });
+  ends.sort((a, b) => a.y - b.y);
+  for (let k = 1; k < ends.length; k++) if (ends[k].y - ends[k - 1].y < 17) ends[k].y = ends[k - 1].y + 17;
+  g.font = 'bold 15px "JetBrains Mono", monospace'; g.textAlign = 'left'; g.textBaseline = 'middle';
+  ends.forEach(e => { g.fillStyle = e.col; g.fillText(e.l, Math.min(e.x + 6, ml + pw + 4), e.y); });
+}
+
+/* ---------- vessel drawing ---------- */
+const cv = $('#vessel');
+function drawMol(g, k, x, y, ang, alpha){
+  g.save(); g.translate(x, y); g.rotate(ang); g.globalAlpha = alpha;
+  for (const [e, dx, dy] of SHAPES[k]){
+    g.beginPath(); g.arc(dx, dy, AR[e], 0, 6.283); g.fillStyle = C.el[e]; g.fill();
+    g.lineWidth = 1.2; g.strokeStyle = C['--atomline']; g.stroke();
+    g.beginPath(); g.arc(dx - AR[e] * .35, dy - AR[e] * .35, AR[e] * .3, 0, 6.283); g.fillStyle = 'rgba(255,255,255,.35)'; g.fill();
+  }
+  g.restore();
+}
+function drawVessel(){
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const sw = Math.max(1, Math.round(r.width * dpr)), sh = Math.max(1, Math.round(r.width * H / W * dpr));
+  if (cv.width !== sw || cv.height !== sh){ cv.width = sw; cv.height = sh; }
+  const g = cv.getContext('2d'); g.setTransform(sw / W, 0, 0, sh / H, 0, 0);
+  g.clearRect(0, 0, W, H);
+  const py = pistonY(), TC = st.T - 273.15, T0 = rx.T0C;
+  /* gas region */
+  g.fillStyle = C['--gas']; g.fillRect(X0, py, X1 - X0, YB - py);
+  if (rx.tint){ const c = concs()[rx.tint.k], c0 = rx.sp[rx.tint.k].n0;
+    g.fillStyle = hexA(C[rx.tint.col], Math.min(.85, .3 * c / c0)); g.fillRect(X0, py, X1 - X0, YB - py); }
+  /* hot plate */
+  const heat = (TC - T0) / (rx.Tmax - T0 || 1), cool = (T0 - TC) / (T0 - rx.Tmin || 1);
+  if (heat > 0){ const gr = g.createLinearGradient(0, YB + 30, 0, YB - 60); gr.addColorStop(0, hexA(C['--hot'], .55 * heat)); gr.addColorStop(1, hexA(C['--hot'], 0));
+    g.fillStyle = gr; g.fillRect(X0, YB - 60, X1 - X0, 90); }
+  if (cool > 0){ const gr = g.createLinearGradient(0, YB + 30, 0, YB - 60); gr.addColorStop(0, hexA(C['--cold'], .5 * cool)); gr.addColorStop(1, hexA(C['--cold'], 0));
+    g.fillStyle = gr; g.fillRect(X0, YB - 60, X1 - X0, 90); }
+  g.fillStyle = heat > 0 ? hexA(C['--hot'], .35 + .65 * heat) : cool > 0 ? hexA(C['--cold'], .35 + .65 * cool) : C['--metal'];
+  g.beginPath(); g.roundRect(X0 - 20, YB + 12, X1 - X0 + 40, 18, 5); g.fill();
+  g.fillStyle = C['--metal-dark']; g.fillRect(X0 + 10, YB + 30, 14, 22); g.fillRect(X1 - 24, YB + 30, 14, 22);
+  g.fillStyle = C['--muted']; g.font = '14px "Atkinson Hyperlegible", system-ui'; g.textAlign = 'center'; g.textBaseline = 'top';
+  g.fillText(heat > 0 ? 'heating' : cool > 0 ? 'cooling' : 'heater / cooler', (X0 + X1) / 2, YB + 34);
+  /* molecules */
+  if ($('#molChk').checked){
+    parts.forEach(p => { if (p.glow > 0){ g.beginPath(); g.arc(p.x, p.y, 20, 0, 6.283); g.strokeStyle = hexA(C[p.glowCol || '--accent'], Math.min(1, p.glow)); g.lineWidth = 3; g.stroke(); }
+      drawMol(g, p.k, p.x, p.y, p.ang, p.alpha); });
+  }
+  fx.forEach(f => {
+    if (f.kind === 'ring'){ g.beginPath(); g.arc(f.x, f.y, 14 + (1.6 - f.life) * 18, 0, 6.283); g.strokeStyle = hexA(C[f.col], Math.max(0, f.life / 1.6)); g.lineWidth = 3; g.stroke(); }
+    if (f.kind === 'text' && $('#molChk').checked){ g.font = 'bold 15px "JetBrains Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'bottom';
+      g.globalAlpha = Math.min(1, f.life); g.lineWidth = 4; g.strokeStyle = C['--surface']; const ty = Math.max(py + 20, f.y - 26 - (2.4 - f.life) * 8);
+      const tx = Math.min(X1 - 90, Math.max(X0 + 90, f.x)); g.strokeText(f.text, tx, ty); g.fillStyle = C['--ink']; g.fillText(f.text, tx, ty); g.globalAlpha = 1; }
+  });
+  /* glass walls */
+  g.strokeStyle = C['--glass']; g.lineWidth = 6; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(X0 - 3, YB - HMAX - 20); g.lineTo(X0 - 3, YB + 3); g.lineTo(X1 + 3, YB + 3); g.lineTo(X1 + 3, YB - HMAX - 20); g.stroke();
+  g.fillStyle = C['--glass-fill']; g.fillRect(X0 + 6, YB - HMAX - 15, 6, HMAX + 10);
+  /* volume ticks */
+  g.fillStyle = C['--muted']; g.font = '12px "JetBrains Mono", monospace'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.lineWidth = 1.5; g.strokeStyle = C['--glass'];
+  VSTEPS.forEach(v => { const y = YB - v / 2 * HMAX; g.beginPath(); g.moveTo(X1 + 3, y); g.lineTo(X1 + 13, y); g.stroke(); g.textAlign = 'left'; g.fillText(v.toFixed(2) + ' L', X1 + 16, y); });
+  /* piston */
+  g.fillStyle = C['--metal-dark']; g.fillRect((X0 + X1) / 2 - 7, 14, 14, py - 24 - 14);
+  g.beginPath(); g.roundRect((X0 + X1) / 2 - 50, 6, 100, 14, 6); g.fill();
+  const pg = g.createLinearGradient(0, py - 26, 0, py); pg.addColorStop(0, C['--metal']); pg.addColorStop(1, C['--metal-dark']);
+  g.fillStyle = pg; g.fillRect(X0, py - 26, X1 - X0, 26);
+  g.fillStyle = '#fff'; g.font = 'bold 15px "JetBrains Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('V = ' + Vdisp.toFixed(2) + ' L', (X0 + X1) / 2, py - 13);
+  /* gauge */
+  const gx = 78, gy = 230, gr = 46;
+  g.strokeStyle = C['--metal-dark']; g.lineWidth = 8; g.beginPath(); g.moveTo(gx, gy + gr + 30); g.lineTo(gx, 535); g.lineTo(X0 - 6, 535); g.stroke();
+  g.beginPath(); g.arc(gx, gy, gr, 0, 6.283); g.fillStyle = C['--surface']; g.fill(); g.lineWidth = 5; g.strokeStyle = C['--metal-dark']; g.stroke();
+  g.lineWidth = 2; g.strokeStyle = C['--muted'];
+  for (let k = 0; k <= 8; k++){ const a = Math.PI * (0.75 + 1.5 * k / 8); g.beginPath(); g.moveTo(gx + Math.cos(a) * (gr - 12), gy + Math.sin(a) * (gr - 12)); g.lineTo(gx + Math.cos(a) * (gr - 5), gy + Math.sin(a) * (gr - 5)); g.stroke(); }
+  const P0 = ntot0() * R * (rx.T0C + 273.15), fr = Math.min(1, pres() / (P0 * 3));
+  const na = Math.PI * (0.75 + 1.5 * fr);
+  g.strokeStyle = C['--sp1']; g.lineWidth = 3; g.beginPath(); g.moveTo(gx, gy); g.lineTo(gx + Math.cos(na) * (gr - 10), gy + Math.sin(na) * (gr - 10)); g.stroke();
+  g.fillStyle = C['--ink']; g.beginPath(); g.arc(gx, gy, 4, 0, 6.283); g.fill();
+  g.font = 'bold 15px "JetBrains Mono", monospace'; g.textBaseline = 'top'; g.fillText(pTxt(pres()), gx, gy + gr + 8);
+  g.font = '13px "Atkinson Hyperlegible", system-ui'; g.fillStyle = C['--muted']; g.fillText('pressure', gx, gy - gr - 22);
+  /* inlet */
+  g.strokeStyle = C['--metal-dark']; g.lineWidth = 16; g.beginPath(); g.moveTo(60, 470); g.lineTo(X0 - 4, 470); g.stroke();
+  g.fillStyle = C['--accent']; g.fillRect(118, 458, 12, 24);
+  g.fillStyle = C['--muted']; g.font = '13px "Atkinson Hyperlegible", system-ui'; g.textBaseline = 'bottom'; g.fillText('gas inlet', 110, 455);
+  /* outlet */
+  g.strokeStyle = C['--metal-dark']; g.lineWidth = 16; g.beginPath(); g.moveTo(X1 + 4, 545); g.lineTo(X1 + 70, 545); g.stroke();
+  g.fillStyle = C['--accent']; g.fillRect(X1 + 34, 533, 12, 24);
+  g.fillStyle = C['--muted']; g.textBaseline = 'top'; g.fillText('outlet', X1 + 40, 560);
+  /* thermometer */
+  const tx = 640, tTop = 250, tBot = 500;
+  g.fillStyle = C['--surface']; g.strokeStyle = C['--glass']; g.lineWidth = 2;
+  g.beginPath(); g.roundRect(tx - 8, tTop, 16, tBot - tTop, 8); g.fill(); g.stroke();
+  g.beginPath(); g.arc(tx, tBot + 12, 15, 0, 6.283); g.fillStyle = C['--sp1']; g.fill(); g.stroke();
+  const f = 0.1 + 0.85 * (TC - rx.Tmin) / (rx.Tmax - rx.Tmin);
+  g.fillStyle = C['--sp1']; g.fillRect(tx - 4, tBot - f * (tBot - tTop), 8, f * (tBot - tTop) + 4);
+  g.fillStyle = C['--ink']; g.font = 'bold 15px "JetBrains Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'top';
+  g.fillText(Math.round(TC) + ' °C', tx - 10, tBot + 32);
+  /* macro view */
+  if (rx.tint){
+    const mx = 596, my = 24, mw = 74, mh = 150, c = concs()[rx.tint.k], c0 = rx.sp[rx.tint.k].n0;
+    g.fillStyle = C['--muted']; g.font = '13px "Atkinson Hyperlegible", system-ui'; g.textAlign = 'center'; g.textBaseline = 'top';
+    g.fillText('what you see', mx + mw / 2 - 6, my + mh + 6);
+    g.fillStyle = C['--gas']; g.beginPath(); g.roundRect(mx + 8, my, mw - 28, mh, [6, 6, 22, 22]); g.fill();
+    g.fillStyle = hexA(C[rx.tint.col], Math.min(.92, .45 * c / c0)); g.fill();
+    g.strokeStyle = C['--glass']; g.lineWidth = 3; g.stroke();
+  }
+  /* legend with counts */
+  const items = rx.sp.map((s, i) => [s.k, s.l, pCount(i)]); const arN = parts.filter(p => p.k === 'Ar' && p.state !== 'leave').length;
+  if (arN) items.push(['Ar', 'Ar', arN]);
+  const lw = W / items.length;
+  items.forEach(([k, l, n], j) => { const lx = lw * j + lw / 2 - 30;
+    drawMol(g, k, lx, 628, 0, 1);
+    g.fillStyle = C['--ink']; g.font = 'bold 16px "JetBrains Mono", monospace'; g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.fillText(l + ' ×' + n, lx + 22, 629); });
+}
+const ntot0 = () => rx.sp.reduce((a, s) => a + s.n0, 0);
+
+/* ---------- particle motion ---------- */
+function moveParts(dt){
+  const top = pistonY(), v = speed();
+  parts.forEach(p => {
+    p.glow = Math.max(0, p.glow - dt * 0.8);
+    p.ang += p.va * dt;
+    if (p.state === 'enter'){ p.x += 110 * dt; p.y = 470; if (p.x > X0 + 24){ p.state = 'live'; const a = rnd(-1, 1); p.vx = Math.cos(a); p.vy = Math.sin(a); } return; }
+    if (p.state === 'leave'){
+      const tx = p.x < X1 - 4 ? X1 - 4 : X1 + 80, ty = 545;
+      const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy) || 1;
+      p.x += dx / d * 120 * dt; p.y += dy / d * 120 * dt;
+      if (p.x > X1 + 30) p.alpha -= dt * 2.5;
+      if (p.alpha <= 0) p.dead = true;
+      return; }
+    if (p.state !== 'live') return;
+    if (Math.random() < dt * 0.5){ const a = Math.atan2(p.vy, p.vx) + rnd(-.8, .8); p.vx = Math.cos(a); p.vy = Math.sin(a); }
+    p.x += p.vx * v * dt; p.y += p.vy * v * dt;
+    if (p.x < X0 + RAD){ p.x = X0 + RAD; p.vx = Math.abs(p.vx); }
+    if (p.x > X1 - RAD){ p.x = X1 - RAD; p.vx = -Math.abs(p.vx); }
+    if (p.y < top + RAD){ p.y = top + RAD; p.vy = Math.abs(p.vy); }
+    if (p.y > YB - RAD){ p.y = YB - RAD; p.vy = -Math.abs(p.vy); }
+  });
+  events.forEach(ev => {
+    ev.t += dt;
+    ev.mem.forEach(p => { p.x += (ev.cx - p.x) * Math.min(1, dt * 6); p.y += (ev.cy - p.y) * Math.min(1, dt * 6); p.glow = 1; p.glowCol = ev.dir > 0 ? '--fwd' : '--rev'; });
+    if (ev.t > 0.6 && !ev.done){
+      ev.done = true; ev.mem.forEach(p => p.dead = true);
+      const col = ev.dir > 0 ? '--fwd' : '--rev';
+      ev.make.forEach(([k, c]) => { for (let j = 0; j < c; j++){ const p = newPart(k, 'live', ev.cx + rnd(-6, 6), ev.cy + rnd(-6, 6)); p.glow = 1.8; p.glowCol = col; parts.push(p); } });
+      fx.push({ kind:'ring', x:ev.cx, y:ev.cy, life:1.6, col });
+      fx.push({ kind:'text', x:ev.cx, y:ev.cy, life:2.4, col, text:ev.text });
+    }
+  });
+  events = events.filter(e => !e.done);
+  parts = parts.filter(p => !p.dead);
+  fx.forEach(f => f.life -= dt); fx = fx.filter(f => f.life > 0);
+}
+
+/* ---------- main loop ---------- */
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  Vdisp += (st.V - Vdisp) * Math.min(1, dt * 4);
+  if (Math.abs(st.V - Vdisp) < 1e-3) Vdisp = st.V;
+  if (st.running){
+    st.t += dt; chem(dt); syncEvents(dt);
+    st.sampleT += dt;
+    if (st.sampleT >= 0.1){ st.sampleT = 0; st.hist.push({ t:st.t, c:concs() }); }
+    $('#clock').textContent = 't = ' + st.t.toFixed(1) + ' s';
+    drawChart(); renderEqn();
+  }
+  moveParts(dt); drawVessel();
+  requestAnimationFrame(frame);
+}
+
+/* ---------- full screen ---------- */
+const fsBtn = $('#fsBtn');
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+function syncFs(){ fsBtn.textContent = fsEl() ? '✕ Exit full screen' : '⛶ Full screen'; setTimeout(drawChart, 80); }
+function toggleFs(){
+  if (fsEl()){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+  const el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!req){ fsBtn.textContent = 'Full screen blocked: press F11'; return; }
+  try { const p = req.call(el); if (p && p.catch) p.catch(() => { fsBtn.textContent = 'Full screen blocked: press F11'; }); } catch (e) { fsBtn.textContent = 'Full screen blocked: press F11'; }
+}
+fsBtn.onclick = toggleFs;
+document.addEventListener('fullscreenchange', syncFs); document.addEventListener('webkitfullscreenchange', syncFs);
+document.addEventListener('keydown', e => {
+  if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.key === 'f' || e.key === 'F') toggleFs();
+  if (e.key === ' ' && e.target.tagName !== 'BUTTON'){ e.preventDefault(); setPlay(!st.running); }
+});
+
+/* ---------- boot ---------- */
+readColors();
+const mq = matchMedia('(prefers-color-scheme: dark)');
+const recolor = () => { readColors(); drawChart(); };
+mq.addEventListener ? mq.addEventListener('change', recolor) : mq.addListener(recolor);
+new MutationObserver(recolor).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme'] });
+const chartRO = new ResizeObserver(() => drawChart()); chartRO.observe(chart);
+const hi = RX.findIndex(r => '#' + r.id === location.hash);
+setRx(hi >= 0 ? hi : 0);
+window.__lc = { RX, get st(){ return st; }, disturb, setRx, setPlay, concs, lnKat, lnQ, chem, get parts(){ return parts; } };
+requestAnimationFrame(frame);
+}
+</script>
+
+</body></html>
