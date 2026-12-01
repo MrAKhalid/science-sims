@@ -175,7 +175,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
       <div class="marks" id="marks"></div>
     </div>
     <div class="card">
-      <p class="what" id="what">The system starts at equilibrium. Press ▶ Play, then disturb it.</p>
+      <p class="what" id="what">The system is at equilibrium: every line is flat. Disturb it and watch the graph.</p>
       <label class="check" style="margin-top:10px"><input type="checkbox" id="revealChk"> Show how the system responds</label>
       <div class="why" id="why" hidden></div>
     </div>
@@ -263,8 +263,8 @@ function reset(){
   st.hist.push({ t:0, c:concs() });
   Vdisp = 1; parts = []; events = []; fx = [];
   rx.sp.forEach((s, i) => { for (let j = 0; j < st.B[i]; j++) parts.push(newPart(s.k, 'live')); });
-  $('#banner').hidden = true; setPlay(false);
-  $('#what').textContent = 'The system starts at equilibrium. Press ▶ Play, then disturb it.';
+  $('#banner').hidden = true; setPlay(true);
+  $('#what').textContent = 'The system is at equilibrium: every line is flat. Disturb it and watch the graph.';
   renderAll();
 }
 
@@ -427,7 +427,7 @@ function explain(){
   return `<p class="verdict ${vc}">${verdict}</p><p>${why}</p><p class="qk">Right after the change: Q = ${sig(Q)}, K = ${sig(K)}, so Q ${rel} K.</p>`;
 }
 function whatText(){
-  const L = st.last; if (!L) return 'The system starts at equilibrium. Press ▶ Play, then disturb it.';
+  const L = st.last; if (!L) return 'The system is at equilibrium: every line is flat. Disturb it and watch the graph.';
   const s = rx.sp[L.i], t = `t${subn(L.n)}: `, dd = cDec();
   switch (L.type){
     case 'add': return t + `Pumped in ${sig(L.amt)} mol of ${s.l}. [${s.l}] jumped from ${fmt(L.c0[L.i], dd)} to ${fmt(L.c1[L.i], dd)} mol/L.`;
