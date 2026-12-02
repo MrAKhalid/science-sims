@@ -124,28 +124,24 @@ header.band{padding-top:10px}
 <!-- ============ TAB 1 ============ -->
 <section id="intro" class="band">
  <div class="stage">
-  <div class="viz"><canvas id="c1" aria-label="Satellite launched sideways around a planet"></canvas></div>
+  <div class="viz"><canvas id="c1" aria-label="Newton's cannon firing a cannonball from a mountain top"></canvas></div>
   <div class="panel">
-    <h2>An orbit is a fall that never lands</h2>
-    <p>Gravity pulls the satellite toward the planet. If it moves sideways fast enough, the ground curves away as fast as it falls. Gravity provides exactly the centripetal force:</p>
-    <div class="math">F<sub>g</sub> = F<sub>c</sub> &nbsp;→&nbsp; <i>G m m<sub>s</sub></i> / <i>r</i>² = <i>m<sub>s</sub> v</i>² / <i>r</i> &nbsp;→&nbsp; <b><i>v</i> = √(<i>Gm</i> / <i>r</i>)</b></div>
-    <dl class="vars">
-      <dt>G</dt><dd>6.67 × 10⁻¹¹ N·m²/kg², the same everywhere</dd>
-      <dt>m</dt><dd>mass of the object <b>being orbited</b> (the planet). The satellite's own mass m<sub>s</sub> cancels out.</dd>
-      <dt>r</dt><dd>distance from the planet's <b>centre</b>: r = h + r<sub>e</sub>, altitude plus the planet's radius</dd>
-    </dl>
-    <div class="row"><span class="seg" id="pl"><button class="btn on" data-v="earth">Earth</button><button class="btn" data-v="mars">Mars</button><button class="btn" data-v="moon">Moon</button></span>
-      <span class="seg" id="vw"><button class="btn on" data-v="true">True scale</button><button class="btn" data-v="book">Textbook view</button></span></div>
-    <div class="ctl"><label for="h1">Altitude h</label><input type="range" id="h1" min="0" max="1000" step="1"><output id="h1o"></output></div>
-    <div class="row" id="pre1"></div>
-    <div class="ctl"><label for="k1">Orbital speed</label><input type="range" id="k1" min="0.5" max="1.5" step="0.005" value="1"><output id="k1o"></output></div>
-    <div class="ctl"><label for="m1">Satellite mass</label><input type="range" id="m1" min="0" max="5.6" step="0.01" value="3"><output id="m1o"></output></div>
-    <div class="row"><button class="btn pri" id="go1">Set to orbital speed</button><button class="btn" id="re1">Launch again</button><button class="btn" id="pa1">Pause</button></div>
+    <h2>Newton's cannon</h2>
+    <p>Imagine a cannon on top of a very tall mountain, firing sideways. Gravity always pulls the cannonball toward the centre of Earth. The faster you fire it, the farther it travels before it lands.</p>
+    <div class="row" id="pre1"><button class="btn" data-k="0.7">Too slow</button><button class="btn on" data-k="1">Orbital speed</button><button class="btn" data-k="1.5">Too fast</button></div>
+    <div class="ctl"><label for="k1">Orbital speed</label><input type="range" id="k1" min="0.4" max="1.6" step="0.01" value="1"><output id="k1o"></output></div>
+    <div class="row"><button class="btn pri" id="re1">Fire!</button><button class="btn" id="pa1">Pause</button></div>
     <div class="status" id="st1"></div>
-    <div class="bars" id="bars1"></div>
-    <h3>The maths for this orbit</h3>
-    <div class="math" id="math1"></div>
-    <div class="note" id="oops1"></div>
+    <h3>Only one speed works</h3>
+    <p>At just the right speed, the ground curves away as fast as the ball falls, so it falls <b>around</b> Earth forever. That speed is</p>
+    <div class="math"><b><i>v</i> = √(<i>Gm</i> / <i>r</i>)</b></div>
+    <dl class="vars">
+      <dt>G</dt><dd>6.67 × 10⁻¹¹ N·m²/kg²</dd>
+      <dt>m</dt><dd>mass of the object being orbited (Earth: m<sub>e</sub> = 5.98 × 10²⁴ kg)</dd>
+      <dt>r</dt><dd>distance from Earth's <b>centre</b></dd>
+    </dl>
+    <div class="note"><b>r includes Earth's radius:</b> r = h + r<sub>e</sub>. For the ISS, h = 408 km, so<br>r = 4.08 × 10⁵ m + 6.4 × 10⁶ m = 6.81 × 10⁶ m<br>v = √((6.67 × 10⁻¹¹)(5.98 × 10²⁴) ÷ (6.81 × 10⁶)) = <b>7.65 × 10³ m/s</b><br>Using h instead of r would give 3.13 × 10⁴ m/s, four times too fast.</div>
+    <p class="small">Diagram not to scale: no mountain is this tall. Real orbits start above the atmosphere.</p>
   </div>
  </div>
 </section>
@@ -311,78 +307,55 @@ function dims(c,O,S,Q,lab){const dx=Q[0]-O[0],dy=Q[1]-O[1],L=Math.hypot(dx,dy)||
  [O,Q].forEach(p=>{c.beginPath();c.moveTo(p[0]+nx*(o-5),p[1]+ny*(o-5));c.lineTo(p[0]+nx*(o+5),p[1]+ny*(o+5));c.stroke()});
  txt(c,lab.r,(O[0]+Q[0])/2+nx*(o-10),(O[1]+Q[1])/2+ny*(o-10),COL.ink,ar,'700 14px')}
 
-/* ================= TAB 1 : what is an orbit ================= */
-const PL={earth:{name:'Earth',m:ME,r:RE,rl:'rₑ',rh:'r<sub>e</sub>',ml:'m<sub>e</sub>',pre:[['ISS',408],['GPS',20200],['Geostationary',35786]],tint:null,day:0},
- mars:{name:'Mars',m:6.42e23,r:3.39e6,rl:'r(Mars)',rh:'r<sub>Mars</sub>',ml:'m<sub>Mars</sub>',pre:[['Low orbit',300],['Phobos\' distance',6000]],tint:['#e6936a','#7a3418']},
- moon:{name:'the Moon',m:7.35e22,r:1.74e6,rl:'r(Moon)',rh:'r<sub>Moon</sub>',ml:'m<sub>Moon</sub>',pre:[['Apollo orbit',110],['High orbit',3000]],tint:['#d9d9de','#5c5c66']}};
+/* ================= TAB 1 : Newton's cannon (not to scale, display units) ================= */
 const Tgeo=TAU*Math.sqrt((RE+35786e3)**3/(G*ME)),wE=TAU/Tgeo;
-const s1={pl:'earth',h:408e3,k:1,ms:1000,view:'true',pos:[0,0],vel:[0,0],t:0,trail:[],done:null,paused:false,D:null};
-const g1=Globe();
 const hFromS=s=>100e3*Math.pow(450,s/1000),sFromH=h=>1000*Math.log(h/100e3)/Math.log(450);
-function derive1(){const p=PL[s1.pl],r=p.r+s1.h,GM=G*p.m,vc=Math.sqrt(GM/r),v=s1.k*vc,T=TAU*r/vc;let kind,other=r;
- if(s1.k>=Math.SQRT2-1e-9)kind='escape';else{const eps=v*v/2-GM/r,a=-GM/(2*eps);other=2*a-r;
-  if(Math.abs(s1.k-1)<.0026)kind='circle';else if(s1.k<1)kind=other<=p.r?'crash':(s1.pl==='earth'&&other<p.r+100e3?'burn':'low');else kind='high'}
- let fitR=kind==='escape'?r*3:Math.max(r,other);fitR=Math.min(Math.max(fitR*1.07,p.r*1.3),r*14);
- const Te=kind==='escape'||kind==='circle'?T:TAU*Math.sqrt(((r+other)/2)**3/GM);
- return {p,r,GM,vc,v,T,kind,other,fitR,warp:Math.min(T,Te)/8}}
-function launch1(){const D=s1.D=derive1();s1.pos=[D.r,0];s1.vel=[0,D.v];s1.t=0;s1.trail=[[D.r,0]];s1.done=null;s1.boom=0}
-function step1(dt){const D=s1.D;if(!D||s1.done||s1.paused)return;let left=dt*D.warp;const hs=D.T/1500,GM=D.GM;let n=0;
- while(left>0&&n<4000){n++;const h=Math.min(hs,left);left-=h;let [x,y]=s1.pos,r3=Math.pow(x*x+y*y,1.5);
-  s1.vel[0]-=GM*x/r3*h/2;s1.vel[1]-=GM*y/r3*h/2;s1.pos[0]+=s1.vel[0]*h;s1.pos[1]+=s1.vel[1]*h;[x,y]=s1.pos;r3=Math.pow(x*x+y*y,1.5);
-  s1.vel[0]-=GM*x/r3*h/2;s1.vel[1]-=GM*y/r3*h/2;s1.t+=h;const rr=Math.hypot(x,y);
-  if(n%6===0)s1.trail.push([x,y]);
-  if(rr<=D.p.r){s1.pos=[x/rr*D.p.r,y/rr*D.p.r];s1.done='crash';break}
-  if(D.kind==='burn'&&rr<D.p.r+80e3){s1.done='burn';break}
-  if(rr>D.fitR*1.7){s1.done='escape';break}}
- s1.trail.push([...s1.pos]);if(s1.trail.length>2400)s1.trail.splice(0,s1.trail.length-2400)}
-function draw1(dt){const {c,W,H}=fit($('c1'));stars(c,W,H,11);const D=s1.D;if(!D)return;const p=D.p;
- const rho=r=>s1.view==='true'?r:p.r*(1+1.2*Math.sqrt(Math.max(0,(r-p.r)/p.r)));
- const cx=W/2,cy=H/2+8,sc=(Math.min(W,H-16)/2-22)/rho(D.fitR);
- const S=(x,y)=>{const r=Math.hypot(x,y)||1,q=rho(r)/r;return [cx+x*q*sc,cy-y*q*sc]};
- const Rpx=p.r*sc;
- if(s1.pl==='earth'){globeDraw(c,g1,cx,cy,Rpx,wE*s1.t,Math.PI/2);if(s1.view==='true'){c.strokeStyle='rgba(120,180,255,.35)';c.lineWidth=Math.max(1,100e3*sc);c.beginPath();c.arc(cx,cy,Rpx+Math.max(.5,50e3*sc),0,TAU);c.stroke()}}
- else disc(c,cx,cy,Rpx,p.tint[0],p.tint[1]);
- c.setLineDash([5,6]);c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=1.2;c.beginPath();c.arc(cx,cy,rho(D.r)*sc,0,TAU);c.stroke();c.setLineDash([]);
- const th=-0.85,O=[cx,cy],Sf=S(p.r*Math.cos(th),p.r*Math.sin(th)),Q=S(D.r*Math.cos(th),D.r*Math.sin(th));
- dims(c,O,Sf,Q,{re:p.rl+' = '+sci(p.r,2)+' m',h:'h = '+num(s1.h/1000)+' km',r:'r = h + '+p.rl});
- c.strokeStyle=COL.acc;c.lineWidth=2.2;c.beginPath();s1.trail.forEach((q,i)=>{const P=S(q[0],q[1]);i?c.lineTo(...P):c.moveTo(...P)});c.stroke();
+const R0=1.28,GM1=1,VC=Math.sqrt(GM1/R0),T1=TAU*R0/VC;
+const s1={k:1,pos:[0,R0],vel:[VC,0],trail:[],done:null,paused:false,boom:0,fire:0};
+const g1=Globe();
+function kind1(k){if(k>=Math.SQRT2-1e-9)return 'escape';if(Math.abs(k-1)<.006)return 'circle';const v=k*VC,eps=v*v/2-GM1/R0,a=-GM1/(2*eps),o=2*a-R0;return k<1?(o<=1?'crash':'low'):'high'}
+function launch1(){s1.pos=[0,R0];s1.vel=[s1.k*VC,0];s1.trail=[[0,R0]];s1.done=null;s1.boom=0;s1.fire=0;s1.paused=false;ui1()}
+function step1(dt){if(s1.done||s1.paused)return;s1.fire+=dt;let left=dt*T1/6;const hs=T1/2000;let n=0;
+ while(left>0&&n<3000){n++;const h=Math.min(hs,left);left-=h;let [x,y]=s1.pos,r3=Math.pow(x*x+y*y,1.5);
+  s1.vel[0]-=x/r3*h/2;s1.vel[1]-=y/r3*h/2;s1.pos[0]+=s1.vel[0]*h;s1.pos[1]+=s1.vel[1]*h;[x,y]=s1.pos;r3=Math.pow(x*x+y*y,1.5);
+  s1.vel[0]-=x/r3*h/2;s1.vel[1]-=y/r3*h/2;const rr=Math.hypot(x,y);if(n%5===0)s1.trail.push([x,y]);
+  if(rr<=1){s1.pos=[x/rr,y/rr];s1.done='crash';break}if(rr>6){s1.done='escape';break}}
+ s1.trail.push([...s1.pos]);if(s1.trail.length>3000)s1.trail.splice(0,s1.trail.length-3000)}
+function draw1(dt){const {c,W,H}=fit($('c1'));stars(c,W,H,11);
+ const sc=Math.min(W*.42,H*.5-16)/(R0*1.12),cx=W*.42,cy=H/2+10,S=(x,y)=>[cx+x*sc,cy-y*sc],R=sc;
+ globeDraw(c,g1,cx,cy,R,1.2,.35);
+ // mountain and cannon
+ const base=.42,mtn=[[-base,Math.sqrt(1-base*base)],[-.05,R0-.012],[.05,R0-.012],[base,Math.sqrt(1-base*base)]];
+ c.fillStyle='#6b5a48';c.beginPath();c.moveTo(...S(...mtn[0]));mtn.slice(1).forEach(p=>c.lineTo(...S(...p)));c.arc(cx,cy,R,-Math.PI/2+Math.asin(base),-Math.PI/2-Math.asin(base),true);c.fill();
+ c.fillStyle='#ecf2f8';c.beginPath();c.moveTo(...S(-.13,R0-.12));c.lineTo(...S(-.05,R0-.012));c.lineTo(...S(.05,R0-.012));c.lineTo(...S(.13,R0-.12));c.closePath();c.fill();
+ const [mx,my]=S(0,R0);c.fillStyle='#2b2f38';c.fillRect(mx-14,my-6,30,11);c.beginPath();c.arc(mx-10,my+6,6,0,TAU);c.fill();
+ if(s1.fire<.35){c.fillStyle=`rgba(255,210,120,${(1-s1.fire/.35).toFixed(2)})`;c.beginPath();c.arc(mx+22,my-1,8+s1.fire*30,0,TAU);c.fill()}
+ // dimension r = h + r_e
+ const th=Math.PI/2+.0001;dims(c,[cx,cy],S(-.0001,1),S(-.0001,R0),{re:'rₑ',h:'h',r:'r = h + rₑ'});
+ c.setLineDash([5,6]);c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.2;c.beginPath();c.arc(cx,cy,R0*sc,0,TAU);c.stroke();c.setLineDash([]);
+ c.strokeStyle=COL.acc;c.lineWidth=2.5;c.beginPath();s1.trail.forEach((q,i)=>{const P=S(...q);i?c.lineTo(...P):c.moveTo(...P)});c.stroke();
  const P=S(...s1.pos);
- if(s1.done==='crash'||s1.done==='burn'){s1.boom+=dt;const b=Math.min(1,s1.boom*2);c.fillStyle=`rgba(255,${s1.done==='burn'?170:110},60,${(1-b*.5).toFixed(2)})`;c.beginPath();c.arc(P[0],P[1],6+b*12,0,TAU);c.fill();txt(c,s1.done==='burn'?'Burned up in the atmosphere':'Crashed into '+p.name,P[0]+18,P[1]-18,COL.bad,'left','700 15px')}
- else{sat(c,P[0],P[1],COL.acc);const rr=Math.hypot(...s1.pos),vv=Math.hypot(...s1.vel),gx=-s1.pos[0]/rr,gy=-s1.pos[1]/rr;
-  const gl=38*Math.pow(D.r/rr,2)**.5,vl=48*vv/D.vc;arrow(c,P[0],P[1],P[0]+gx*gl,P[1]-gy*gl,COL.grav);arrow(c,P[0],P[1],P[0]+s1.vel[0]/vv*vl,P[1]-s1.vel[1]/vv*vl,COL.acc);
-  txt(c,'v',P[0]+s1.vel[0]/vv*(vl+10),P[1]-s1.vel[1]/vv*(vl+10),COL.acc,'center','700 15px');txt(c,'Fg',P[0]+gx*(gl+14),P[1]-gy*(gl+14),COL.grav,'center','700 14px');
-  if(s1.done==='escape')txt(c,'Escaped: it never comes back',14,H-20,COL.sync,'left','700 15px')}
- txt(c,s1.view==='true'?'True scale':'Textbook view: altitude stretched, not to scale',14,20,s1.view==='true'?COL.ink:COL.geo,'left','700 15px');
- txt(c,'Time sped up '+num(Math.round(D.warp))+'×',14,42,COL.dim,'left','600 13px');
- txt(c,'dashed circle = circular orbit at this r',W-14,H-16,COL.dim,'right','600 13px')}
-function ui1(){const D=derive1(),p=D.p;$('h1').value=sFromH(s1.h);$('h1o').textContent=num(s1.h/1000)+' km';
- $('k1o').textContent=num(D.v)+' m/s';$('m1o').textContent=num(Math.round(s1.ms))+' kg';
- $('pre1').innerHTML=p.pre.map(([n,h])=>`<button class="btn" data-h="${h}">${n} (${num(h)} km)</button>`).join('');
- const pct=Math.round(s1.k*100),pe=(D.other-p.r)/1000;const st=$('st1');
- const M={circle:['good','Circular orbit',`At ${num(D.v)} m/s, gravity supplies exactly the centripetal force a circle of this radius needs. This is the only speed that works at this r.`],
-  low:['warn','Too slow: it falls inward',`Gravity is stronger than a circle needs, so the path bends in. It swoops down to ${num(pe)} km altitude and back up: an ellipse, not a circle.`],
-  burn:['bad','Too slow: it hits the atmosphere',`The path dips to ${num(Math.max(0,pe))} km altitude, into the thick air, and it burns up.`],
-  crash:['bad','Too slow: it falls back to '+p.name,'Gravity bends the path down until it hits the surface. This is a thrown ball, not an orbit.'],
-  high:['warn','Too fast: it swings out',`Gravity is weaker than a circle needs, so it climbs to ${num(pe)} km altitude before coming back: an ellipse.`],
-  escape:['bad','Way too fast: it escapes',`At √2 × the orbital speed (${num(D.vc*Math.SQRT2)} m/s) or more, gravity can never pull it back.`]}[D.kind];
- st.className='status '+M[0];st.innerHTML=`<b>${M[1]}</b> (${pct}% of orbital speed)<br>${M[2]}`;
- const Fg=G*p.m*s1.ms/D.r**2,Fc=s1.ms*D.v**2/D.r,mx=Math.max(Fg,Fc);
- $('bars1').innerHTML=`<span>Gravity provides</span><div class="bar" style="width:${(Fg/mx*100).toFixed(1)}%;background:var(--grav)"></div><b>${sig(Fg,3)} N</b><span>Circle at this speed needs</span><div class="bar" style="width:${(Fc/mx*100).toFixed(1)}%;background:var(--acc)"></div><b>${sig(Fc,3)} N</b>`;
- $('math1').innerHTML=`r = h + ${p.rh} = (${sci(s1.h)} m) + (${sci(p.r,2)} m) = <b>${sci(D.r)} m</b><br>v = √(G${p.ml} / r) = √((6.67 × 10⁻¹¹)(${sci(p.m)}) ÷ (${sci(D.r)})) = <span class="ans">${sci(D.vc)} m/s</span><br>T = 2πr / v = 2π(${sci(D.r)}) ÷ (${sci(D.vc)}) = ${sci(D.T)} s = <span class="ans">${dur(D.T)}</span>`;
- const vw=Math.sqrt(G*p.m/s1.h);$('oops1').innerHTML=`<b>Common mistake:</b> using the altitude h as r gives v = √(Gm/h) = ${num(vw)} m/s, which is ${sig(vw/D.vc,2)} times too fast${vw>D.vc*Math.SQRT2?', faster than escape speed':''}. r is measured from the <b>centre</b> of ${p.name}.`;
- $('pa1').textContent=s1.paused?'Resume':'Pause'}
-function restart1(){launch1();ui1()}
-$('h1').oninput=e=>{s1.h=hFromS(+e.target.value);restart1()};
-$('k1').oninput=e=>{s1.k=+e.target.value;restart1()};
-$('m1').oninput=e=>{s1.ms=10**(+e.target.value);ui1()};
-$('pre1').onclick=e=>{const b=e.target.closest('button');if(!b)return;s1.h=+b.dataset.h*1000;restart1()};
-$('go1').onclick=()=>{s1.k=1;$('k1').value=1;restart1()};
-$('re1').onclick=()=>{s1.paused=false;restart1()};
+ if(s1.done==='crash'){s1.boom+=dt;c.fillStyle=`rgba(255,170,80,${Math.max(.3,1-s1.boom).toFixed(2)})`;c.beginPath();c.arc(P[0],P[1],5+Math.min(1,s1.boom)*10,0,TAU);c.fill();txt(c,'Lands on Earth',P[0]+14,P[1]+14,COL.bad,'left','700 16px')}
+ else{c.fillStyle='#1c1f26';c.strokeStyle='#e8eefc';c.lineWidth=1.5;c.beginPath();c.arc(P[0],P[1],6,0,TAU);c.fill();c.stroke();
+  if(s1.done!=='escape'){const rr=Math.hypot(...s1.pos),vv=Math.hypot(...s1.vel),gx=-s1.pos[0]/rr,gy=-s1.pos[1]/rr,vl=50*vv/VC;
+   arrow(c,P[0],P[1],P[0]+gx*36,P[1]-gy*36,COL.grav);arrow(c,P[0],P[1],P[0]+s1.vel[0]/vv*vl,P[1]-s1.vel[1]/vv*vl,COL.acc);
+   txt(c,'v',P[0]+s1.vel[0]/vv*(vl+10),P[1]-s1.vel[1]/vv*(vl+10),COL.acc,'center','700 15px');txt(c,'Fg',P[0]+gx*50,P[1]-gy*50,COL.grav,'center','700 14px')}}
+ if(s1.done==='escape')txt(c,'Escaped Earth\'s gravitational field',W-14,H-18,COL.sync,'right','700 16px');
+ txt(c,'Not to scale',14,20,COL.geo,'left','700 15px');txt(c,'dashed circle = orbit at this r',14,42,COL.dim,'left','600 13px')}
+function ui1(){const k=s1.k,K=kind1(k);$('k1').value=k;$('k1o').textContent=Math.round(k*100)+'%';
+ [...$('pre1').children].forEach(b=>b.classList.toggle('on',Math.abs(+b.dataset.k-k)<.001));
+ const M={crash:['bad','Too slow: it lands on Earth','Gravity pulls it down before it can get around. Faster shots land farther away.'],
+  low:['warn','A little slow: it dips closer, then comes back','It just misses the ground and swings around in a stretched loop.'],
+  circle:['good','Orbital speed: a circular orbit','The ground curves away exactly as fast as it falls, so it keeps falling around Earth forever.'],
+  high:['warn','A little fast: it swings farther out, then comes back','The path is a stretched loop. Go faster still and it escapes.'],
+  escape:['bad','Too fast: it leaves Earth\'s gravitational field','Gravity slows it down but can never pull it back. It flies off into space.']}[K];
+ const st=$('st1');st.className='status '+M[0];st.innerHTML=`<b>${M[1]}</b><br>${M[2]}`;$('pa1').textContent=s1.paused?'Resume':'Pause'}
+function restart1(){launch1()}
+$('k1').oninput=e=>{s1.k=+e.target.value;launch1()};
+$('pre1').onclick=e=>{const b=e.target.closest('button');if(!b)return;s1.k=+b.dataset.k;launch1()};
+$('re1').onclick=launch1;
 $('pa1').onclick=()=>{s1.paused=!s1.paused;ui1()};
 function segs(id,fn){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$(id).children].forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.v)}}
-segs('pl',v=>{s1.pl=v;s1.h=PL[v].pre[0][1]*1000;restart1()});
-segs('vw',v=>{s1.view=v});
-
 /* ================= TAB 2 : geostationary vs geosynchronous ================= */
 const s2={hB:35786e3,iB:30,t:0,speed:1,trA:[],trB:[],paused:false};
 const g2=Globe(),u0=-75*D2R,rA=RE+35786e3,nA=Math.sqrt(G*ME/rA**3);
