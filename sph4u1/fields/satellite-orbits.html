@@ -311,11 +311,12 @@ function dims(c,O,S,Q,lab){const dx=Q[0]-O[0],dy=Q[1]-O[1],L=Math.hypot(dx,dy)||
 const Tgeo=TAU*Math.sqrt((RE+35786e3)**3/(G*ME)),wE=TAU/Tgeo;
 const hFromS=s=>100e3*Math.pow(450,s/1000),sFromH=h=>1000*Math.log(h/100e3)/Math.log(450);
 const R0=1.28,GM1=1,VC=Math.sqrt(GM1/R0),T1=TAU*R0/VC;
-const s1={k:1,pos:[0,R0],vel:[VC,0],trail:[],done:null,paused:false,boom:0,fire:0};
+const s1={k:1,pos:[0,R0],vel:[VC,0],trail:[],done:null,paused:false,boom:0,fire:9,ready:true};
 const g1=Globe();
 function kind1(k){if(k>=Math.SQRT2-1e-9)return 'escape';if(Math.abs(k-1)<.006)return 'circle';const v=k*VC,eps=v*v/2-GM1/R0,a=-GM1/(2*eps),o=2*a-R0;return k<1?(o<=1?'crash':'low'):'high'}
-function launch1(){s1.pos=[0,R0];s1.vel=[s1.k*VC,0];s1.trail=[[0,R0]];s1.done=null;s1.boom=0;s1.fire=0;s1.paused=false;ui1()}
-function step1(dt){if(s1.done||s1.paused)return;s1.fire+=dt;let left=dt*T1/6;const hs=T1/2000;let n=0;
+function load1(){s1.pos=[0,R0];s1.vel=[s1.k*VC,0];s1.trail=[[0,R0]];s1.done=null;s1.boom=0;s1.fire=9;s1.paused=false;s1.ready=true;ui1()}
+function launch1(){load1();s1.ready=false;s1.fire=0;ui1()}
+function step1(dt){if(s1.ready||s1.done||s1.paused)return;s1.fire+=dt;let left=dt*T1/6;const hs=T1/2000;let n=0;
  while(left>0&&n<3000){n++;const h=Math.min(hs,left);left-=h;let [x,y]=s1.pos,r3=Math.pow(x*x+y*y,1.5);
   s1.vel[0]-=x/r3*h/2;s1.vel[1]-=y/r3*h/2;s1.pos[0]+=s1.vel[0]*h;s1.pos[1]+=s1.vel[1]*h;[x,y]=s1.pos;r3=Math.pow(x*x+y*y,1.5);
   s1.vel[0]-=x/r3*h/2;s1.vel[1]-=y/r3*h/2;const rr=Math.hypot(x,y);if(n%5===0)s1.trail.push([x,y]);
@@ -337,7 +338,8 @@ function draw1(dt){const {c,W,H}=fit($('c1'));stars(c,W,H,11);
  const P=S(...s1.pos);
  if(s1.done==='crash'){s1.boom+=dt;c.fillStyle=`rgba(255,170,80,${Math.max(.3,1-s1.boom).toFixed(2)})`;c.beginPath();c.arc(P[0],P[1],5+Math.min(1,s1.boom)*10,0,TAU);c.fill();txt(c,'Lands on Earth',P[0]+14,P[1]+14,COL.bad,'left','700 16px')}
  else{c.fillStyle='#1c1f26';c.strokeStyle='#e8eefc';c.lineWidth=1.5;c.beginPath();c.arc(P[0],P[1],6,0,TAU);c.fill();c.stroke();
-  if(s1.done!=='escape'){const rr=Math.hypot(...s1.pos),vv=Math.hypot(...s1.vel),gx=-s1.pos[0]/rr,gy=-s1.pos[1]/rr,vl=50*vv/VC;
+  if(s1.ready)txt(c,'Loaded: press Fire!',P[0]+34,P[1]+4,COL.acc,'left','700 15px');
+  else if(s1.done!=='escape'){const rr=Math.hypot(...s1.pos),vv=Math.hypot(...s1.vel),gx=-s1.pos[0]/rr,gy=-s1.pos[1]/rr,vl=50*vv/VC;
    arrow(c,P[0],P[1],P[0]+gx*36,P[1]-gy*36,COL.grav);arrow(c,P[0],P[1],P[0]+s1.vel[0]/vv*vl,P[1]-s1.vel[1]/vv*vl,COL.acc);
    txt(c,'v',P[0]+s1.vel[0]/vv*(vl+10),P[1]-s1.vel[1]/vv*(vl+10),COL.acc,'center','700 15px');txt(c,'Fg',P[0]+gx*50,P[1]-gy*50,COL.grav,'center','700 14px')}}
  if(s1.done==='escape')txt(c,'Escaped Earth\'s gravitational field',W-14,H-18,COL.sync,'right','700 16px');
@@ -349,10 +351,10 @@ function ui1(){const k=s1.k,K=kind1(k);$('k1').value=k;$('k1o').textContent=Math
   circle:['good','Orbital speed: a circular orbit','The ground curves away exactly as fast as it falls, so it keeps falling around Earth forever.'],
   high:['warn','A little fast: it swings farther out, then comes back','The path is a stretched loop. Go faster still and it escapes.'],
   escape:['bad','Too fast: it leaves Earth\'s gravitational field','Gravity slows it down but can never pull it back. It flies off into space.']}[K];
- const st=$('st1');st.className='status '+M[0];st.innerHTML=`<b>${M[1]}</b><br>${M[2]}`;$('pa1').textContent=s1.paused?'Resume':'Pause'}
-function restart1(){launch1()}
-$('k1').oninput=e=>{s1.k=+e.target.value;launch1()};
-$('pre1').onclick=e=>{const b=e.target.closest('button');if(!b)return;s1.k=+b.dataset.k;launch1()};
+ const st=$('st1');if(s1.ready){st.className='status';st.innerHTML=`<b>Ready to fire at ${Math.round(k*100)}% of orbital speed.</b><br>Predict what will happen, then press Fire!`}else{st.className='status '+M[0];st.innerHTML=`<b>${M[1]}</b><br>${M[2]}`}$('pa1').textContent=s1.paused?'Resume':'Pause'}
+function restart1(){load1()}
+$('k1').oninput=e=>{s1.k=+e.target.value;load1()};
+$('pre1').onclick=e=>{const b=e.target.closest('button');if(!b)return;s1.k=+b.dataset.k;load1()};
 $('re1').onclick=launch1;
 $('pa1').onclick=()=>{s1.paused=!s1.paused;ui1()};
 function segs(id,fn){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$(id).children].forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.v)}}
