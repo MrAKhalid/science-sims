@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Satellite Orbits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a physics classroom on a projector, clear and exact
+   IDEA a mission-control console: the planet and its orbits live on a dark space screen, the maths sits beside it
+   PICTURE each tab's live space view (true-scale Earth, orbits, ground tracks, decaying satellites, debris cloud)
+   COLOUR white page and ink; space screen #060a17; orange for the satellite and its speed, blue for gravity, gold for geostationary, cyan for geosynchronous
+   TYPE Outfit display + Atkinson Hyperlegible text
+   LAYOUT landscape: header with tabs on one line, space view left 3/5, controls and maths right; phone: title, view, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1018);--ink:light-dark(#111a2b,#e7ecf5);--muted:light-dark(#4f5a6e,#9aa6ba);--rule:light-dark(#d6dce6,#263044);--panel:light-dark(#f3f5f9,#141a26);--acc:light-dark(#c2410c,#ff8c42);--geo:light-dark(#8a5d00,#ffc53d);--sync:light-dark(#08718f,#4fd1f0);--grav:light-dark(#1c5fd1,#6aa6ff);--bad:light-dark(#b4142a,#ff6b78);--good:light-dark(#1b6e35,#5ed48a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(14px,2.4vw,32px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1800px;margin:0 auto}
+header.band{padding-bottom:0}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1}
+h1{font-size:clamp(30px,4.6vw,46px);margin:0 0 6px;font-weight:700}
+h2{font-size:22px;margin:0 0 8px;font-weight:600}
+h3{font-size:18px;margin:14px 0 6px;font-weight:600}
+p{margin:0 0 10px}
+.lede{color:var(--muted);max-width:75ch}
+.tabs{display:flex;gap:4px;margin-top:14px;border-bottom:2px solid var(--ink);flex-wrap:wrap}
+.tabs button{font:600 16px Outfit,system-ui,sans-serif;padding:9px 14px;border:2px solid transparent;border-bottom:none;background:none;color:var(--muted);cursor:pointer;border-radius:8px 8px 0 0;margin-bottom:-2px;min-height:44px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink);background:var(--bg)}
+.tabs button:hover{color:var(--ink)}
+#hdr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:start}
+#hdr>.lede,#hdr>.tabs{grid-column:1/-1}
+.btn{font:700 15px "Atkinson Hyperlegible",system-ui,sans-serif;min-height:42px;padding:7px 13px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--panel)}
+.btn.on{background:var(--ink);color:var(--bg)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:focus-visible,.tabs button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--grav);outline-offset:2px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;flex-wrap:wrap}
+.seg .btn{border:none;border-radius:0}
+.seg .btn+.btn{border-left:1.5px solid var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.stage{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
+.viz{position:relative;border-radius:10px;overflow:hidden;background:#060a17;min-height:340px}
+.viz canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.panel{border:1px solid var(--rule);border-radius:10px;padding:14px 16px;background:var(--panel)}
+.col{display:flex;flex-direction:column;gap:12px}
+.mapbox{position:relative;aspect-ratio:2/1;border-radius:10px;overflow:hidden;background:#0b2a50;flex:none}
+.mapbox canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;margin:6px 0}
+.ctl label{font-weight:700;font-size:15px}
+.ctl output{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700;text-align:right}
+input[type=range]{width:100%;accent-color:var(--acc);height:36px;margin:0}
+.status{margin:10px 0;padding:9px 13px;border-left:5px solid var(--grav);background:var(--bg);border-radius:0 8px 8px 0}
+.status.bad{border-left-color:var(--bad)}
+.status.good{border-left-color:var(--good)}
+.status.warn{border-left-color:var(--acc)}
+.status b{font-family:Outfit,system-ui,sans-serif;font-size:17px}
+.math{font-size:16px;line-height:1.95;overflow-x:auto;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 12px}
+.math .ans{color:var(--acc);font-weight:700}
+.note{border:2px dashed var(--bad);border-radius:8px;padding:9px 12px;margin:10px 0;font-size:15px}
+dl.vars{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:8px 0;font-size:15px}
+dl.vars dt{font-weight:700;font-size:17px;white-space:nowrap}
+dl.vars dd{margin:0}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:14px;margin:8px 0}
+.bar{height:14px;border-radius:3px}
+.small{font-size:14px;color:var(--muted)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-family:Outfit,system-ui,sans-serif;font-weight:600}
+.k-a{color:var(--geo);font-weight:700}
+.k-b{color:var(--sync);font-weight:700}
+.sub{display:flex;gap:6px;flex-wrap:wrap}
+.sub .btn{font-size:15px}
+.giv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;font-size:15px;margin:8px 0}
+.giv span:nth-child(2n){font-weight:700;white-space:nowrap;text-align:right}
+.answer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.answer input{font:17px "Atkinson Hyperlegible",system-ui,sans-serif;padding:8px 10px;border:1.5px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);width:13em;max-width:100%}
+.hint{background:var(--bg);border-left:4px solid var(--geo);padding:7px 12px;margin:6px 0;border-radius:0 8px 8px 0;font-size:15px}
+.fig2{position:relative;height:190px}
+.fig2 canvas{position:absolute;inset:0;width:100%;height:100%}
+@media (orientation:landscape) and (min-width:900px){
+.band{padding-block:10px}
+header.band{padding-top:10px}
+#hdr{grid-template-columns:auto minmax(0,1fr) auto;align-items:end;border-bottom:2px solid var(--ink)}
+#hdr h1{font-size:28px;margin:0 0 9px;white-space:nowrap}
+#hdr>.lede{display:none}
+#hdr>.tabs{grid-column:2;grid-row:1;margin:0;border-bottom:none;justify-content:center}
+#hdr #fs{grid-column:3;grid-row:1;margin-bottom:6px}
+.tabs button[aria-selected=true]{border-bottom:2px solid var(--bg);margin-bottom:-2px}
+.stage{height:calc(100svh - var(--hdr,80px) - 22px);min-height:500px}
+.stage>*{min-height:0}
+.panel{overflow:auto}
+.col .panel{flex:1 1 0;min-height:0}
+.col .viz{flex:1 1 0;min-height:200px}
+}
+@media (max-width:899px),(orientation:portrait){
+.stage{grid-template-columns:minmax(0,1fr)}
+.viz{height:clamp(320px,72vw,620px)}
+.col .viz{height:clamp(300px,64vw,520px)}
+}
+@media(max-width:600px){.tabs button{font-size:14px;padding:8px 9px}.ctl{grid-template-columns:minmax(0,1fr) auto}.ctl input{grid-column:1/-1;grid-row:2}}
+</style>
+</head>
+<body>
+
+<header class="band" id="hdr">
+  <h1>Satellite Orbits</h1>
+  <button class="btn" id="fs" hidden>Full screen</button>
+  <p class="lede">A satellite is any object that orbits a larger one because of gravity. Explore why each orbit has exactly one allowed speed, how geostationary and geosynchronous orbits differ, and why some orbits last days while others last forever.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-t="intro">1. What is an orbit?</button>
+    <button role="tab" aria-selected="false" data-t="geo">2. Geostationary vs geosynchronous</button>
+    <button role="tab" aria-selected="false" data-t="life">3. Lifespan and debris</button>
+    <button role="tab" aria-selected="false" data-t="calc">4. Calculations</button>
+  </div>
+</header>
+
+<main>
+<!-- ============ TAB 1 ============ -->
+<section id="intro" class="band">
+ <div class="stage">
+  <div class="viz"><canvas id="c1" aria-label="Newton's cannon firing a cannonball from a mountain top"></canvas></div>
+  <div class="panel">
+    <h2>Newton's cannon</h2>
+    <p>Imagine a cannon on top of a very tall mountain, firing sideways. Gravity always pulls the cannonball toward the centre of Earth. The faster you fire it, the farther it travels before it lands.</p>
+    <div class="row" id="pre1"><button class="btn" data-k="0.7">Too slow</button><button class="btn on" data-k="1">Orbital speed</button><button class="btn" data-k="1.5">Too fast</button></div>
+    <div class="ctl"><label for="k1">Orbital speed</label><input type="range" id="k1" min="0.4" max="1.6" step="0.01" value="1"><output id="k1o"></output></div>
+    <div class="row"><button class="btn pri" id="re1">Fire!</button><button class="btn" id="pa1">Pause</button></div>
+    <div class="status" id="st1"></div>
+    <h3>Only one speed works</h3>
+    <p>At just the right speed, the ground curves away as fast as the ball falls, so it falls <b>around</b> Earth forever. That speed is</p>
+    <div class="math"><b><i>v</i> = √(<i>Gm</i> / <i>r</i>)</b></div>
+    <dl class="vars">
+      <dt>G</dt><dd>6.67 × 10⁻¹¹ N·m²/kg²</dd>
+      <dt>m</dt><dd>mass of the object being orbited (Earth: m<sub>e</sub> = 5.98 × 10²⁴ kg)</dd>
+      <dt>r</dt><dd>distance from Earth's <b>centre</b></dd>
+    </dl>
+    <div class="note"><b>r includes Earth's radius:</b> r = h + r<sub>e</sub>. For the ISS, h = 408 km, so<br>r = 4.08 × 10⁵ m + 6.4 × 10⁶ m = 6.81 × 10⁶ m<br>v = √((6.67 × 10⁻¹¹)(5.98 × 10²⁴) ÷ (6.81 × 10⁶)) = <b>7.65 × 10³ m/s</b><br>Using h instead of r would give 3.13 × 10⁴ m/s, four times too fast.</div>
+    <p class="small">Diagram not to scale: no mountain is this tall. Real orbits start above the atmosphere.</p>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 2 ============ -->
+<section id="geo" class="band" hidden>
+ <div class="stage">
+  <div class="viz"><canvas id="c2" aria-label="Earth turning with two satellites"></canvas></div>
+  <div class="col">
+   <div class="mapbox"><canvas id="c2m" aria-label="Ground track map"></canvas></div>
+   <div class="panel">
+    <p><span class="k-a">A is geostationary.</span> <span class="k-b">B is the one you control.</span> Both start over the same longitude. The map shows the point on Earth directly below each satellite.</p>
+    <div class="row" id="pre2"></div>
+    <div class="ctl"><label for="h2">B altitude</label><input type="range" id="h2" min="0" max="1000" step="1"><output id="h2o"></output></div>
+    <div class="ctl"><label for="i2">B orbit tilt</label><input type="range" id="i2" min="0" max="90" step="1" value="30"><output id="i2o"></output></div>
+    <div class="ctl"><label for="s2">Time speed</label><input type="range" id="s2" min="0.25" max="4" step="0.25" value="1"><output id="s2o"></output></div>
+    <div class="row"><button class="btn" id="pa2">Pause</button><button class="btn" id="cl2">Clear tracks</button><span class="small" id="clk2"></span></div>
+    <div class="status" id="st2"></div>
+    <div class="scroll"><table>
+      <thead><tr><th></th><th class="k-a">Geostationary</th><th class="k-b">Geosynchronous</th></tr></thead>
+      <tbody>
+       <tr><th>Period</th><td>one Earth rotation (≈ 24 h)</td><td>one Earth rotation (≈ 24 h)</td></tr>
+       <tr><th>Altitude</th><td>35 786 km, only</td><td>35 786 km, only</td></tr>
+       <tr><th>Orbit plane</th><td>exactly above the equator</td><td>any tilt</td></tr>
+       <tr><th>From the ground</th><td>never moves; a dish can stay fixed</td><td>traces a figure 8 each day</td></tr>
+       <tr><th>Used for</th><td>TV, weather (GOES), communications</td><td>rarer: staying nearly overhead one region (Japan's QZSS adds to GPS in cities), or old geostationary satellites saving fuel</td></tr>
+      </tbody></table></div>
+    <p class="small" style="margin-top:8px">Every geostationary orbit is geosynchronous, but not every geosynchronous orbit is geostationary. Earth turns once every 23 h 56 min relative to the stars, which is the period your notes round to 24 h.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 3 ============ -->
+<section id="calc" class="band" hidden>
+ <div class="stage">
+  <div class="col">
+   <div class="sub" id="sub3"></div>
+   <div class="viz"><canvas id="c3" aria-label="Orbit drawn to scale"></canvas></div>
+  </div>
+  <div class="panel" id="p3"></div>
+ </div>
+</section>
+
+<!-- ============ TAB 4 ============ -->
+<section id="life" class="band" hidden>
+ <div class="stage">
+  <div class="viz"><canvas id="c4" aria-label="Satellite orbit decay and space debris"></canvas></div>
+  <div class="panel">
+   <div class="row"><span class="seg" id="mode4"><button class="btn on" data-v="life">Orbit lifespan</button><button class="btn" data-v="kess">Kessler syndrome</button></span></div>
+   <div id="lifeP">
+    <h2>Low orbits drag, high orbits last</h2>
+    <p>Earth's atmosphere fades out gradually. At low altitudes there is still a little air, and every pass through it steals energy, so the satellite sinks lower, into thicker air, and sinks faster.</p>
+    <div class="ctl"><label for="h4">Altitude</label><input type="range" id="h4" min="150" max="2000" step="5" value="400"><output id="h4o"></output></div>
+    <div class="row"><button class="btn pri" id="run4">Let it decay</button><button class="btn" id="rs4">Reset</button></div>
+    <div class="status" id="st4"></div>
+    <div class="fig2"><canvas id="c4c" aria-label="Lifetime versus altitude"></canvas></div>
+    <p class="small">Lifetimes are typical values for an unpowered satellite. Real ones vary by a few times with solar activity and the satellite's shape.</p>
+    <div class="note" style="border-color:var(--acc)"><b>Strange but true:</b> drag makes a satellite <b>speed up</b>. Drag lowers it to a smaller r, and v = √(Gm/r) is larger at smaller r. Watch the speed as it decays.</div>
+    <p>Above about 2000 km there is practically no air, so GPS and geostationary satellites stay up for millions of years. Dead geostationary satellites are pushed about 300 km higher into a "graveyard orbit" to keep the busy ring clear.</p>
+   </div>
+   <div id="kessP" hidden>
+    <h2>Kessler syndrome: debris that makes more debris</h2>
+    <p>When two objects collide in orbit at about 10 km/s, they shatter into fragments, and each fragment can hit something else. If collisions make pieces faster than air drag removes them, the number grows on its own, even with no new launches.</p>
+    <div class="ctl"><label for="kh">Shell altitude</label><input type="range" id="kh" min="0" max="3" step="1" value="2"><output id="kho"></output></div>
+    <div class="ctl"><label for="kn">Objects at start</label><input type="range" id="kn" min="500" max="5000" step="100" value="2000"><output id="kno"></output></div>
+    <div class="ctl"><label for="kl">Launches per year</label><input type="range" id="kl" min="0" max="300" step="10" value="50"><output id="klo"></output></div>
+    <div class="ctl"><label for="ks">Years per second</label><input type="range" id="ks" min="0.5" max="10" step="0.5" value="3"><output id="kso"></output></div>
+    <div class="row"><button class="btn" id="kp">Pause</button><button class="btn" id="kr">Reset</button><button class="btn" id="kc">Smash two satellites</button><button class="btn" id="ka">Anti-satellite test</button></div>
+    <div class="status" id="kst"></div>
+    <div class="fig2"><canvas id="kg" aria-label="Number of objects over time"></canvas></div>
+    <p class="small">Model: each collision makes 100 new pieces (the 2009 Iridium–Cosmos crash at 789 km made over 2000 tracked pieces, and the 2007 anti-satellite test at 865 km made over 3000). Numbers are scaled down and orbital motion is slowed so you can see it.</p>
+   </div>
+  </div>
+ </div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const G=6.67e-11,ME=5.98e24,RE=6.4e6,TAU=Math.PI*2,D2R=Math.PI/180;
+const rmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sup=n=>String(n).split('').map(ch=>SP[ch]).join('');
+function sci(x,s=3){if(!isFinite(x))return '—';if(x===0)return '0';let e=Math.floor(Math.log10(Math.abs(x)));let m=(x/10**e).toFixed(s-1);if(Math.abs(+m)>=10){e++;m=(x/10**e).toFixed(s-1)}return m+' × 10'+sup(e)}
+const num=(x,d=0)=>x.toLocaleString('en-CA',{minimumFractionDigits:d,maximumFractionDigits:d});
+function sig(x,s=3){if(x===0)return '0';const p=Math.floor(Math.log10(Math.abs(x)))-s+1;const v=Math.round(x/10**p)*10**p;return num(v,Math.max(0,-p))}
+function dur(sec){const yr=365.25*86400;if(sec<5400)return sig(sec/60,3)+' min';if(sec<172800)return sig(sec/3600,3)+' h';if(sec<1.5*yr)return sig(sec/86400,2)+' days';const y=sec/yr;return (y<10?sig(y,2):num(Math.round(y/10**Math.max(0,Math.floor(Math.log10(y))-1))*10**Math.max(0,Math.floor(Math.log10(y))-1)))+' years'}
+const yrs=y=>dur(y*365.25*86400);
+
+/* ---------- world map (coarse outlines) ---------- */
+const LAND=[
+[[-168,66],[-162,70],[-156,71.3],[-141,69.6],[-128,70],[-115,68.5],[-95,72],[-82,73],[-80,68],[-90,64],[-94,59],[-85,55],[-79,52],[-77,60],[-70,61],[-64,60],[-61,56],[-56,52],[-60,47],[-66,45],[-70,42],[-74,40.5],[-76,37],[-75.5,35],[-81,31.5],[-80,27],[-80.5,25.2],[-82.5,28],[-84,30],[-89,30],[-94,29.5],[-97.5,27],[-97.5,22],[-95,18.5],[-91,18.8],[-90.5,21],[-87,21.5],[-88,16],[-84,15.5],[-83.5,11],[-79.5,9],[-77.5,8],[-80,7.3],[-85.5,10],[-87.5,13],[-92,14.5],[-96,15.7],[-105,19.5],[-106,23],[-109.5,26.5],[-112.5,29.5],[-114.5,31.5],[-114,30],[-110,24],[-109.5,23],[-112,25],[-115,28],[-117,32.5],[-120.5,34.5],[-124,40],[-124.5,46],[-123,49],[-128,51],[-131,54],[-135,57.5],[-140,59.8],[-146,60.5],[-152,58.5],[-158,57],[-163,54.5],[-160,56.5],[-157.5,58.7],[-162,60],[-165,61.5],[-166,64]],
+[[-80,63],[-73,62],[-64,65],[-62,67],[-68,70],[-75,72],[-85,73.5],[-90,71],[-80,67]],
+[[-73,78],[-60,82],[-35,83.5],[-20,82],[-18,77],[-22,70],[-32,68],[-40,65],[-43,60],[-48,61],[-52,65],[-54,69],[-58,75],[-66,76.5]],
+[[-24,65.5],[-22,66.4],[-16,66.5],[-13.5,65.2],[-18,63.4],[-22.7,63.8]],
+[[-80,9],[-77,8],[-72,12],[-64,10.7],[-60,8.5],[-52,5],[-50,1],[-44,-2.5],[-35,-5.5],[-35,-9],[-39,-15],[-41,-22],[-48,-26],[-53,-34],[-58,-35],[-57,-38],[-62,-39],[-65,-41],[-65,-45],[-68,-50],[-69,-52.5],[-74,-53],[-75,-50],[-73.5,-43],[-73.5,-37],[-71.5,-30],[-70.3,-18.5],[-75,-15],[-79,-8],[-81,-5],[-80,-1],[-78.5,1.5],[-77.3,4],[-77.5,7]],
+[[-17,21],[-13,27.5],[-10,30],[-6,35.8],[3,37],[10,37.3],[11,33.5],[20,30.5],[22,32.8],[29,31],[32.5,31.3],[34.5,28],[32.7,29.5],[37,22],[39,15.5],[43.3,12.5],[51,12],[50,8],[44,0],[40,-3],[39.5,-7],[40.5,-11],[40.5,-15],[35,-20],[35.5,-24],[32.5,-28.5],[27.5,-33.5],[20,-35],[18.3,-33],[15,-27],[12,-18],[13.5,-12],[12,-5],[9,-1],[9.5,4],[6,4.3],[2,6.3],[-4.5,5.2],[-8,4.4],[-13,8],[-15,11],[-17,14.7]],
+[[44,-25],[47,-25],[50.5,-15.5],[49.3,-12],[44.2,-16.2],[43.3,-22]],
+[[-9.5,43],[-9,39],[-6,36.1],[-2,36.8],[0,38.8],[3,42],[3.3,43.3],[6,43.1],[8.7,44.4],[12,42],[16,38],[15.7,40],[18.5,40.2],[13,44],[13.7,45.6],[15,45],[19,42],[20,39.5],[23,36.5],[24,38.5],[22.9,40.5],[26.5,40.7],[29,41],[36,36.8],[35,33],[34.3,31.3],[32.6,30],[35,28],[39,22],[42.7,15],[45,12.8],[52,15.6],[55.5,17.8],[59.8,22.5],[56,26],[51.5,24],[50,26.5],[48,30],[50.5,29.5],[56.5,27],[61.5,25.2],[67,24.8],[73,21],[76.5,8],[80,15.5],[80.3,13.3],[87,21.5],[91.5,22.5],[94.5,17],[97.5,16.5],[98.5,8],[100.5,13.5],[103,10.5],[105,8.6],[109,11.5],[108,16.5],[106.5,20.5],[110,21.5],[114,22.3],[118,24.6],[120,26.8],[122,30],[121,32.5],[119,35],[122.5,37.5],[118,38.5],[121.5,40.8],[125,39.6],[126.5,34.5],[129.5,35.5],[129.5,42.5],[135,43.5],[141,48.5],[140,53.5],[135,54.5],[141,59],[149,59.5],[155,59.5],[156,57],[156.5,51],[160,54],[163,58],[170,60],[178,62.5],[180,65.5],[180,69],[170,70],[160,70.5],[150,71.5],[140,72.5],[130,71],[125,73.5],[113,73.7],[110,77],[104,77.7],[97,76],[87,75],[80,72.5],[73,72.5],[69,73],[66,69],[60,69],[55,68.3],[44,68.5],[41,66.5],[34,69.3],[25,71],[18,70],[14,68],[12.5,65],[9,63.5],[5,62],[5.5,58.5],[8,58],[10.5,59.3],[12,56.5],[11.5,58],[14,55.5],[18.5,59.5],[17,62.5],[21.5,65.5],[24.5,65.7],[21.5,63],[21,60.5],[29,60],[23,59],[24,57],[21,57],[21,55],[14,54],[10,54.5],[8.5,57],[8,53.5],[4.5,52.5],[1.6,50.9],[-1.5,49.6],[-1.8,48.6],[-4.6,48.4],[-2,47],[-1.3,44.5],[-1.8,43.4]],
+[[-5.5,50],[1.5,51],[1.7,52.7],[0,53.5],[-1.5,55],[-2,56],[-1.8,57.6],[-3.5,58.6],[-5,58.6],[-6.2,56.8],[-5,55],[-3,54.7],[-3,53.4],[-4.7,52.8],[-5.2,51.7],[-3.2,51.4]],
+[[-6,52],[-6.2,54],[-7.5,55.3],[-10,54],[-10,51.8],[-8,51.6]],
+[[130,31.5],[131,34],[134,34.5],[136,34],[140,35.3],[141,38.5],[141.5,41.3],[140,40],[139.5,37.8],[137,37],[133,35.5],[130.8,34]],
+[[140,41.5],[141.2,45.4],[145.5,43.3],[143,42]],
+[[114,-22],[114,-26],[115,-34],[118,-35],[123.5,-34],[129,-31.6],[135,-34.5],[138,-35.5],[139.5,-37.5],[144,-38.3],[146.5,-39],[150,-37.5],[153.5,-28.5],[153,-25],[149,-20.5],[146,-18],[145.4,-15],[143.5,-14],[142.5,-10.7],[141.5,-13],[141.5,-16.5],[139.5,-17.5],[136,-15.5],[136.8,-12.2],[132.5,-11.5],[129.5,-15],[127,-14],[125,-15],[122,-17.5],[121,-19.5],[117,-20.6]],
+[[109,1.5],[111,-3],[116,-4],[118,1],[117.5,7],[115,5]],
+[[95.3,5.6],[98,4],[104,-1],[106,-6],[103.5,-5],[100,-1]],
+[[105.5,-6.8],[114.5,-7.8],[114,-8.7],[106,-7.6]],
+[[131,-1],[135,-3.5],[141,-2.6],[147,-6],[150.5,-10.5],[146,-8.5],[141,-9],[138,-8],[132,-2.5]],
+[[172.5,-34.5],[178.5,-37.7],[175,-41.5],[171,-44.5],[166.5,-46],[168,-44],[172.7,-40.5],[174.5,-36.8]],
+[[-180,-90],[-180,-78],[-150,-77],[-120,-73],[-90,-72],[-60,-64],[-58,-63.5],[-62,-66],[-70,-73],[-40,-78],[0,-70],[40,-69],[70,-68],[100,-66],[140,-66.5],[165,-72],[170,-77.5],[180,-78],[180,-90]]
+];
+const MW=720,MH=360;
+const PR=new Uint8ClampedArray(MW*MH*3);
+const mapPretty=document.createElement('canvas');mapPretty.width=MW;mapPretty.height=MH;
+{const mc=document.createElement('canvas');mc.width=MW;mc.height=MH;const mx=mc.getContext('2d');mx.fillStyle='#000';
+ LAND.forEach(p=>{mx.beginPath();p.forEach(([lo,la],i)=>{const x=(lo+180)*2,y=(90-la)*2;i?mx.lineTo(x,y):mx.moveTo(x,y)});mx.closePath();mx.fill()});
+ const md=mx.getImageData(0,0,MW,MH).data;const pc=mapPretty.getContext('2d');const im=pc.createImageData(MW,MH);
+ for(let y=0;y<MH;y++){const lat=90-(y+.5)/2;for(let x=0;x<MW;x++){const k=y*MW+x;const land=md[k*4+3]>100;let c;
+  if(land)c=lat<-60?[228,235,242]:lat>66?[128,158,112]:[86,146,78];
+  else c=lat>82?[190,208,228]:[22+(Math.abs(lat)/9|0),70+(Math.abs(lat)/6|0),138];
+  PR[k*3]=c[0];PR[k*3+1]=c[1];PR[k*3+2]=c[2];im.data[k*4]=c[0];im.data[k*4+1]=c[1];im.data[k*4+2]=c[2];im.data[k*4+3]=255}}
+ pc.putImageData(im,0,0)}
+
+/* ---------- drawing helpers ---------- */
+const DPR=()=>Math.min(2,window.devicePixelRatio||1);
+function fit(cv){const r=cv.getBoundingClientRect(),d=DPR(),w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return {c,W:r.width,H:r.height}}
+const FONT='"Atkinson Hyperlegible",system-ui,sans-serif';
+const COL={sky:'#060a17',ink:'#e8eefc',acc:'#ff8c42',geo:'#ffc53d',sync:'#4fd1f0',grav:'#6aa6ff',bad:'#ff6b78',dim:'#8a97b0'};
+function stars(c,W,H,seed=7){let s=seed;const rnd=()=>(s=s*16807%2147483647)/2147483647;c.fillStyle=COL.sky;c.fillRect(0,0,W,H);const n=Math.round(W*H/2600);for(let i=0;i<n;i++){const x=rnd()*W,y=rnd()*H,a=.2+rnd()*.6,r=rnd()<.1?1.4:.8;c.fillStyle=`rgba(220,230,255,${a.toFixed(2)})`;c.fillRect(x,y,r,r)}}
+function txt(c,t,x,y,col=COL.ink,al='left',f='600 14px'){c.font=f+' '+FONT;c.textAlign=al;c.textBaseline='middle';c.lineJoin='round';c.lineWidth=4;c.strokeStyle='rgba(6,10,23,.9)';c.strokeText(t,x,y);c.fillStyle=col;c.fillText(t,x,y)}
+function arrow(c,x1,y1,x2,y2,col,w=2.5){const a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1);if(L<3)return;const hl=Math.min(11,L*.45);c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-hl*.7*Math.cos(a),y2-hl*.7*Math.sin(a));c.stroke();c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-hl*Math.cos(a-.42),y2-hl*Math.sin(a-.42));c.lineTo(x2-hl*Math.cos(a+.42),y2-hl*Math.sin(a+.42));c.closePath();c.fill()}
+function sat(c,x,y,col,z=1){c.save();c.translate(x,y);c.fillStyle='#9cc2ff';c.fillRect(-12*z,-2.5*z,7*z,5*z);c.fillRect(5*z,-2.5*z,7*z,5*z);c.fillStyle=col;c.fillRect(-4*z,-4*z,8*z,8*z);c.strokeStyle='rgba(6,10,23,.8)';c.lineWidth=1;c.strokeRect(-4*z,-4*z,8*z,8*z);c.restore()}
+function disc(c,x,y,r,col1,col2){const g=c.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);g.addColorStop(0,col1);g.addColorStop(1,col2);c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}
+
+/* globe: orthographic Earth from a camera raised by angle e above the equator (e = 90° looks down on the north pole) */
+function Globe(){return {R:0,e:-1,cv:document.createElement('canvas')}}
+function globeDraw(c,g,cx,cy,R,spin,e){
+ const Rp=Math.max(6,Math.min(240,Math.round(R*DPR())));
+ if(g.R!==Rp||g.e!==e){g.R=Rp;g.e=e;const N=2*Rp;g.cv.width=g.cv.height=N;g.cx=g.cv.getContext('2d');g.img=g.cx.createImageData(N,N);
+  const se=Math.sin(e),ce=Math.cos(e),L=[-.42,.42,.8];const ll=Math.hypot(...L);const idx=[],lon=[],row=[],sh=[];
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=(i+.5-Rp)/Rp,y=-(j+.5-Rp)/Rp,d=x*x+y*y;if(d>1)continue;const z=Math.sqrt(1-d);
+   const Px=x,Py=y*se-z*ce,Pz=y*ce+z*se;idx.push((j*N+i)*4);lon.push((Math.atan2(Py,Px)/D2R+180)*2);
+   row.push(Math.min(MH-1,Math.max(0,Math.floor((90-Math.asin(Math.max(-1,Math.min(1,Pz)))/D2R)*2))));sh.push(.3+.75*Math.max(0,(x*L[0]+y*L[1]+z*L[2])/ll))}
+  g.idx=Int32Array.from(idx);g.lon=Float32Array.from(lon);g.row=Int32Array.from(row);g.sh=Float32Array.from(sh)}
+ const d=g.img.data,n=g.idx.length,off=spin/TAU*MW;
+ for(let k=0;k<n;k++){let u=g.lon[k]-off;u=((u%MW)+MW)%MW|0;const p=(g.row[k]*MW+u)*3,q=g.idx[k],s=g.sh[k];d[q]=PR[p]*s;d[q+1]=PR[p+1]*s;d[q+2]=PR[p+2]*s;d[q+3]=255}
+ g.cx.putImageData(g.img,0,0);c.drawImage(g.cv,cx-R,cy-R,2*R,2*R);
+ c.beginPath();c.arc(cx,cy,R+.5,0,TAU);c.strokeStyle='rgba(130,185,255,.6)';c.lineWidth=1.5;c.stroke()}
+const proj=(P,e)=>{const se=Math.sin(e),ce=Math.cos(e);return {x:P[0],y:P[1]*se+P[2]*ce,d:-P[1]*ce+P[2]*se}};
+
+/* dimension lines r_e, h and r = h + r_e from centre O through surface S to orbit Q (screen points) */
+function dims(c,O,S,Q,lab){const dx=Q[0]-O[0],dy=Q[1]-O[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux;
+ const tick=(p,col)=>{c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.moveTo(p[0]-nx*6,p[1]-ny*6);c.lineTo(p[0]+nx*6,p[1]+ny*6);c.stroke()};
+ c.lineWidth=3;c.strokeStyle=COL.grav;c.beginPath();c.moveTo(...O);c.lineTo(...S);c.stroke();
+ c.strokeStyle=COL.acc;c.beginPath();c.moveTo(...S);c.lineTo(...Q);c.stroke();tick(O,COL.grav);tick(S,COL.ink);tick(Q,COL.acc);
+ const al=nx>0?'left':'right',ar=nx>0?'right':'left';
+ txt(c,lab.re,(O[0]+S[0])/2+nx*12,(O[1]+S[1])/2+ny*12,COL.grav,al);
+ const hl=Math.hypot(Q[0]-S[0],Q[1]-S[1]);
+ if(lab.h){if(hl>90)txt(c,lab.h,(S[0]+Q[0])/2+nx*12,(S[1]+Q[1])/2+ny*12,COL.acc,al);else{const lx=Q[0]+ux*14+nx*30,ly=Q[1]+uy*14+ny*30;c.strokeStyle=COL.acc;c.lineWidth=1.2;c.beginPath();c.moveTo((S[0]+Q[0])/2,(S[1]+Q[1])/2);c.lineTo(lx,ly);c.stroke();txt(c,lab.h,lx+4,ly,COL.acc,'left')}}
+ const o=-14;c.strokeStyle=COL.ink;c.lineWidth=1.5;c.beginPath();c.moveTo(O[0]+nx*o,O[1]+ny*o);c.lineTo(Q[0]+nx*o,Q[1]+ny*o);c.stroke();
+ [O,Q].forEach(p=>{c.beginPath();c.moveTo(p[0]+nx*(o-5),p[1]+ny*(o-5));c.lineTo(p[0]+nx*(o+5),p[1]+ny*(o+5));c.stroke()});
+ txt(c,lab.r,(O[0]+Q[0])/2+nx*(o-10),(O[1]+Q[1])/2+ny*(o-10),COL.ink,ar,'700 14px')}
+
+/* ================= TAB 1 : Newton's cannon (not to scale, display units) ================= */
+const Tgeo=TAU*Math.sqrt((RE+35786e3)**3/(G*ME)),wE=TAU/Tgeo;
+const hFromS=s=>100e3*Math.pow(450,s/1000),sFromH=h=>1000*Math.log(h/100e3)/Math.log(450);
+const R0=1.28,GM1=1,VC=Math.sqrt(GM1/R0),T1=TAU*R0/VC;
+const s1={k:1,pos:[0,R0],vel:[VC,0],trail:[],done:null,paused:false,boom:0,fire:9,ready:true};
+const g1=Globe();
+function kind1(k){if(k>=Math.SQRT2-1e-9)return 'escape';if(Math.abs(k-1)<.006)return 'circle';const v=k*VC,eps=v*v/2-GM1/R0,a=-GM1/(2*eps),o=2*a-R0;return k<1?(o<=1?'crash':'low'):'high'}
+function load1(){s1.pos=[0,R0];s1.vel=[s1.k*VC,0];s1.trail=[[0,R0]];s1.done=null;s1.boom=0;s1.fire=9;s1.paused=false;s1.ready=true;ui1()}
+function launch1(){load1();s1.ready=false;s1.fire=0;ui1()}
+function step1(dt){if(s1.ready||s1.done||s1.paused)return;s1.fire+=dt;let left=dt*T1/6;const hs=T1/2000;let n=0;
+ while(left>0&&n<3000){n++;const h=Math.min(hs,left);left-=h;let [x,y]=s1.pos,r3=Math.pow(x*x+y*y,1.5);
+  s1.vel[0]-=x/r3*h/2;s1.vel[1]-=y/r3*h/2;s1.pos[0]+=s1.vel[0]*h;s1.pos[1]+=s1.vel[1]*h;[x,y]=s1.pos;r3=Math.pow(x*x+y*y,1.5);
+  s1.vel[0]-=x/r3*h/2;s1.vel[1]-=y/r3*h/2;const rr=Math.hypot(x,y);if(n%5===0)s1.trail.push([x,y]);
+  if(rr<=1){s1.pos=[x/rr,y/rr];s1.done='crash';break}if(rr>6){s1.done='escape';break}}
+ s1.trail.push([...s1.pos]);if(s1.trail.length>3000)s1.trail.splice(0,s1.trail.length-3000)}
+function draw1(dt){const {c,W,H}=fit($('c1'));stars(c,W,H,11);
+ const sc=Math.min(W*.42,H*.5-16)/(R0*1.12),cx=W*.42,cy=H/2+10,S=(x,y)=>[cx+x*sc,cy-y*sc],R=sc;
+ globeDraw(c,g1,cx,cy,R,1.2,.35);
+ // mountain and cannon
+ const base=.42,mtn=[[-base,Math.sqrt(1-base*base)],[-.05,R0-.012],[.05,R0-.012],[base,Math.sqrt(1-base*base)]];
+ c.fillStyle='#6b5a48';c.beginPath();c.moveTo(...S(...mtn[0]));mtn.slice(1).forEach(p=>c.lineTo(...S(...p)));c.arc(cx,cy,R,-Math.PI/2+Math.asin(base),-Math.PI/2-Math.asin(base),true);c.fill();
+ c.fillStyle='#ecf2f8';c.beginPath();c.moveTo(...S(-.13,R0-.12));c.lineTo(...S(-.05,R0-.012));c.lineTo(...S(.05,R0-.012));c.lineTo(...S(.13,R0-.12));c.closePath();c.fill();
+ const [mx,my]=S(0,R0);c.fillStyle='#2b2f38';c.fillRect(mx-14,my-6,30,11);c.beginPath();c.arc(mx-10,my+6,6,0,TAU);c.fill();
+ if(s1.fire<.35){c.fillStyle=`rgba(255,210,120,${(1-s1.fire/.35).toFixed(2)})`;c.beginPath();c.arc(mx+22,my-1,8+s1.fire*30,0,TAU);c.fill()}
+ // dimension r = h + r_e
+ const th=Math.PI/2+.0001;dims(c,[cx,cy],S(-.0001,1),S(-.0001,R0),{re:'rₑ',h:'h',r:'r = h + rₑ'});
+ c.setLineDash([5,6]);c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.2;c.beginPath();c.arc(cx,cy,R0*sc,0,TAU);c.stroke();c.setLineDash([]);
+ c.strokeStyle=COL.acc;c.lineWidth=2.5;c.beginPath();s1.trail.forEach((q,i)=>{const P=S(...q);i?c.lineTo(...P):c.moveTo(...P)});c.stroke();
+ const P=S(...s1.pos);
+ if(s1.done==='crash'){s1.boom+=dt;c.fillStyle=`rgba(255,170,80,${Math.max(.3,1-s1.boom).toFixed(2)})`;c.beginPath();c.arc(P[0],P[1],5+Math.min(1,s1.boom)*10,0,TAU);c.fill();txt(c,'Lands on Earth',P[0]+14,P[1]+14,COL.bad,'left','700 16px')}
+ else{c.fillStyle='#1c1f26';c.strokeStyle='#e8eefc';c.lineWidth=1.5;c.beginPath();c.arc(P[0],P[1],6,0,TAU);c.fill();c.stroke();
+  if(s1.ready)txt(c,'Loaded: press Fire!',P[0]+34,P[1]+4,COL.acc,'left','700 15px');
+  else if(s1.done!=='escape'){const rr=Math.hypot(...s1.pos),vv=Math.hypot(...s1.vel),gx=-s1.pos[0]/rr,gy=-s1.pos[1]/rr,vl=50*vv/VC;
+   arrow(c,P[0],P[1],P[0]+gx*36,P[1]-gy*36,COL.grav);arrow(c,P[0],P[1],P[0]+s1.vel[0]/vv*vl,P[1]-s1.vel[1]/vv*vl,COL.acc);
+   txt(c,'v',P[0]+s1.vel[0]/vv*(vl+10),P[1]-s1.vel[1]/vv*(vl+10),COL.acc,'center','700 15px');txt(c,'Fg',P[0]+gx*50,P[1]-gy*50,COL.grav,'center','700 14px')}}
+ if(s1.done==='escape')txt(c,'Escaped Earth\'s gravitational field',W-14,H-18,COL.sync,'right','700 16px');
+ txt(c,'Not to scale',14,20,COL.geo,'left','700 15px');txt(c,'dashed circle = orbit at this r',14,42,COL.dim,'left','600 13px')}
+function ui1(){const k=s1.k,K=kind1(k);$('k1').value=k;$('k1o').textContent=Math.round(k*100)+'%';
+ [...$('pre1').children].forEach(b=>b.classList.toggle('on',Math.abs(+b.dataset.k-k)<.001));
+ const M={crash:['bad','Too slow: it lands on Earth','Gravity pulls it down before it can get around. Faster shots land farther away.'],
+  low:['warn','A little slow: it dips closer, then comes back','It just misses the ground and swings around in a stretched loop.'],
+  circle:['good','Orbital speed: a circular orbit','The ground curves away exactly as fast as it falls, so it keeps falling around Earth forever.'],
+  high:['warn','A little fast: it swings farther out, then comes back','The path is a stretched loop. Go faster still and it escapes.'],
+  escape:['bad','Too fast: it leaves Earth\'s gravitational field','Gravity slows it down but can never pull it back. It flies off into space.']}[K];
+ const st=$('st1');if(s1.ready){st.className='status';st.innerHTML=`<b>Ready to fire at ${Math.round(k*100)}% of orbital speed.</b><br>Predict what will happen, then press Fire!`}else{st.className='status '+M[0];st.innerHTML=`<b>${M[1]}</b><br>${M[2]}`}$('pa1').textContent=s1.paused?'Resume':'Pause'}
+function restart1(){load1()}
+$('k1').oninput=e=>{s1.k=+e.target.value;load1()};
+$('pre1').onclick=e=>{const b=e.target.closest('button');if(!b)return;s1.k=+b.dataset.k;load1()};
+$('re1').onclick=launch1;
+$('pa1').onclick=()=>{s1.paused=!s1.paused;ui1()};
+function segs(id,fn){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$(id).children].forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.v)}}
+/* ================= TAB 2 : geostationary vs geosynchronous ================= */
+const s2={hB:35786e3,iB:30,t:0,speed:1,trA:[],trB:[],paused:false};
+const g2=Globe(),u0=-75*D2R,rA=RE+35786e3,nA=Math.sqrt(G*ME/rA**3);
+const posA=t=>{const u=u0+nA*t;return [rA*Math.cos(u),rA*Math.sin(u),0]};
+const posB=t=>{const r=RE+s2.hB,n=Math.sqrt(G*ME/r**3),u=n*t,i=s2.iB*D2R,O=u0;return [r*(Math.cos(O)*Math.cos(u)-Math.sin(O)*Math.sin(u)*Math.cos(i)),r*(Math.sin(O)*Math.cos(u)+Math.cos(O)*Math.sin(u)*Math.cos(i)),r*Math.sin(u)*Math.sin(i)]};
+function ll(P,t){const r=Math.hypot(...P);let lo=Math.atan2(P[1],P[0])-wE*t;lo=((lo+Math.PI)%TAU+TAU)%TAU-Math.PI;return [lo/D2R,Math.asin(P[2]/r)/D2R]}
+const TB=()=>TAU*Math.sqrt((RE+s2.hB)**3/(G*ME));
+function ui2(){$('h2').value=sFromH(s2.hB);$('h2o').textContent=num(s2.hB/1000)+' km';$('i2').value=s2.iB;$('i2o').textContent=s2.iB+'°';$('s2o').textContent=s2.speed+'×';
+ const T=TB(),sync=Math.abs(T-Tgeo)/Tgeo<.004,flat=s2.iB<1,st=$('st2');
+ let h=`<span class="k-b">B:</span> r = h + r<sub>e</sub> = ${sci(RE+s2.hB)} m, v = √(Gm<sub>e</sub>/r) = ${num(Math.sqrt(G*ME/(RE+s2.hB)))} m/s, T = 2πr/v = <b>${dur(T)}</b><br>`;
+ if(sync&&flat){st.className='status good';h+='<b>B is geostationary.</b> Same period as Earth\'s spin and directly above the equator, so it sits still over one spot.'}
+ else if(sync){st.className='status warn';h+=`<b>B is geosynchronous, not geostationary.</b> It returns to the same spot every 23.9 h, but its ${s2.iB}° tilt carries it north and south of the equator, tracing a figure 8.`}
+ else{st.className='status bad';h+=`<b>B is not geosynchronous.</b> Its period is ${T<Tgeo?'shorter':'longer'} than Earth's 23.9 h spin, so its track drifts ${T<Tgeo?'east':'west'} every day.`}
+ st.innerHTML=h;$('pa2').textContent=s2.paused?'Resume':'Pause'}
+$('pre2').innerHTML=[['Geostationary',35786,0],['Geosynchronous, 30°',35786,30],['Geosynchronous, 60°',35786,60],['GPS',20200,55]].map(([n,h,i])=>`<button class="btn" data-h="${h}" data-i="${i}">${n}</button>`).join('');
+$('pre2').onclick=e=>{const b=e.target.closest('button');if(!b)return;s2.hB=+b.dataset.h*1000;s2.iB=+b.dataset.i;clr2();ui2()};
+const clr2=()=>{s2.trA=[];s2.trB=[]};
+$('h2').oninput=e=>{let h=hFromS(+e.target.value);if(Math.abs(h-35786e3)<500e3)h=35786e3;s2.hB=h;clr2();ui2()};
+$('i2').oninput=e=>{s2.iB=+e.target.value;clr2();ui2()};
+$('s2').oninput=e=>{s2.speed=+e.target.value;ui2()};
+$('pa2').onclick=()=>{s2.paused=!s2.paused;ui2()};$('cl2').onclick=clr2;
+function draw2(dt){if(!s2.paused){s2.t+=dt*Tgeo/12*s2.speed;const a=ll(posA(s2.t),s2.t),b=ll(posB(s2.t),s2.t);s2.trA.push(a);s2.trB.push(b);if(s2.trB.length>5000){s2.trB.shift();s2.trA.shift()}}
+ $('clk2').textContent='Elapsed: '+sig(s2.t/3600,3)+' h ('+sig(s2.t/Tgeo,2)+' Earth turns)';
+ const {c,W,H}=fit($('c2'));stars(c,W,H,5);const e=.36,t=s2.t;
+ const ring=f=>{const r=[];for(let k=0;k<=160;k++)r.push(f(k/160));return r};
+ const rB=RE+s2.hB,nB=Math.sqrt(G*ME/rB**3),TBv=TAU/nB;
+ const RA=ring(q=>posA((q*TAU)/nA)),RB=ring(q=>posB(q*TBv));
+ let mx=1,my=1;[...RA,...RB].forEach(P=>{const p=proj(P,e);mx=Math.max(mx,Math.abs(p.x));my=Math.max(my,Math.abs(p.y))});
+ my=Math.max(my,RE*1.4);const sc=Math.min((W/2-50)/mx,(H/2-34)/my),cx=W/2,cy=H/2+6,X=p=>[cx+p.x*sc,cy-p.y*sc];
+ const ringDraw=(R,col,front)=>{c.strokeStyle=col;c.lineWidth=front?2:1.2;c.globalAlpha=front?.95:.35;c.beginPath();let pen=false;R.forEach(P=>{const p=proj(P,e);if((p.d>=0)===front){const q=X(p);pen?c.lineTo(...q):c.moveTo(...q);pen=true}else pen=false});c.stroke();c.globalAlpha=1};
+ const A=posA(t),B=posB(t),pa=proj(A,e),pb=proj(B,e);
+ ringDraw(RA,COL.geo,false);ringDraw(RB,COL.sync,false);
+ if(pa.d<0)sat(c,...X(pa),COL.geo,.9);if(pb.d<0)sat(c,...X(pb),COL.sync,.9);
+ c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=1.5;const pS=X(proj([0,0,-RE*1.5],e));const pS0=X(proj([0,0,-RE],e));c.beginPath();c.moveTo(...pS);c.lineTo(...pS0);c.stroke();
+ globeDraw(c,g2,cx,cy,RE*sc,wE*t,e);
+ const pN0=X(proj([0,0,RE],e)),pN=X(proj([0,0,RE*1.5],e));c.beginPath();c.moveTo(...pN0);c.lineTo(...pN);c.stroke();txt(c,'N',pN[0],pN[1]-10,COL.ink,'center','700 13px');
+ const eq=ring(q=>[RE*Math.cos(q*TAU),RE*Math.sin(q*TAU),0]);c.setLineDash([3,4]);ringDraw(eq,'#ffffff',true);c.setLineDash([]);
+ ringDraw(RA,COL.geo,true);ringDraw(RB,COL.sync,true);
+ [[A,pa,COL.geo,'A'],[B,pb,COL.sync,'B']].forEach(([P,p,col,l])=>{const r=Math.hypot(...P),sp=proj(P.map(v=>v/r*RE),e);
+  if(p.d>=0){const q=X(p);if(sp.d>=0){c.strokeStyle=col;c.globalAlpha=.6;c.lineWidth=1;c.beginPath();c.moveTo(...q);c.lineTo(...X(sp));c.stroke();c.globalAlpha=1;c.fillStyle=col;c.beginPath();c.arc(...X(sp),3.5,0,TAU);c.fill()}
+   sat(c,...q,col,.9)}
+  const q=X(p);txt(c,l,q[0]+16,q[1]-12,col,'left','700 16px')});
+ const tl=43.7*D2R,to=-79.4*D2R+wE*t,TP=[RE*Math.cos(tl)*Math.cos(to),RE*Math.cos(tl)*Math.sin(to),RE*Math.sin(tl)],tp=proj(TP,e);
+ if(tp.d>0){const q=X(tp);c.fillStyle='#fff';c.beginPath();c.arc(...q,3,0,TAU);c.fill();txt(c,'Toronto',q[0]+6,q[1]-9,COL.ink,'left','600 13px')}
+ txt(c,'True scale. Earth turns once per '+dur(Tgeo),14,20,COL.ink,'left','700 14px');
+ drawMap()}
+function drawMap(){const {c,W,H}=fit($('c2m'));c.imageSmoothingEnabled=true;c.drawImage(mapPretty,0,0,W,H);
+ const X=lo=>(lo+180)/360*W,Y=la=>(90-la)/180*H;c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=1;
+ for(let lo=-150;lo<180;lo+=30){c.beginPath();c.moveTo(X(lo),0);c.lineTo(X(lo),H);c.stroke()}for(let la=-60;la<=60;la+=30){c.beginPath();c.moveTo(0,Y(la));c.lineTo(W,Y(la));c.stroke()}
+ c.strokeStyle='rgba(255,255,255,.55)';c.setLineDash([4,4]);c.beginPath();c.moveTo(0,Y(0));c.lineTo(W,Y(0));c.stroke();c.setLineDash([]);
+ const tr=(T,col)=>{c.strokeStyle=col;c.lineWidth=2.2;c.beginPath();T.forEach((p,i)=>{const x=X(p[0]),y=Y(p[1]);(i&&Math.abs(p[0]-T[i-1][0])<180)?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();const L=T[T.length-1];if(L){c.fillStyle=col;c.beginPath();c.arc(X(L[0]),Y(L[1]),5,0,TAU);c.fill();c.strokeStyle='#060a17';c.lineWidth=1.5;c.stroke()}};
+ tr(s2.trB,COL.sync);tr(s2.trA,COL.geo);
+ c.fillStyle='#fff';c.beginPath();c.arc(X(-79.4),Y(43.7),3,0,TAU);c.fill();txt(c,'Toronto',X(-79.4)+6,Y(43.7)-9,COL.ink,'left','600 13px');
+ txt(c,'Ground track: the spot directly below each satellite',10,H-14,COL.ink,'left','600 13px');txt(c,'equator',W-8,Y(0)-9,COL.ink,'right','600 13px')}
+
+/* ================= TAB 3 : calculations ================= */
+const vCas=Math.sqrt(G*5.68e26/1.803e8),TI=92.9*60,rISS=Math.cbrt(G*ME*TI**2/(4*Math.PI**2)),hISS=(rISS-RE)/1000,TIo=1.77*86400,vIo=TAU*4.22e8/TIo,mJ=vIo**2*4.22e8/G;
+const PB=[
+ {tab:'A. Cassini at Saturn',body:'saturn',R:6.03e7,r:1.803e8,per:6,showH:true,re:'r(Saturn) = 6.03 × 10⁷ m',h:'h = 1.20 × 10⁸ m',rl:'r = ?',sat:'Cassini',
+  story:'The Cassini spacecraft orbited Saturn from 2004 until 2017, when it was steered into Saturn\'s atmosphere. Suppose Cassini is in a circular orbit <b>1.20 × 10⁸ m above Saturn\'s cloud tops</b>.',
+  giv:[['Mass of Saturn, m','5.68 × 10²⁶ kg'],['Radius of Saturn','6.03 × 10⁷ m'],['Altitude of Cassini, h','1.20 × 10⁸ m']],
+  q:'Find Cassini\'s orbital speed.',unit:'m/s',ans:vCas,tol:.02,
+  traps:[[Math.sqrt(G*5.68e26/1.2e8),'That is the speed you get with r = h. r is measured from Saturn\'s centre, so add Saturn\'s radius first.'],[vCas/1000,'Right number, wrong unit: that is km/s. Give the answer in m/s.']],
+  hints:['Find r first: r = h + r<sub>Saturn</sub>. Without Saturn\'s radius the answer is wrong.','Use v = √(Gm/r), with m = the mass of Saturn (the object being orbited).'],
+  sol:`r = h + r<sub>Saturn</sub> = 1.20 × 10⁸ m + 6.03 × 10⁷ m = 1.803 × 10⁸ m<br>v = √(Gm/r) = √((6.67 × 10⁻¹¹)(5.68 × 10²⁶) ÷ (1.803 × 10⁸))<br>v = <span class="ans">${sci(vCas)} m/s</span> (about ${sig(vCas/1000,3)} km/s)`},
+ {tab:'B. The ISS',body:'earth',R:RE,r:rISS,per:6,showH:true,re:'rₑ = 6.4 × 10⁶ m',h:'h = ?',rl:'r = h + rₑ',sat:'ISS',
+  story:'The International Space Station circles Earth in <b>92.9 minutes</b>. Use the same Earth values as your notes.',
+  giv:[['Period, T','92.9 min'],['Mass of Earth, m<sub>e</sub>','5.98 × 10²⁴ kg'],['Radius of Earth, r<sub>e</sub>','6.4 × 10⁶ m']],
+  q:'Find the altitude of the ISS above Earth\'s surface.',unit:'km',ans:hISS,tol:.04,
+  traps:[[rISS/1000,'That is r, the distance from Earth\'s centre. The altitude is h = r − r<sub>e</sub>.'],[hISS*1000,'Right number, wrong unit: that is in metres. Give the altitude in km.'],[(Math.cbrt(G*ME*92.9**2/(4*Math.PI**2))-RE)/1000,'Convert T to seconds before using it.']],
+  hints:['Change T to seconds: 92.9 min × 60 = 5574 s.','You have two ways to write v. Set them equal: 2πr/T = √(Gm/r). Square both sides: 4π²r²/T² = Gm/r.','Rearrange: r³ = GmT²/(4π²). Take the cube root, then subtract r<sub>e</sub> to get h.'],
+  sol:`T = 92.9 × 60 = 5574 s<br>2πr/T = √(Gm/r) → r³ = GmT²/(4π²)<br>r³ = (6.67 × 10⁻¹¹)(5.98 × 10²⁴)(5574)² ÷ (4π²) = ${sci(rISS**3)} m³<br>r = ${sci(rISS)} m<br>h = r − r<sub>e</sub> = ${sci(rISS)} − 6.4 × 10⁶ = ${sci(rISS-RE)} m = <span class="ans">${num(Math.round(hISS))} km</span><br><span class="small">The real ISS flies at about 410–420 km. The small difference comes from the rounded Earth values.</span>`},
+ {tab:'C. Weighing Jupiter with Io',body:'jupiter',R:7.15e7,r:4.22e8,per:6,showH:false,re:'',h:'',rl:'r = 4.22 × 10⁸ m',sat:'Io',
+  story:'Satellites can be natural too. Jupiter\'s moon Io orbits at <b>4.22 × 10⁸ m</b> from Jupiter\'s centre and takes <b>1.77 days</b> to go around once.',
+  giv:[['Orbital radius, r (from the centre)','4.22 × 10⁸ m'],['Period, T','1.77 days']],
+  q:'Find the mass of Jupiter.',unit:'kg',ans:mJ,tol:.02,
+  traps:[[mJ*86400**2,'Convert T from days to seconds: 1.77 days × 24 × 3600.'],[mJ*3600**2,'Your T looks like it was in hours. Convert to seconds.']],
+  hints:['Convert T to seconds: 1.77 × 24 × 3600 = 152 928 s.','Find Io\'s speed: v = 2πr/T.','Rearrange v = √(Gm/r): square both sides, v² = Gm/r, so m = v²r/G.'],
+  sol:`T = 1.77 × 24 × 3600 = 152 928 s<br>v = 2πr/T = 2π(4.22 × 10⁸) ÷ 152 928 = ${sci(vIo)} m/s<br>m = v²r/G = (${sci(vIo)})²(4.22 × 10⁸) ÷ (6.67 × 10⁻¹¹)<br>m = <span class="ans">${sci(mJ)} kg</span> (about 318 Earths)`}];
+const s3={i:0,t:0,hint:[0,0,0]};const g3=Globe();
+function parseNum(s){s=s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g,m=>'^'+m.split('').map(ch=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(ch)===0?'-':'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(ch)).join(''));
+ s=s.replace(/[,\s]/g,'').replace(/[×xX*]/g,'x').replace(/−/g,'-');const m=s.match(/^([-+]?\d*\.?\d+)(?:(?:x10\^?|e|E)([-+]?\d+))?$/);return m?parseFloat(m[1])*(m[2]?10**+m[2]:1):NaN}
+function ui3(){const P=PB[s3.i];$('sub3').innerHTML=PB.map((p,i)=>`<button class="btn${i===s3.i?' on':''}" data-i="${i}">${p.tab}</button>`).join('');
+ $('p3').innerHTML=`<h2>${P.tab.slice(3)}</h2><p>${P.story}</p><div class="giv">${P.giv.map(g=>`<span>${g[0]}</span><span>${g[1]}</span>`).join('')}<span>G</span><span>6.67 × 10⁻¹¹ N·m²/kg²</span></div>
+ <p><b>${P.q}</b> Assume a circular orbit.</p>
+ <div class="answer"><input id="a3" inputmode="decimal" autocomplete="off" placeholder="e.g. 1.23e4 or 1.23 x 10^4" aria-label="Your answer"><b>${P.unit}</b><button class="btn pri" id="chk3">Check</button></div>
+ <div id="fb3"></div><div class="row"><button class="btn" id="hn3">Show a hint</button><button class="btn" id="so3">Show full solution</button></div><div id="hl3"></div><div id="sl3" hidden><h3>Solution</h3><div class="math">${P.sol}</div></div>`;
+ const showH=()=>{$('hl3').innerHTML=P.hints.slice(0,s3.hint[s3.i]).map((h,k)=>`<div class="hint"><b>Hint ${k+1}.</b> ${h}</div>`).join('');$('hn3').disabled=s3.hint[s3.i]>=P.hints.length};showH();
+ $('hn3').onclick=()=>{s3.hint[s3.i]++;showH()};$('so3').onclick=()=>{$('sl3').hidden=!$('sl3').hidden;$('so3').textContent=$('sl3').hidden?'Show full solution':'Hide solution'};
+ const chk=()=>{const v=parseNum($('a3').value),fb=$('fb3');if(isNaN(v)){fb.className='status bad';fb.innerHTML='Type a number, like 1.45e4 or 1.45 x 10^4.';return}
+  if(Math.abs(v-P.ans)/P.ans<=P.tol){fb.className='status good';fb.innerHTML=`<b>Correct!</b> ${P.ans<1e5?num(Math.round(P.ans)):sci(P.ans)} ${P.unit}.`;return}
+  const tr=P.traps.find(t=>Math.abs(v-t[0])/t[0]<.04);fb.className='status bad';fb.innerHTML='<b>Not yet.</b> '+(tr?tr[1]:'Check that r is measured from the planet\'s centre, and that all values are in m, kg and s.')};
+ $('chk3').onclick=chk;$('a3').onkeydown=e=>{if(e.key==='Enter')chk()}}
+$('sub3').onclick=e=>{const b=e.target.closest('button');if(!b)return;s3.i=+b.dataset.i;s3.t=0;ui3()};
+function draw3(dt){s3.t+=dt;const P=PB[s3.i],{c,W,H}=fit($('c3'));stars(c,W,H,3);
+ const outer=P.body==='saturn'?Math.max(P.r,1.37e8):P.r,sc=(Math.min(W,H)/2-26)/(outer*1.04),cx=W/2,cy=H/2,R=P.R*sc;
+ if(P.body==='saturn'){c.fillStyle='rgba(222,200,150,.45)';c.beginPath();c.arc(cx,cy,1.37e8*sc,0,TAU);c.arc(cx,cy,9.2e7*sc,0,TAU,true);c.fill();c.fillStyle='rgba(200,180,140,.22)';c.beginPath();c.arc(cx,cy,9.2e7*sc,0,TAU);c.arc(cx,cy,7.4e7*sc,0,TAU,true);c.fill();disc(c,cx,cy,R,'#f3dca6','#8a6a32')}
+ else if(P.body==='jupiter'){disc(c,cx,cy,R,'#f1d2a8','#8a5a32');c.strokeStyle='rgba(140,80,40,.5)';c.lineWidth=Math.max(1,R*.08);[.45,.7].forEach(f=>{c.beginPath();c.arc(cx,cy,R*f,0,TAU);c.stroke()})}
+ else globeDraw(c,g3,cx,cy,R,s3.t*.3,Math.PI/2);
+ c.setLineDash([5,6]);c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1.3;c.beginPath();c.arc(cx,cy,P.r*sc,0,TAU);c.stroke();c.setLineDash([]);
+ const th=-0.8,O=[cx,cy],S=[cx+R*Math.cos(th),cy-R*Math.sin(th)],Q=[cx+P.r*sc*Math.cos(th),cy-P.r*sc*Math.sin(th)];
+ if(P.showH)dims(c,O,S,Q,{re:P.re,h:P.h,r:P.rl});else{c.strokeStyle=COL.ink;c.lineWidth=2;c.beginPath();c.moveTo(...O);c.lineTo(...Q);c.stroke();txt(c,P.rl,(O[0]+Q[0])/2+14,(O[1]+Q[1])/2+16,COL.ink,'left','700 14px')}
+ const a=s3.t*TAU/P.per,x=cx+P.r*sc*Math.cos(a),y=cy-P.r*sc*Math.sin(a);
+ if(P.body==='jupiter'){disc(c,x,y,6,'#fff59a','#c08a1c')}else sat(c,x,y,COL.acc);txt(c,P.sat,x+14,y-14,COL.acc,'left','700 15px');
+ txt(c,'Drawn to scale',14,20,COL.ink,'left','700 14px')}
+
+/* ================= TAB 4 : lifespan and Kessler ================= */
+const LT=[[100,.0003],[150,.003],[200,.011],[250,.04],[300,.12],[350,.4],[400,1],[450,3],[500,8],[550,15],[600,30],[700,100],[800,250],[900,500],[1000,1000],[1200,3000],[1500,1e4],[2000,3e4]];
+function life(h){if(h<=LT[0][0])return LT[0][1];for(let k=1;k<LT.length;k++)if(h<=LT[k][0]){const [h0,l0]=LT[k-1],[h1,l1]=LT[k],f=(h-h0)/(h1-h0);return 10**(Math.log10(l0)+f*(Math.log10(l1)-Math.log10(l0)))}const [h0,l0]=LT[LT.length-2],[h1,l1]=LT[LT.length-1];return 10**(Math.log10(l1)+(h-h1)/(h1-h0)*(Math.log10(l1)-Math.log10(l0)))}
+function hAt(L){if(L<=LT[0][1])return LT[0][0]*Math.max(.9,L/LT[0][1]);for(let k=1;k<LT.length;k++)if(L<=LT[k][1]){const [h0,l0]=LT[k-1],[h1,l1]=LT[k],f=(Math.log10(L)-Math.log10(l0))/(Math.log10(l1)-Math.log10(l0));return h0+f*(h1-h0)}return 2000}
+const s4={mode:'life',h0:400,h:400,run:false,s:0,th:0,trail:[],done:0};
+const vAt=h=>Math.sqrt(G*ME/(RE+h*1000));
+function ui4(){const L=life(s4.h0);$('h4o').textContent=num(s4.h0)+' km';const st=$('st4');
+ const el=s4.s*L;st.className='status'+(s4.done?' bad':'');
+ st.innerHTML=s4.done?`<b>Re-entered after ${yrs(L)}.</b> Starting at ${num(s4.h0)} km, it sped up from ${num(vAt(s4.h0))} m/s to about ${num(vAt(120))} m/s before burning up.`:
+ `<b>Expected lifetime from ${num(s4.h0)} km: ${s4.h0>=1900?'tens of thousands of years':yrs(L)}</b><br>Now: altitude ${num(s4.h)} km · speed ${num(vAt(s4.h))} m/s · period ${dur(TAU*(RE+s4.h*1000)/vAt(s4.h))}${s4.run||s4.s>0?' · elapsed '+yrs(el):''}`;
+ $('run4').textContent=s4.run?'Pause':(s4.s>0&&!s4.done?'Resume':'Let it decay')}
+$('h4').oninput=e=>{s4.h0=+e.target.value;rs4()};
+function rs4(){s4.run=false;s4.s=0;s4.h=s4.h0;s4.trail=[];s4.done=0;ui4()}
+$('rs4').onclick=rs4;$('run4').onclick=()=>{if(s4.done)rs4();s4.run=!s4.run;ui4()};
+segs('mode4',v=>{s4.mode=v;$('lifeP').hidden=v!=='life';$('kessP').hidden=v!=='kess';if(v==='kess')kUI()});
+function drawLife(dt){const {c,W,H}=fit($('c4'));stars(c,W,H,9);
+ if(s4.run&&!s4.done){s4.s=Math.min(1,s4.s+dt/10);const L=life(s4.h0);s4.h=Math.max(100,hAt(L*(1-s4.s)));if(s4.s>=1||s4.h<=120){s4.h=110;s4.done=1;s4.run=false;s4.boom=0}ui4()}
+ const top=40,bot=H-30,Hm=Math.max(800,s4.h0*1.45),ppk=(bot-top)/Hm,Rp=6400*ppk,cx=W/2,cy=bot+Rp;
+ const g=c.createRadialGradient(cx,cy,Rp,cx,cy,Rp+1000*ppk);[[0,.6],[.06,.38],[.12,.22],[.25,.1],[.45,.04],[.7,.015],[1,0]].forEach(([f,a])=>g.addColorStop(f,`rgba(110,170,255,${a})`));
+ c.fillStyle=g;c.beginPath();c.arc(cx,cy,Rp+1000*ppk,0,TAU);c.fill();
+ const eg=c.createLinearGradient(0,bot-40,0,bot+60);eg.addColorStop(0,'#2f7fd0');eg.addColorStop(1,'#0d2f5c');c.fillStyle=eg;c.beginPath();c.arc(cx,cy,Rp,0,TAU);c.fill();
+ c.font='600 13px '+FONT;(Hm>1600?[500,1000,1500,2000,2500]:Hm>1000?[250,500,750,1000,1250,1500]:[100,200,300,400,500,600,700]).filter(h=>h<Hm-40).forEach(h=>{const r=Rp+h*ppk;c.strokeStyle='rgba(255,255,255,.14)';c.setLineDash([3,6]);c.lineWidth=1;c.beginPath();c.arc(cx,cy,r,-Math.PI/2-1,-Math.PI/2+1);c.stroke();c.setLineDash([]);const x=46,y=cy-Math.sqrt(r*r-(x-cx)**2);txt(c,num(h)+' km',x-36,y,COL.dim,'left','600 13px')});
+ [['ISS',415],['Hubble',540],['Iridium',780]].filter(a=>a[1]<Hm-40).forEach(([n,h])=>{const r=Rp+h*ppk,x=W-16,y=cy-Math.sqrt(r*r-(x-cx)**2);c.fillStyle=COL.dim;c.fillRect(x-8,y-.5,8,1);txt(c,n+' '+h+' km',x-12,y,COL.dim,'right','600 13px')});
+ txt(c,'atmosphere: thins out with height',cx,bot-Math.min(60,140*ppk)-10,'#a8c8ff','center','600 13px');
+ const r=Rp+s4.h*ppk,thMax=Math.asin(Math.min(1,(W/2+30)/r)),w=(vAt(s4.h)/(RE+s4.h*1000))/(vAt(400)/(RE+400e3))*(2*thMax/4);
+ if(!s4.done)s4.th+=dt*w;if(s4.th>thMax){s4.th-=2*thMax;s4.trail.push(null)}
+ const x=cx+r*Math.sin(s4.th),y=cy-r*Math.cos(s4.th);
+ if(s4.run||s4.s>0){s4.trail.push([x,y]);if(s4.trail.length>900)s4.trail.shift()}
+ c.strokeStyle='rgba(255,140,66,.55)';c.lineWidth=2;c.beginPath();let pen=false;s4.trail.forEach(p=>{if(!p){pen=false;return}pen?c.lineTo(...p):c.moveTo(...p);pen=true});c.stroke();
+ if(s4.done){s4.boom=(s4.boom||0)+dt;const a=Math.max(0,1-s4.boom/3);const gr=c.createRadialGradient(x,y,0,x,y,26);gr.addColorStop(0,`rgba(255,240,180,${a})`);gr.addColorStop(.4,`rgba(255,140,40,${a*.8})`);gr.addColorStop(1,'rgba(255,80,20,0)');c.fillStyle=gr;c.beginPath();c.arc(x,y,26,0,TAU);c.fill();txt(c,'Re-entry: burns up',x,y-34,COL.bad,'center','700 15px')}
+ else{sat(c,x,y,COL.acc);txt(c,num(s4.h)+' km',x,y-20,COL.acc,'center','700 14px')}
+ txt(c,'Altitude drawn to true scale',14,20,COL.ink,'left','700 14px');
+ drawLifeChart()}
+function drawLifeChart(){const {c,W,H}=fit($('c4c'));const cs=getComputedStyle(document.body),ink=cs.color,mut=getComputedStyle($('h4o')).color;
+ c.clearRect(0,0,W,H);const l=94,r=W-20,t=10,b=H-32,X=h=>l+(h-150)/(2000-150)*(r-l),Y=y=>b-(Math.log10(y)+3)/8*(b-t);
+ c.font='13px '+FONT;c.fillStyle=ink;c.textBaseline='middle';c.textAlign='right';c.strokeStyle='rgba(128,128,128,.25)';c.lineWidth=1;
+ [[1/365,'1 day'],[1/12,'1 month'],[1,'1 year'],[100,'100 years'],[1e4,'10 000 years']].forEach(([y,s])=>{c.beginPath();c.moveTo(l,Y(y));c.lineTo(r,Y(y));c.stroke();c.fillText(s,l-6,Y(y))});
+ c.textAlign='center';c.textBaseline='top';[200,500,1000,1500,2000].forEach(h=>c.fillText(h,X(h),b+4));c.fillText('altitude (km)',(l+r)/2,b+17);
+ c.strokeStyle=COL.acc;c.lineWidth=2.5;c.beginPath();for(let h=150;h<=2000;h+=10){const y=Y(life(h));h===150?c.moveTo(X(h),y):c.lineTo(X(h),y)}c.stroke();
+ const hm=s4.h0;c.fillStyle=COL.acc;c.beginPath();c.arc(X(hm),Y(life(hm)),6,0,TAU);c.fill();c.strokeStyle=ink;c.lineWidth=1.5;c.stroke()}
+
+/* --- Kessler --- */
+const KH=[400,550,800,1000],Kk=4e-8,KF=100,CAP=2600;
+const K={h:800,n0:2000,launch:50,speed:3,year:0,nS:2500,nD:0,coll:0,hist:[],objs:[],flash:[],vt:0,paused:false,over:false};
+const rnd=Math.random;
+function pois(l){if(l<=0)return 0;if(l>40)return Math.max(0,Math.round(l+Math.sqrt(l)*(rnd()+rnd()+rnd()-1.5)*2));let L=Math.exp(-l),k=0,p=1;do{k++;p*=rnd()}while(p>L);return k-1}
+function newObj(type,P){const r=RE+K.h*1000+(rnd()-.5)*80e3,w=TAU/7*Math.pow((RE+K.h*1000)/r,1.5);let a,b;
+ if(P){const m=Math.hypot(...P);a=P.map(v=>v/m);let q=[rnd()-.5,rnd()-.5,rnd()-.5];const d=q[0]*a[0]+q[1]*a[1]+q[2]*a[2];q=q.map((v,i)=>v-d*a[i]);const qm=Math.hypot(...q);b=q.map(v=>v/qm);return {a,b,r,w,ph:-w*K.vt,type}}
+ const O=rnd()*TAU,i=rnd()*100*D2R;a=[Math.cos(O),Math.sin(O),0];b=[-Math.sin(O)*Math.cos(i),Math.cos(O)*Math.cos(i),Math.sin(i)];return {a,b,r,w,ph:rnd()*TAU,type}}
+const opos=o=>{const u=o.w*K.vt+o.ph,cu=Math.cos(u),su=Math.sin(u);return [o.r*(o.a[0]*cu+o.b[0]*su),o.r*(o.a[1]*cu+o.b[1]*su),o.r*(o.a[2]*cu+o.b[2]*su)]};
+function kReset(){K.h=KH[+$('kh').value];K.n0=+$('kn').value;K.year=0;K.nS=K.n0;K.nD=0;K.coll=0;K.hist=[[0,K.n0]];K.flash=[];K.over=false;K.objs=[];for(let i=0;i<Math.min(CAP,K.n0);i++)K.objs.push(newObj('s'));kUI()}
+function remove(n){for(let j=0;j<n;j++){const N=K.nS+K.nD;if(N<=0)return;if(rnd()*N<K.nS)K.nS--;else K.nD--}}
+function collide(frag){remove(2);K.nD+=frag;K.coll++;const N=K.nS+K.nD;
+ const src=K.objs.length?K.objs[(rnd()*K.objs.length)|0]:null;if(!src)return;const P=opos(src);K.flash.push({P,age:0});
+ const vis=Math.max(1,Math.round(frag*Math.min(1,CAP/N)));for(let j=0;j<vis;j++)K.objs.push(newObj('d',P))}
+function syncObjs(){const N=K.nS+K.nD,target=Math.min(CAP,N),fs=N?K.nS/N:1;
+ while(K.objs.length>target)K.objs.splice((rnd()*K.objs.length)|0,1);
+ while(K.objs.length<target)K.objs.push(newObj(rnd()<fs?'s':'d'))}
+function kStep(dy){const L=life(K.h);let N=K.nS+K.nD;
+ const c=pois(Kk*N*N*dy);for(let j=0;j<Math.min(c,60);j++)collide(KF);if(c>60){remove(2*(c-60));K.nD+=KF*(c-60);K.coll+=c-60}
+ const dragS=pois(K.nS*dy/L),dragD=pois(K.nD*dy/L);K.nS=Math.max(0,K.nS-dragS);K.nD=Math.max(0,K.nD-dragD);
+ K.nS+=pois(K.launch*dy);K.year+=dy;N=K.nS+K.nD;K.hist.push([K.year,N]);
+ if(N>3e5){K.over=true;K.paused=true}syncObjs()}
+function kUI(){$('kho').textContent=num(KH[+$('kh').value])+' km';$('kno').textContent=num(+$('kn').value);$('klo').textContent=num(K.launch);$('kso').textContent=K.speed;
+ const N=K.nS+K.nD,L=life(K.h),make=Kk*N*N*(KF-2),drag=N/L,crit=1/(Kk*KF*L),st=$('kst');
+ const run=make>drag;st.className='status '+(K.over?'bad':run?'bad':'good');
+ st.innerHTML=`<b>Year ${num(K.year,1)}: ${num(N)} objects</b> (${num(K.nS)} satellites, ${num(K.nD)} debris) · ${num(K.coll)} collision${K.coll===1?'':'s'}<br>Debris made by collisions: ${sig(make,2)} per year. Removed by air drag: ${sig(drag,2)} per year.<br>`+
+ (K.over?'<b>This orbit is now unusable for centuries.</b> Every new satellite would be destroyed.':run?'<b>Runaway: Kessler syndrome.</b> Collisions make debris faster than drag clears it, so it keeps growing even with no launches.':
+ (crit<1e5?`<b>Stable for now.</b> Drag clears debris faster than collisions make it. The tipping point at ${num(K.h)} km is about ${num(Math.round(crit/10)*10)} objects.`:`<b>Self-cleaning.</b> At ${num(K.h)} km the air removes debris in about ${yrs(L)}, so collisions can never win.`));
+ $('kp').textContent=K.paused?'Resume':'Pause'}
+$('kh').oninput=()=>{kReset()};$('kn').oninput=()=>{kReset()};$('kl').oninput=e=>{K.launch=+e.target.value;kUI()};$('ks').oninput=e=>{K.speed=+e.target.value;kUI()};
+$('kp').onclick=()=>{if(K.over)return;K.paused=!K.paused;kUI()};$('kr').onclick=()=>{K.paused=false;kReset()};
+$('kc').onclick=()=>{collide(KF);syncObjs();kUI()};$('ka').onclick=()=>{remove(1);for(let j=0;j<3;j++)collide(KF+1);syncObjs();kUI()};
+const g4=Globe();let kTick=0;
+function drawK(dt){if(!K.paused){kStep(dt*K.speed);kTick+=dt;if(kTick>.25){kTick=0;kUI()}}K.vt+=dt;
+ const {c,W,H}=fit($('c4'));stars(c,W,H,13);const e=.4,Rf=RE+K.h*1000+200e3,sc=(Math.min(W,H)/2-20)/Rf,cx=W/2,cy=H/2,R=RE*sc;
+ globeDraw(c,g4,cx,cy,R,K.vt*.05,e);
+ for(const o of K.objs){const p=proj(opos(o),e);if(p.d<0&&p.x*p.x+p.y*p.y<RE*RE)continue;c.fillStyle=o.type==='s'?'#f4f7ff':'#ff7a45';c.fillRect(cx+p.x*sc-1,cy-p.y*sc-1,o.type==='s'?2.4:2,o.type==='s'?2.4:2)}
+ K.flash=K.flash.filter(f=>(f.age+=dt)<1.2);K.flash.forEach(f=>{const p=proj(f.P,e),x=cx+p.x*sc,y=cy-p.y*sc;c.strokeStyle=`rgba(255,220,120,${1-f.age/1.2})`;c.lineWidth=2.5;c.beginPath();c.arc(x,y,4+f.age*30,0,TAU);c.stroke()});
+ c.fillStyle='#f4f7ff';c.fillRect(14,14,8,8);txt(c,'satellite',28,18,COL.ink,'left','600 13px');c.fillStyle='#ff7a45';c.fillRect(104,14,8,8);txt(c,'debris',118,18,COL.ink,'left','600 13px');
+ txt(c,K.objs.length<K.nS+K.nD?'each dot stands for '+sig((K.nS+K.nD)/K.objs.length,2)+' objects':'',14,40,COL.dim,'left','600 13px');
+ txt(c,'Shell at '+num(K.h)+' km, true scale',W-14,18,COL.ink,'right','600 13px');
+ drawKG()}
+function drawKG(){const {c,W,H}=fit($('kg'));const ink=getComputedStyle(document.body).color;c.clearRect(0,0,W,H);
+ const l=62,r=W-10,t=10,b=H-30,hs=K.hist,ymax=Math.max(1000,...hs.map(p=>p[1]))*1.1,xmax=Math.max(20,K.year*1.05),X=x=>l+x/xmax*(r-l),Y=y=>b-y/ymax*(b-t);
+ const L=life(K.h),crit=1/(Kk*KF*L);c.font='13px '+FONT;c.fillStyle=ink;c.textAlign='right';c.textBaseline='middle';c.strokeStyle='rgba(128,128,128,.25)';c.lineWidth=1;
+ const st=10**Math.floor(Math.log10(ymax/2)),step=ymax/st>6?st*2:st;for(let y=0;y<ymax;y+=step){c.beginPath();c.moveTo(l,Y(y));c.lineTo(r,Y(y));c.stroke();c.fillText(num(y),l-6,Y(y))}
+ c.textAlign='center';c.textBaseline='top';const xs=xmax>100?50:xmax>40?20:5;for(let x=0;x<=xmax;x+=xs)c.fillText(x,X(x),b+4);c.fillText('years',(l+r)/2,b+16);
+ if(crit<ymax){c.setLineDash([6,5]);c.strokeStyle=COL.bad;c.lineWidth=1.5;c.beginPath();c.moveTo(l,Y(crit));c.lineTo(r,Y(crit));c.stroke();c.setLineDash([]);c.fillStyle=COL.bad;c.textAlign='left';c.textBaseline='bottom';c.fillText('tipping point',l+6,Y(crit)-3)}
+ c.strokeStyle=COL.acc;c.lineWidth=2.5;c.beginPath();const stp=Math.max(1,Math.floor(hs.length/600));hs.forEach((p,i)=>{if(i%stp&&i!==hs.length-1)return;i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1]))});c.stroke()}
+
+/* ================= tabs, loop, fullscreen ================= */
+let tab='intro';
+function route(){const h=location.hash.slice(1);tab=['intro','geo','calc','life'].includes(h)?h:'intro';
+ document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
+ ['intro','geo','calc','life'].forEach(id=>$(id).hidden=id!==tab)}
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.t};
+addEventListener('hashchange',route);
+let last=performance.now();
+function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(rmo)dt*=.5;
+ try{if(tab==='intro'){step1(dt);draw1(dt)}else if(tab==='geo')draw2(dt);else if(tab==='calc')draw3(dt);else if(s4.mode==='life')drawLife(dt);else drawK(dt)}catch(err){console.error(err)}
+ requestAnimationFrame(frame)}
+const hdr=$('hdr');const hro=new ResizeObserver(()=>document.documentElement.style.setProperty('--hdr',hdr.offsetHeight+'px'));hro.observe(hdr);
+const de=document.documentElement,fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement;
+if(de.requestFullscreen||de.webkitRequestFullscreen){const fb=$('fs');fb.hidden=false;
+ fb.onclick=()=>{try{if(fsOn())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(r&&r.catch)r.catch(()=>{fb.textContent='Full screen unavailable'})}}catch(e){fb.textContent='Full screen unavailable'}};
+ const upd=()=>{fb.textContent=fsOn()?'Exit full screen':'Full screen';fb.classList.toggle('on',!!fsOn())};
+ document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd)}
+
+restart1();ui2();ui3();rs4();kReset();route();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
