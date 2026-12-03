@@ -256,14 +256,17 @@ const H4 = t => `<h4>${t}</h4>`;
 const xo = h => `<span class="xo">${h}</span>`;
 const Ksub = s => `K<sub>${s}</sub>`;
 const KEQ = Ksub('eq'), KSP = Ksub('sp'), KA = Ksub('a'), KB = Ksub('b');
+const isCond = s => s.st === 's' || s.st === 'l';
+const act = L => L.filter(s => !isCond(s));
 const cx = (n, s = '') => s + (n > 1 ? n : '') + 'x'; // +2x, −x …
 // K expression from [ [coef, formula] ] lists (denominator may be empty)
 function kExpr(P, R) {
-  const t = L => L.map(s => pw(br(s.f), s.n)).join('');
+  P = act(P); R = act(R);
+  const t = L => L.map(s => pw(br(s.f), s.n)).join('') || '1';
   return R.length ? frac(t(P), t(R)) : t(P);
 }
 function kSub(Pv, Rv) { // values as strings, with powers: [[str, n]]
-  const t = L => L.map(([s, n]) => pw(`(${s})`, n)).join('');
+  const t = L => L.map(([s, n]) => pw(`(${s})`, n)).join('') || '1';
   return Rv.length ? frac(t(Pv), t(Rv)) : t(Pv);
 }
 function iceTable(cols, rows) {
@@ -425,11 +428,12 @@ const allSp = rx => rx.R.map(s => ({ ...s, side: 'R' })).concat(rx.P.map(s => ({
 const rxHTML = (rx, K) => `<div class="rxn">${eqn(rx.R, rx.P)}${K ? `<span class="k">${K}</span>` : ''}</div>`;
 function Kof(rx, conc) { // conc: map formula -> value
   let k = 1;
-  for (const s of rx.P) k *= Math.pow(conc[s.f], s.n);
-  for (const s of rx.R) k /= Math.pow(conc[s.f], s.n);
+  for (const s of act(rx.P)) k *= Math.pow(conc[s.f], s.n);
+  for (const s of act(rx.R)) k /= Math.pow(conc[s.f], s.n);
   return k;
 }
-const iceCols = rx => rx.R.map((s, k) => ({ h: co(s.n) + chem(s.f), op: '+' })).concat(rx.P.map((s, k) => ({ h: co(s.n) + chem(s.f), op: k ? '+' : '⇌' })));
+const iceCols = rx => { const het = rx.R.concat(rx.P).some(isCond); const h = s => co(s.n) + (het ? sp(s.f, s.st) : chem(s.f));
+  return rx.R.map(s => ({ h: h(s), op: '+', solid: isCond(s) })).concat(rx.P.map((s, k) => ({ h: h(s), op: k ? '+' : '⇌', solid: isCond(s) }))); };
 const sfMin = (...a) => Math.min(...a.map(x => x.sf));
 const molStr = n => n === 1 ? 'mol' : 'mol';
 
@@ -1053,6 +1057,7 @@ GEN.unknown = () => {
 
 // Quadratic: cannot approximate, not a perfect square
 GEN.quadratic = () => {
+  if (chance(0.25)) return hetQuad();
   const kind = pick(['weak', 'weak', 'dissoc', 'n2o4', '2C', '11']);
   let a, b, cq, x, text, sol = '', parts, rows, rx, hint;
   const quadLines = (A, B, C, lhs) => {
@@ -1160,14 +1165,260 @@ GEN.quadratic = () => {
   return { tag: 'Quadratic · ICE table', text, parts, hint, sol };
 };
 
+/* ---------- heterogeneous equilibria (solids and liquids are left out of K) ---------- */
+const sd = (n, f) => ({ n, f, st: 's' }), lq = (n, f) => ({ n, f, st: 'l' });
+const HX = {
+  NH4Cl: { R: [sd(1, 'NH4Cl')], P: [g(1, 'NH3'), g(1, 'HCl')], form: 'sq0' },
+  NH4HS: { R: [sd(1, 'NH4HS')], P: [g(1, 'NH3'), g(1, 'H2S')], form: 'sq0' },
+  NH4Clf: { R: [g(1, 'NH3'), g(1, 'HCl')], P: [sd(1, 'NH4Cl')], form: 'inv2' },
+  H2Ol: { R: [g(2, 'H2'), g(1, 'O2')], P: [lq(2, 'H2O')] },
+  P4: { R: [sd(1, 'P4'), g(6, 'Cl2')], P: [lq(4, 'PCl3')] },
+  CaCO3: { R: [sd(1, 'CaCO3')], P: [sd(1, 'CaO'), g(1, 'CO2')] },
+  FeO: { R: [sd(1, 'FeO'), g(1, 'CO')], P: [sd(1, 'Fe'), g(1, 'CO2')], form: 'lin' },
+  CuO: { R: [sd(1, 'CuO'), g(1, 'H2')], P: [sd(1, 'Cu'), g(1, 'H2O')], form: 'lin' },
+  Fe3O4: { R: [sd(3, 'Fe'), g(4, 'H2O')], P: [sd(1, 'Fe3O4'), g(4, 'H2')], form: 'root' },
+  SnO2: { R: [sd(1, 'SnO2'), g(2, 'H2')], P: [sd(1, 'Sn'), g(2, 'H2O')], form: 'root' },
+  CCO2: { R: [sd(1, 'C'), g(1, 'CO2')], P: [g(2, 'CO')], form: 'q4' },
+  CH2O: { R: [sd(1, 'C'), g(1, 'H2O')], P: [g(1, 'CO'), g(1, 'H2')], form: 'q1' },
+  HIs: { R: [g(1, 'H2'), sd(1, 'I2')], P: [g(2, 'HI')], form: 'q4' },
+  NiCO: { R: [sd(1, 'Ni'), g(4, 'CO')], P: [g(1, 'Ni(CO)4')] },
+};
+const condNote = rx => {
+  const c = rx.R.concat(rx.P).filter(isCond);
+  return note(`${c.map(s => sp(s.f, s.st)).join(' and ')} ${c.length > 1 ? 'are' : 'is a'} ${c.every(s => s.st === 's') ? 'solid' + (c.length > 1 ? 's' : '') : c.every(s => s.st === 'l') ? 'liquid' + (c.length > 1 ? 's' : '') : 'solid/liquid'}: ${c.length > 1 ? 'their concentrations do' : 'its concentration does'} not change, so ${c.length > 1 ? 'they get' : 'it gets'} a dash in the ICE table and ${c.length > 1 ? 'are' : 'is'} left out of K.`);
+};
+const presentTxt = rx => { const c = rx.R.concat(rx.P).filter(isCond); return c.length ? ` Some ${c.map(s => sp(s.f, s.st)).join(' and some ')} ${c.length > 1 ? 'are' : 'is'} also present in the vessel.` : ''; };
+function iceRowsHet(rx, init, dir = 1) { // init: f -> display string (gas only); dir 1 = forward
+  const S = allSp(rx);
+  const rows = { i: [], c: [], e: [] };
+  for (const s of S) {
+    if (isCond(s)) { rows.i.push(''); rows.c.push(''); rows.e.push(''); continue; }
+    const i0 = init[s.f] ?? '0';
+    const sign = (s.side === 'R') === (dir > 0) ? '−' : '+';
+    rows.i.push(i0); rows.c.push(cx(s.n, sign));
+    rows.e.push(i0 === '0' ? cx(s.n) : `${i0} ${sign} ${cx(s.n)}`);
+  }
+  return rows;
+}
+GEN.hetero2 = () => {
+  const mode = pick(['eq', 'conc', 'ice', 'ice']);
+  if (mode !== 'ice') {
+    const key = pick(Object.keys(HX));
+    const rx = HX[key];
+    const A = act(allSp(rx));
+    const gv = {}, c = {};
+    for (const s of A) { gv[s.f] = G(rlog(0.05, 1.5), pick([2, 3])); c[s.f] = gv[s.f].v; }
+    const K = Kof(rx, c);
+    if (K < 1e-3 || K > 1e5) fail();
+    if (mode === 'eq') {
+      const sf = sfMin(...A.map(s => gv[s.f]));
+      const list = A.map(s => `${br(s.f)} = ${gv[s.f].h} mol/L`);
+      const text = `<p>${atT()}, the following system is at equilibrium:</p>${rxHTML(rx)}<p>The equilibrium ${list.length > 1 ? 'concentrations are ' + list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1] : 'concentration is ' + list[0]}.${presentTxt(rx)} Calculate ${KEQ}.</p>`;
+      const sub = kSub(act(rx.P).map(s => [gv[s.f].h, s.n]), act(rx.R).map(s => [gv[s.f].h, s.n]));
+      const sol = H4('Equilibrium law') + condNote(rx) + ln(KEQ, '=', kExpr(rx.P, rx.R)) + lni('=', sub) + lni('=', boxA(fmtN(K, sf)));
+      return { tag: 'Heterogeneous · find K', text, parts: [{ kind: 'num', label: `${KEQ} =`, ans: K, sf, unit: 'none', what: 'K' }],
+        hint: 'Check the states. Solids and liquids are left out of the equilibrium law expression.', sol };
+    }
+    // conc: find one gas concentration from K
+    const Uc = A.filter(s => s.n <= 2);
+    if (!Uc.length) fail();
+    const U = pick(Uc);
+    const Kg = G(K, pick([2, 3]));
+    let num = 1, den = 1;
+    for (const s of act(rx.P)) if (s.f !== U.f) num *= Math.pow(gv[s.f].v, s.n);
+    for (const s of act(rx.R)) if (s.f !== U.f) den *= Math.pow(gv[s.f].v, s.n);
+    const inP = rx.P.includes(rx.P.find(s => s.f === U.f));
+    const pow = inP ? Kg.v * den / num : num / (Kg.v * den);
+    const ans = Math.pow(pow, 1 / U.n);
+    const others = A.filter(s => s.f !== U.f);
+    const sf = sfMin(Kg, ...others.map(s => gv[s.f]));
+    const list = others.map(s => `${br(s.f)} = ${gv[s.f].h} mol/L`);
+    const text = `<p>${atT()}, ${KEQ} = ${Kg.h} for the following reaction:</p>${rxHTML(rx)}<p>${list.length ? 'At equilibrium, ' + list.join(' and ') + '.' : ''}${presentTxt(rx)} Find the equilibrium concentration of ${chem(U.f)}.</p>`;
+    const t = (L) => act(L).filter(s => s.f !== U.f).map(s => pw(br(s.f), s.n)).join('') || '1';
+    const tv = (L) => act(L).filter(s => s.f !== U.f).map(s => pw(`(${gv[s.f].h})`, s.n)).join('') || '1';
+    let rN, rD, vN, vD;
+    if (inP) { rN = KEQ + (t(rx.R) === '1' ? '' : t(rx.R)); rD = t(rx.P); vN = `(${Kg.h})` + (tv(rx.R) === '1' ? '' : tv(rx.R)); vD = tv(rx.P); }
+    else { rN = t(rx.P); rD = KEQ + (t(rx.R) === '1' ? '' : t(rx.R)); vN = tv(rx.P); vD = `(${Kg.h})` + (tv(rx.R) === '1' ? '' : tv(rx.R)); }
+    const fr = (a, b) => b === '1' ? a : frac(a, b);
+    let sol = H4('Equilibrium law') + condNote(rx) + ln(KEQ, '=', kExpr(rx.P, rx.R)) + H4('Rearrange for ' + br(U.f)) + ln(pw(br(U.f), U.n), '=', fr(rN, rD)) + lni('=', fr(vN, vD));
+    if (U.n === 1) sol += lni('=', boxA(fmtN(ans, sf) + ' mol/L'));
+    else sol += lni('=', fI(pow)) + ln(br(U.f), '=', root(fI(pow))) + lni('=', boxA(fmtN(ans, sf) + ' mol/L'));
+    return { tag: 'Heterogeneous · find a concentration', text, parts: [{ kind: 'num', label: `${br(U.f)} =`, ans, sf, unit: 'M', what: 'conc' }],
+      hint: 'Write the equilibrium law, leaving out the solids and liquids, then rearrange for the unknown.', sol };
+  }
+  // ICE: one equilibrium concentration given, find K
+  const key = pick(['NH4Cl', 'NH4HS', 'NH4Clf', 'FeO', 'CuO', 'Fe3O4', 'SnO2', 'CCO2', 'CH2O', 'HIs', 'NiCO']);
+  const rx = HX[key];
+  const S = allSp(rx), A = act(S), aR = act(rx.R);
+  let I, xTrue;
+  if (aR.length) { I = initialConc({ R: aR }); xTrue = Math.min(...aR.map(s => I.i[s.f] / s.n)) * rnd(0.15, 0.8); }
+  else { I = { i: {}, d: {}, gv: [], mol: false, text: `Some ${sp(rx.R[0].f, 's')} is placed in an empty sealed flask and heated` }; xTrue = rlog(0.02, 0.5); }
+  const eqOf = (s, x) => s.side === 'R' ? I.i[s.f] - s.n * x : s.n * x;
+  const known = pick(A);
+  const kv = G(eqOf(known, xTrue), pick([2, 3]));
+  const x = known.side === 'R' ? (I.i[known.f] - kv.v) / known.n : kv.v / known.n;
+  if (x <= 0) fail();
+  const e = {}; for (const s of A) e[s.f] = eqOf(s, x);
+  if (Object.values(e).some(v => v <= 0.004)) fail();
+  const K = Kof(rx, e);
+  if (K < 1e-3 || K > 1e5) fail();
+  const sf = Math.min(kv.sf, ...I.gv.map(z => z.sf));
+  const text = `<p>Consider the following system:</p>${rxHTML(rx)}<p>${I.text}${aR.length ? ` with excess ${rx.R.filter(isCond).map(s => sp(s.f, s.st)).join(' and ')}` : ''}${I.mol ? ' at a constant temperature' : ''}. Initially, there are no gaseous products. At equilibrium, ${br(known.f)} is ${kv.h} mol/L. Calculate ${KEQ}.</p>`.replace(' with excess .', '.');
+  const rows = iceRowsHet(rx, I.d);
+  const Ai = S.map((s, k) => k);
+  let sol = I.mol ? H4('Initial concentrations') + I.side : '';
+  sol += H4('ICE table') + iceTable(iceCols(rx), rows) + condNote(rx);
+  const kIdx = S.indexOf(known);
+  sol += H4('Find x') + ln(br(known.f), '=', rows.e[kIdx]) + lni(kv.h, '=', rows.e[kIdx]) + lni('x', '=', fI(x));
+  sol += H4('Equilibrium concentrations');
+  for (const s of A) if (s.f !== known.f) sol += ln(`∴ ${br(s.f)}`, '=', rows.e[S.indexOf(s)], '=', fI(e[s.f]), 'mol/L');
+  sol += H4('Equilibrium constant') + ln(KEQ, '=', kExpr(rx.P, rx.R)) +
+    lni('=', kSub(act(rx.P).map(s => [s.f === known.f ? kv.h : fI(e[s.f]), s.n]), act(rx.R).map(s => [s.f === known.f ? kv.h : fI(e[s.f]), s.n]))) + lni('=', boxA(fmtN(K, sf)));
+  return { tag: 'Heterogeneous · ICE table', text, parts: [{ kind: 'num', label: `${KEQ} =`, ans: K, sf, unit: 'none', what: 'K' }],
+    hint: 'Solids and liquids get a dash in the ICE table and are left out of K. Use the given equilibrium concentration to find x.', sol };
+};
+GEN.hetero3 = () => {
+  const key = pick(['NH4Cl', 'NH4HS', 'NH4Clf', 'FeO', 'CuO', 'Fe3O4', 'SnO2']);
+  const rx = HX[key], form = rx.form;
+  const S = allSp(rx), A = act(S), aR = act(rx.R);
+  let I, Kg, x, sol = '', solve = '';
+  const T = tempTxt().replace('a certain temperature', 'a constant temperature');
+  if (form === 'sq0') {
+    Kg = G(rlog(1e-4, 0.05), 2);
+    x = Math.sqrt(Kg.v);
+    I = { i: {}, d: {}, gv: [], mol: false, text: `Some ${sp(rx.R[0].f, 's')} is placed in an empty sealed flask and heated to ${T}` };
+    solve = ln(KEQ, '=', kExpr(rx.P, rx.R)) + lni(Kg.h, '=', '(x)(x) = x<sup>2</sup>') + lni('x', '=', root(Kg.h), '=', fI(x));
+  } else {
+    const range = form === 'inv2' ? [0.30, 1.5] : [0.10, 1.2];
+    I = initialConc({ R: aR }, { equal: true, range });
+    const a = I.i[aR[0].f], aS = I.d[aR[0].f];
+    if (form === 'lin') {
+      Kg = G(rlog(0.2, 6), 2); x = a * Kg.v / (1 + Kg.v);
+      solve = ln(KEQ, '=', kExpr(rx.P, rx.R)) + lni(Kg.h, '=', frac('x', `${aS} − x`)) + lni(`(${Kg.h})(${aS}) − ${Kg.h}x = x`) + lni('x', '=', frac(`(${Kg.h})(${aS})`, `1 + ${Kg.h}`), '=', fI(x));
+    } else if (form === 'root') {
+      const n = aR[0].n;
+      Kg = G(rlog(0.05, 20), 2); const r = Math.pow(Kg.v, 1 / n); x = a * r / (1 + r);
+      solve = ln(KEQ, '=', kExpr(rx.P, rx.R)) + lni(Kg.h, '=', frac(`(x)<sup>${n}</sup>`, `(${aS} − x)<sup>${n}</sup>`)) + note(`Perfect ${n === 2 ? 'square' : 'fourth power'} ☺: take the ${n === 2 ? 'square' : 'fourth'} root of both sides.`) +
+        lni(root(Kg.h, n), '=', frac('x', `${aS} − x`)) + lni(fI(r), '=', frac('x', `${aS} − x`)) + lni('x', '=', frac(`(${fI(r)})(${aS})`, `1 + ${fI(r)}`), '=', fI(x));
+    } else { // inv2: A + B ⇌ solid, equal starts
+      const eq = a * rnd(0.15, 0.6);
+      Kg = G(1 / (eq * eq), 3); const r = Math.sqrt(Kg.v); x = a - 1 / r;
+      if (x <= 0) fail();
+      solve = ln(KEQ, '=', kExpr(rx.P, rx.R)) + lni(Kg.h, '=', frac('1', `(${aS} − x)(${aS} − x)`)) + note('Perfect square ☺: take the square root of both sides.') +
+        lni(root(Kg.h), '=', frac('1', `${aS} − x`)) + lni(`${aS} − x`, '=', frac('1', root(Kg.h)), '=', fI(1 / r)) + lni('x', '=', fI(x));
+    }
+  }
+  const e = {}; for (const s of A) e[s.f] = s.side === 'R' ? I.i[s.f] - s.n * x : s.n * x;
+  if (Object.values(e).some(v => v <= 0.003)) fail();
+  const ask = form === 'inv2' ? aR[0] : act(rx.P)[0];
+  const sf = Math.min(Kg.sf, ...I.gv.map(z => z.sf), 3);
+  const text = `<p>${I.text}${aR.length ? `${I.mol ? '' : ''} with excess ${rx.R.concat(rx.P).filter(isCond).filter(s => s.side !== 'P' || true).filter(s => rx.R.includes(s)).map(s => sp(s.f, s.st)).join(', ')}` : ''}${aR.length ? ` at ${T}` : ''}.</p>${rxHTML(rx, `${KEQ} = ${Kg.h}`)}<p>Determine the equilibrium concentration of ${chem(ask.f)}.</p>`.replace(' with excess  at', ' at');
+  const rows = iceRowsHet(rx, I.d);
+  if (I.mol) sol += H4('Initial concentrations') + I.side;
+  sol += H4('ICE table') + iceTable(iceCols(rx), rows) + condNote(rx);
+  sol += H4('Solve') + solve;
+  sol += H4('Equilibrium concentrations');
+  for (const s of A) sol += ln(`∴ ${br(s.f)}`, '=', rows.e[S.indexOf(s)], '=', s.f === ask.f ? boxA(fmtN(e[s.f], sf) + ' mol/L') : fI(e[s.f]) + ' mol/L');
+  return { tag: 'Heterogeneous · ICE table', text, parts: [{ kind: 'num', label: `${br(ask.f)} =`, ans: e[ask.f], sf, unit: 'M', what: 'conc' }],
+    hint: 'Leave the solids and liquids out of K. The expression that is left can be solved with a root, no quadratic needed.', sol };
+};
+function hetQuad() {
+  const key = pick(['CCO2', 'CH2O', 'HIs']);
+  const rx = HX[key];
+  const S = allSp(rx), A = act(S), aR = act(rx.R);
+  const I = initialConc({ R: aR }, { range: [0.10, 1.2] });
+  const a = I.i[aR[0].f], aS = I.d[aR[0].f];
+  const Kg = G(a * rlog(0.03, 0.6), 2);
+  const m = rx.form === 'q4' ? 4 : 1;
+  const A2 = m, B = Kg.v, C = -Kg.v * a;
+  const x = (-B + Math.sqrt(B * B - 4 * A2 * C)) / (2 * A2), x2 = (-B - Math.sqrt(B * B - 4 * A2 * C)) / (2 * A2);
+  const e = {}; for (const s of A) e[s.f] = s.side === 'R' ? I.i[s.f] - s.n * x : s.n * x;
+  if (Object.values(e).some(v => v <= 0.003)) fail();
+  const ask = act(rx.P)[0];
+  const sf = Math.min(Kg.sf, ...I.gv.map(z => z.sf));
+  const T = tempTxt().replace('a certain temperature', 'a constant temperature');
+  const cond = rx.R.filter(isCond).map(s => sp(s.f, s.st)).join(', ');
+  const text = `<p>${I.text} with excess ${cond} at ${T}.</p>${rxHTML(rx, `${KEQ} = ${Kg.h}`)}<p>Determine the equilibrium concentrations of ${chem(ask.f)} and ${chem(aR[0].f)}.</p>`;
+  const rows = iceRowsHet(rx, I.d);
+  let sol = I.mol ? H4('Initial concentrations') + I.side : '';
+  sol += H4('ICE table') + iceTable(iceCols(rx), rows) + condNote(rx);
+  sol += H4('Can I approximate?') + ln(frac('[I]', KEQ), '=', frac(aS, Kg.h), '=', fmtN(a / Kg.v, 2), '&lt; 1000') + note('∴ cannot approximate ☹. Solve the quadratic.');
+  const num = m === 4 ? '(2x)<sup>2</sup>' : '(x)(x)';
+  sol += H4('Rearrange') + ln(KEQ, '=', kExpr(rx.P, rx.R)) + lni(Kg.h, '=', frac(num, `${aS} − x`)) + lni(`(${Kg.h})(${aS}) − ${Kg.h}x = ${m === 4 ? '4' : ''}x<sup>2</sup>`) +
+    H4('Quadratic formula') + ln(`${m === 4 ? '4' : ''}x<sup>2</sup> + ${fI(B)}x − ${fI(-C)} = 0`) + ln('a =', fI(A2) + ',&nbsp; b =', fI(B) + ',&nbsp; c =', fI(C)) +
+    ln('x', '=', frac('−b ± ' + root('b<sup>2</sup> − 4ac'), '2a')) + lni('=', frac(`−(${fI(B)}) ± ${root(`(${fI(B)})<sup>2</sup> − 4(${fI(A2)})(${fI(C)})`)}`, `2(${fI(A2)})`)) +
+    lni('x', '=', fI(x), '&nbsp;or&nbsp; x =', fI(x2)) + note('Reject the negative root: x cannot be negative.');
+  sol += H4('Equilibrium concentrations');
+  for (const s of A) sol += ln(`∴ ${br(s.f)}`, '=', rows.e[S.indexOf(s)], '=', boxA(fmtN(e[s.f], sf) + ' mol/L'));
+  return { tag: 'Quadratic · heterogeneous', text, parts: [
+      { kind: 'num', label: `${br(ask.f)} =`, ans: e[ask.f], sf, unit: 'M', what: 'conc' },
+      { kind: 'num', label: `${br(aR[0].f)} =`, ans: e[aR[0].f], sf, unit: 'M', what: 'conc' }],
+    hint: 'Leave the solid out of K. [I]/K is less than 1000, so you cannot approximate: rearrange into ax² + bx + c = 0.', sol };
+}
+
+/* ---------- Q first: which way does it shift? ---------- */
+GEN.qshift = () => {
+  const kind = pick(['2C', '2C', '11', 'dec']);
+  let rx, Kr;
+  if (kind === '2C') { const k = pick(['HI', 'ICl', 'BrCl']); rx = RX[k]; Kr = { HI: [20, 70], ICl: [40, 120], BrCl: [3, 15] }[k]; }
+  else if (kind === '11') { rx = RX.WGS; Kr = [0.3, 6]; }
+  else { rx = RX.HIdec; Kr = [1e-3, 0.06]; }
+  const Kg = G(rlog(...Kr), 3);
+  const S = allSp(rx);
+  const left = chance(0.65);
+  const same = chance(0.5);
+  const aG = G(rlog(0.10, 1.2), 3);
+  let bG;
+  if (same) bG = aG;
+  else bG = G(rlog(0.10, 1.2), 3);
+  const a = aG.v, b = bG.v;
+  // Q with all reactants at a, all products at b
+  const pc = rx.P.reduce((t, s) => t + s.n, 0), rc = rx.R.reduce((t, s) => t + s.n, 0);
+  const Q = Math.pow(b, pc) / Math.pow(a, rc);
+  if (left ? !(Q > 3 * Kg.v) : !(Q < Kg.v / 3)) fail();
+  const r = Math.sqrt(Kg.v);
+  const pn = rx.P[0].n, rn = rx.R[0].n; // coefficient inside the square root form
+  const xs = (a * r - b) / (pn + r * rn); // signed: + right, − left
+  const y = Math.abs(xs);
+  const e = {}; for (const s of S) e[s.f] = s.side === 'R' ? a - Math.sign(xs) * s.n * y : b + Math.sign(xs) * s.n * y;
+  if (Object.values(e).some(v => v < 0.004)) fail();
+  const sf = Math.min(aG.sf, bG.sf, Kg.sf);
+  const aS = aG.h, bS = bG.h;
+  const text = same
+    ? `<p>The initial concentration of every entity is ${aS} mol/L. Determine the equilibrium concentrations of all entities.</p>${rxHTML(rx, `${KEQ} = ${Kg.h}`)}`
+    : `<p>A vessel initially contains ${rx.R.map(s => br(s.f)).join(' = ')} = ${aS} mol/L and ${rx.P.map(s => br(s.f)).join(' = ')} = ${bS} mol/L. Determine the equilibrium concentrations of ${chem(rx.R[0].f)} and ${chem(rx.P[0].f)}.</p>${rxHTML(rx, `${KEQ} = ${Kg.h}`)}`;
+  const dir = xs > 0 ? 1 : -1;
+  const init = {}; for (const s of S) init[s.f] = s.side === 'R' ? aS : bS;
+  const rows = iceRowsHet(rx, init, dir);
+  const qsub = kSub(rx.P.map(s => [bS, s.n]), rx.R.map(s => [aS, s.n]));
+  let sol = H4('Which way will it shift? Calculate Q') + ln('Q', '=', kExpr(rx.P, rx.R)) + lni('=', qsub) + lni('=', fI(Q)) +
+    note(dir < 0 ? `Q &gt; K (${fI(Q)} &gt; ${Kg.h}) ∴ too many products: the system shifts LEFT. Reactants gain, products lose.` : `Q &lt; K (${fI(Q)} &lt; ${Kg.h}) ∴ not enough products: the system shifts RIGHT. Reactants lose, products gain.`);
+  sol += H4('ICE table') + iceTable(iceCols(rx), rows);
+  const eR = rows.e[0], eP = rows.e[rx.R.length];
+  const sym = (e) => `(${e})`;
+  const L1 = kind === '2C' ? frac(`${sym(eP)}<sup>2</sup>`, `${sym(eR)}${sym(rows.e[1])}`) : kind === '11' ? frac(`${sym(eP)}${sym(rows.e[3])}`, `${sym(eR)}${sym(rows.e[1])}`) : frac(`${sym(eP)}${sym(rows.e[2])}`, `${sym(eR)}<sup>2</sup>`);
+  const L2 = frac(eP, eR);
+  sol += H4('Solve') + ln(KEQ, '=', kExpr(rx.P, rx.R)) + lni(Kg.h, '=', L1) + note('Perfect square ☺: take the square root of both sides.') + lni(root(Kg.h), '=', L2) + lni(fI(r), '=', L2) + lni(`(${fI(r)})(${eR})`, '=', eP) + lni('x', '=', fI(y));
+  sol += H4('Equilibrium concentrations');
+  const askF = [rx.R[0].f, rx.P[0].f];
+  for (const s of S) {
+    const k = S.indexOf(s);
+    sol += ln(`∴ ${br(s.f)}`, '=', rows.e[k], '=', same || askF.includes(s.f) ? boxA(fmtN(e[s.f], sf) + ' mol/L') : fI(e[s.f]) + ' mol/L');
+  }
+  return { tag: 'Q first', text, parts: [
+      { kind: 'num', label: `${br(rx.R[0].f)} =`, ans: e[rx.R[0].f], sf, unit: 'M', what: 'conc' },
+      { kind: 'num', label: `${br(rx.P[0].f)} =`, ans: e[rx.P[0].f], sf, unit: 'M', what: 'conc' }],
+    hint: 'Products are already present, so you cannot assume the reaction goes forward. Calculate Q and compare it with K to decide which way the system shifts, then set the signs in the c row.', sol };
+};
+
 /* ================= levels & type rotation ================= */
 const LEVELS = {
   1: [['findK', 1], ['findConc', 1], ['strongPH', 1]],
-  2: [['iceK', 1.3], ['kspS', 1], ['kspFromS', 1]],
-  3: [['square', 1], ['approx', 1], ['weakPH', 1], ['salt', 1]],
-  4: [['commonIon', 1], ['conjugate', 1], ['unknown', 1], ['quadratic', 0.6]],
+  2: [['iceK', 1.3], ['kspS', 1], ['kspFromS', 1], ['hetero2', 1]],
+  3: [['square', 1], ['approx', 1], ['weakPH', 1], ['salt', 1], ['hetero3', 1]],
+  4: [['commonIon', 1], ['conjugate', 1], ['unknown', 1], ['qshift', 1], ['quadratic', 0.6]],
 };
-const L4_CORE = ['commonIon', 'conjugate', 'unknown'];
+const L4_CORE = ['commonIon', 'conjugate', 'unknown', 'qshift'];
 const store = {
   get() { try { return JSON.parse(localStorage.getItem('eqPracticeL4Seen') || '[]'); } catch (e) { return mem.seen; } },
   set(v) { mem.seen = v; try { localStorage.setItem('eqPracticeL4Seen', JSON.stringify(v)); } catch (e) {} },
