@@ -889,7 +889,7 @@ GEN.salt = () => {
       <li><b>It must dissolve:</b> the salt you add has to be soluble (not on the K<sub>sp</sub> table), so pair the anion with Na⁺, K⁺ or NH₄⁺.</li></ul>`;
   sol += H4('Example answers') + ln(boxA(chem(ex[0])), '&nbsp;', boxA(chem(ex[1]))) +
     note(`${chem(ex[0])}${sp('', 's')} → ${chem('Na^+')} + ${chem(best.an)}, and ${chem(best.an)} forms ${chem(best.f)}${sp('', 's')} with the ${chem(target)} (${KSP} = ${fmtN(best.K, 2)}, the smallest on the table for ${chem(target)}, so it removes the most). Something like ${chem(bad)} would <i>not</i> work: it is itself only slightly soluble, and it contains ${chem(target)}.`);
-  return { tag: 'Choose a precipitating salt', text, parts: [{ kind: 'salt', label: '<span class="pq">Salt to add:</span>', target, options }],
+  return { tag: 'Choose a precipitating salt', key: `salt|${target}|${srcF}`, text, parts: [{ kind: 'salt', label: '<span class="pq">Salt to add:</span>', target, options }],
     hint: `Look up ${ION_NAME[target]} on the K<sub>sp</sub> table: which anions form slightly soluble salts with ${chem(target)}? Then pick a partner cation that makes the salt you add very soluble.`, sol };
 };
 function judgeSalt(part, str) {
@@ -1441,9 +1441,13 @@ function chooseType(level) {
   const noRep = L.filter(([t]) => t !== lastType);
   return wpick(noRep.length ? noRep : L);
 }
+// Questions held back for tests are stored only as one-way codes, so they can't be read from this file.
+function qCode(str) { let h = 0x811c9dc5; for (const c of str) { h ^= c.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); }
+const qSig = q => q.key || (q.type + '|' + q.text.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
+const HELD = new Set(['19vkq5k','hx7hti','fi69uh','5jfj54','qebv64','1s65tfj','2farnt','wyzmt4','tap7q0','16812wx','1y5vhxp','26fk9q','16cdunh','ya55zj','ffu6eq','w011vz','1dnst1s','arbi0y','t6azk','16va0pi','ovtky','1x6875o','11yj7n0','1gq539','1hsthfh','1leb9j3','15sw5dq','iq5ecv','hrf884','7r7w4c','1a0ytix','1mygjfv','jd4152','47obhd','1s95g68','10mhi7l','1hc3aro','1xxdjr8','k3ccrw','156eopg','1rpp3t7','bi8cv8']);
 function makeQuestion(type) {
   for (let k = 0; k < 400; k++) {
-    try { return { type, ...GEN[type]() }; } catch (e) { if (e !== RETRY) throw e; }
+    try { const q = { type, ...GEN[type]() }; if (HELD.has(qCode(qSig(q)))) continue; return q; } catch (e) { if (e !== RETRY) throw e; }
   }
   throw new Error('could not generate ' + type);
 }
@@ -1611,7 +1615,7 @@ document.addEventListener('fullscreenchange', fsChange);
 document.addEventListener('webkitfullscreenchange', fsChange);
 lockNote();
 // test hooks
-window.__eq = { GEN, makeQuestion, checkNum, judgeSalt, parseSalt, fmtN, LEVELS, chooseType, quadUnlocked, store, mem };
+window.__eq = { qCode, qSig, HELD, GEN, makeQuestion, checkNum, judgeSalt, parseSalt, fmtN, LEVELS, chooseType, quadUnlocked, store, mem };
 </script>
 </body>
 </html>
