@@ -1,0 +1,1371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Equilibrium Problem Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,750&display=swap">
+<style>
+:root{
+  --bg:#EEF3F4; --surface:#FFFFFF; --surface-2:#F3F7F8; --ink:#11232B; --muted:#52646C; --line:#CFDADE;
+  --accent:#0A6A86; --accent-soft:rgba(10,106,134,.10); --on-accent:#FFFFFF;
+  --ok:#22744A; --ok-soft:rgba(34,116,74,.10); --warn:#9A5A00; --warn-soft:rgba(190,120,0,.12); --bad:#B23B26; --bad-soft:rgba(178,59,38,.09);
+  --ice:#1F7A3A; --note:#C0262D; --lbl:#2459B8; --box:#C0262D;
+  --font-display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --font-body:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --font-math:Cambria,'Cambria Math','Times New Roman',serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E171B; --surface:#152229; --surface-2:#1A2A31; --ink:#E5EEF1; --muted:#97A9B1; --line:#2B3D46;
+  --accent:#4DB6D3; --accent-soft:rgba(77,182,211,.14); --on-accent:#06181F;
+  --ok:#5DCB8E; --ok-soft:rgba(93,203,142,.12); --warn:#F0B04E; --warn-soft:rgba(240,176,78,.12); --bad:#F08A72; --bad-soft:rgba(240,138,114,.12);
+  --ice:#6CC97E; --note:#F07A6A; --lbl:#7FA8F0; --box:#F07A6A; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0E171B; --surface:#152229; --surface-2:#1A2A31; --ink:#E5EEF1; --muted:#97A9B1; --line:#2B3D46;
+  --accent:#4DB6D3; --accent-soft:rgba(77,182,211,.14); --on-accent:#06181F;
+  --ok:#5DCB8E; --ok-soft:rgba(93,203,142,.12); --warn:#F0B04E; --warn-soft:rgba(240,176,78,.12); --bad:#F08A72; --bad-soft:rgba(240,138,114,.12);
+  --ice:#6CC97E; --note:#F07A6A; --lbl:#7FA8F0; --box:#F07A6A; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--font-body);padding:10px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:10px}
+h1{font:750 21px/1.2 var(--font-display);margin:0}
+.badge{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:2px 10px;font-size:15px;letter-spacing:1px}
+.badge:empty{display:none}
+.score{color:var(--muted);font-size:14px}
+header .sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 13px;border-radius:9px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:10px}
+.qhead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.qtag{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+#qtext{font-size:17px;line-height:1.6}
+#qtext p{margin:0 0 8px}
+.rxn{font-family:var(--font-math);font-size:21px;text-align:center;margin:10px 0 12px;white-space:nowrap;overflow-x:auto}
+.rxn .k{margin-left:28px;font-size:19px}
+sub,sup{line-height:0}
+sub.st{font-size:.62em}
+.parts{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.part{border-top:1px solid var(--line);padding-top:10px}
+.prow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.plabel{font-family:var(--font-math);font-size:19px;min-width:60px}
+.plabel .pq{font-family:var(--font-body);font-size:15px;color:var(--muted);margin-right:6px}
+input[type=text],select{font:inherit;font-size:16px;padding:6px 9px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink)}
+input[type=text]:focus,select:focus{outline:2px solid var(--accent);outline-offset:0}
+.num{width:150px;font-variant-numeric:tabular-nums}
+.sci{display:inline-flex;align-items:flex-start;font-family:var(--font-math);font-size:18px;gap:2px}
+.sci .ten{padding-top:8px}
+.sci input{width:58px;padding:3px 6px;font-size:14px;margin-top:-2px}
+.formula{width:190px}
+.fb{margin-top:7px;font-size:15px;padding:6px 10px;border-radius:8px}
+.fb:empty{display:none}
+.fb.ok{background:var(--ok-soft);color:var(--ok);font-weight:700}
+.fb.warn{background:var(--warn-soft);color:var(--warn);font-weight:700}
+.fb.bad{background:var(--bad-soft);color:var(--bad);font-weight:700}
+.fb .why{font-weight:400;color:var(--ink);display:block;margin-top:3px}
+.part.done .num,.part.done select,.part.done .formula,.part.done .sci input{border-color:var(--ok)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.bar .hint-txt{color:var(--muted);font-size:14px}
+.tip{font-size:13px;color:var(--muted);margin-top:8px}
+#hintBox{margin-top:8px;background:var(--accent-soft);border-left:3px solid var(--accent);padding:8px 12px;border-radius:8px;font-size:15px}
+#hintBox:empty{display:none}
+/* ---- worked solution: modelled on the handwritten notes ---- */
+#solCard.hidden{display:none}
+#solCard h2{font:750 16px/1.2 var(--font-display);margin:0 0 8px;color:var(--accent)}
+.sol{font-family:var(--font-math);font-size:18px;line-height:1.5}
+.sol h4{font:700 14px/1.2 var(--font-body);color:var(--accent);margin:18px 0 6px}
+.sol h4:first-child{margin-top:0}
+.ln{margin:6px 0;white-space:nowrap;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.ln.ind{padding-left:28px}
+.note{color:var(--note);font-family:var(--font-body);font-size:15px;white-space:normal}
+.sol .note.blk{margin:6px 0}
+.why{font-family:var(--font-body);font-size:15px;color:var(--muted);white-space:normal}
+.cols{display:flex;flex-wrap:wrap;gap:6px 40px;align-items:flex-start}
+.side{border-left:2px solid var(--line);padding-left:16px}
+table.ice{border-collapse:collapse;margin:4px 0 2px;font-size:18px}
+table.ice td{padding:3px 12px;text-align:center;white-space:nowrap}
+table.ice tr.hd td{font-size:19px;padding-bottom:6px}
+table.ice td.rl{color:var(--lbl);font-style:italic;font-size:19px;text-align:left;padding-left:0;padding-right:14px}
+table.ice td.v{color:var(--ice)}
+table.ice td.op{padding:3px 2px}
+.xo{text-decoration:line-through;text-decoration-color:var(--note);text-decoration-thickness:2px}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px}
+.frac>span{padding:1px 5px}
+.frac>span:first-child{border-bottom:1.5px solid currentColor}
+.rt{display:inline-flex;align-items:stretch;vertical-align:middle}
+.rt>.sym{font-size:1.35em;line-height:1;align-self:center;position:relative}
+.rt>.sym sup{position:absolute;left:-2px;top:2px;font-size:.45em}
+.rt>.rad{border-top:1.5px solid currentColor;padding:2px 3px 0}
+.ans{display:inline-block;border:2px solid var(--box);border-radius:4px;padding:2px 10px;margin-left:4px;font-weight:700}
+.eq{margin:0 6px}
+/* ---- level chooser & reference ---- */
+.modal{position:fixed;inset:0;background:rgba(8,20,26,.55);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.modal.hidden{display:none}
+.modal .box{background:var(--surface);color:var(--ink);border-radius:16px;padding:20px 22px;max-width:900px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.modal h2{margin:0 0 4px;font:750 22px/1.2 var(--font-display)}
+.modal p.sub{margin:0 0 14px;color:var(--muted)}
+.lvls{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:820px){.lvls{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.lvls{grid-template-columns:1fr}}
+.lvl{border:2px solid var(--line);background:var(--surface-2);border-radius:12px;padding:12px;text-align:left;cursor:pointer;font:inherit;color:var(--ink);display:flex;flex-direction:column;gap:6px}
+.lvl:hover{border-color:var(--accent)}
+.lvl .chili{font-size:22px;letter-spacing:2px;line-height:1.3}
+.lvl ul{margin:0;padding-left:17px;font-size:13.5px;color:var(--muted)}
+.lvl li{margin:2px 0}
+.lock{font-size:12.5px;color:var(--muted);font-style:italic}
+.refgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.refgrid{grid-template-columns:1fr}}
+table.ref{border-collapse:collapse;width:100%;font-size:14px}
+table.ref th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border-bottom:2px solid var(--line);padding:4px 6px}
+table.ref td{border-bottom:1px solid var(--line);padding:3px 6px}
+table.ref td:last-child{white-space:nowrap}
+.ref h3{font:700 15px/1.2 var(--font-display);margin:10px 0 4px}
+.close{float:right}
+@media (max-width:600px){ .card{padding:14px} .rxn{font-size:18px} .num{width:120px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Equilibrium Problem Practice</h1>
+    <span id="lvlBadge" class="badge" title="Question difficulty"></span>
+    <span id="score" class="score"></span>
+    <span class="sp"></span>
+    <button id="refBtn" class="btn">Reference tables</button>
+    <button id="lvlBtn" class="btn">Change level</button>
+    <button id="fsBtn" class="btn" title="Full screen">⛶ Full screen</button>
+  </header>
+
+  <div id="qCard" class="card">
+    <div class="qhead"><span id="qtag" class="qtag"></span></div>
+    <div id="qtext"></div>
+    <div id="parts" class="parts"></div>
+    <div class="tip" id="tip">Scientific notation: type the number, then the power of ten in the small box (or type it all, like <b>2.3e-6</b>). Significant digits within one of the best answer are accepted.</div>
+    <div class="bar">
+      <button id="hintBtn" class="btn">Hint</button>
+      <button id="solBtn" class="btn">Show full solution</button>
+      <span class="sp" style="flex:1"></span>
+      <button id="nextBtn" class="btn primary">Next question →</button>
+    </div>
+    <div id="hintBox"></div>
+  </div>
+
+  <div id="solCard" class="card hidden">
+    <h2>Full solution</h2>
+    <div id="solBox" class="sol"></div>
+  </div>
+</div>
+
+<div id="chooser" class="modal">
+  <div class="box">
+    <h2>Choose your level</h2>
+    <p class="sub">Every question is randomly made, so you can keep going for as long as you like. Use your reference sheet (or the Reference tables button) for K<sub>sp</sub>, K<sub>a</sub> and K<sub>b</sub> values.</p>
+    <div class="lvls">
+      <button class="lvl" data-l="1"><span class="chili" aria-label="1 chili">🌶️</span>
+        <ul><li>Find K from equilibrium concentrations</li><li>Use K to find one equilibrium concentration</li><li>pH of a strong acid or base</li></ul></button>
+      <button class="lvl" data-l="2"><span class="chili" aria-label="2 chilies">🌶️🌶️</span>
+        <ul><li>ICE table with one equilibrium concentration given</li><li>Molar solubility from K<sub>sp</sub></li><li>K<sub>sp</sub> from molar solubility</li></ul></button>
+      <button class="lvl" data-l="3"><span class="chili" aria-label="3 chilies">🌶️🌶️🌶️</span>
+        <ul><li>Full ICE table: take the square root</li><li>Full ICE table: approximate</li><li>pH of a weak acid or base</li><li>Choose a salt to remove an ion</li></ul></button>
+      <button class="lvl" data-l="4"><span class="chili" aria-label="4 chilies">🌶️🌶️🌶️🌶️</span>
+        <ul><li>Solubility with a common ion</li><li>pH of a conjugate acid or base</li><li>Identify an unknown weak acid or base</li><li>ICE tables that need the quadratic formula</li></ul>
+        <span id="lockNote" class="lock"></span></button>
+    </div>
+  </div>
+</div>
+
+<div id="refModal" class="modal hidden">
+  <div class="box ref">
+    <button id="refClose" class="btn close">✕ Close</button>
+    <h2>Reference tables</h2>
+    <p class="sub">The same values as your Equilibrium Reference sheet (25°C). K<sub>w</sub> = 1.0 × 10<sup>−14</sup>, pH + pOH = 14.</p>
+    <div class="refgrid">
+      <div><h3>Solubility product constants (K<sub>sp</sub>)</h3><table class="ref" id="refKsp"></table></div>
+      <div><h3>Weak acids (K<sub>a</sub>)</h3><table class="ref" id="refKa"></table>
+        <h3>Weak bases (K<sub>b</sub>)</h3><table class="ref" id="refKb"></table></div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const RETRY = { retry: true };
+const fail = () => { throw RETRY; };
+const rnd = (a, b) => a + Math.random() * (b - a);
+const rlog = (a, b) => Math.exp(rnd(Math.log(a), Math.log(b)));
+const rint = (a, b) => Math.floor(rnd(a, b + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const chance = p => Math.random() < p;
+const rSF = (x, sf) => Number(x.toPrecision(sf));
+const KW = 1.0e-14;
+
+/* ================= number formatting ================= */
+function fmtSF(x, sf) {
+  if (x === 0) return '0';
+  const xr = Number(x.toPrecision(sf));
+  const e = Math.floor(Math.log10(Math.abs(xr)));
+  const dec = sf - 1 - e;
+  return dec > 0 ? xr.toFixed(dec) : String(Math.round(xr));
+}
+// Number as HTML, with ×10ⁿ for very small/large values (or when trailing zeros would hide sig digs)
+function fmtN(x, sf = 3) {
+  if (x === 0) return '0';
+  const a = Math.abs(Number(x.toPrecision(sf)));
+  if (a < 1e-3 || a >= Math.pow(10, Math.max(sf, 4)) || (a >= 10 && Math.floor(Math.log10(a)) + 1 > sf)) {
+    const e = Math.floor(Math.log10(a));
+    let m = x / Math.pow(10, e);
+    let ms = fmtSF(m, sf);
+    let ee = e;
+    if (Math.abs(parseFloat(ms)) >= 10) { ee++; ms = fmtSF(x / Math.pow(10, ee), sf); }
+    return ms.replace('-', '−') + ' × 10<sup>' + String(ee).replace('-', '−') + '</sup>';
+  }
+  return fmtSF(x, sf).replace('-', '−');
+}
+// Plain-text version for typed-answer echoes
+function fmtT(x, sf) { return fmtN(x, sf).replace(/<sup>/g, '^').replace(/<\/sup>/g, ''); }
+const fI = x => { const h = fmtN(x, 4); return h.replace(/^(−?\d+\.\d*?)0+(?=$| ×)/, '$1').replace(/\.(?=$| ×)/, ''); }; // intermediate values in solutions
+const fixed = (x, dp) => x.toFixed(dp).replace('-', '−');
+const G = (x, sf) => { const v = rSF(x, sf); return { v, sf, h: fmtN(v, sf) }; }; // a "given" value
+
+/* ================= chemistry markup ================= */
+function chem(f) {
+  const [body, ch] = f.split('^');
+  let h = body.replace(/([A-Za-z\)])(\d+)/g, '$1<sub>$2</sub>');
+  if (ch) h += '<sup>' + ch.replace('-', '−') + '</sup>';
+  return h;
+}
+const sp = (f, st) => chem(f) + (st ? `<sub class="st">(${st})</sub>` : '');
+const co = n => (n > 1 ? n : '');
+function eqn(R, P, arrow = '⇌') {
+  const side = L => L.map(s => co(s.n) + sp(s.f, s.st)).join(' + ');
+  return `${side(R)} <span class="eq">${arrow}</span> ${side(P)}`;
+}
+const br = f => `[${chem(f)}]`;
+const pw = (b, n) => (n > 1 ? `${b}<sup>${n}</sup>` : b);
+const frac = (n, d) => `<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+const root = (inner, n = 2) => `<span class="rt"><span class="sym">${n > 2 ? `<sup>${n}</sup>` : ''}√</span><span class="rad">${inner}</span></span>`;
+const boxA = h => `<span class="ans">${h}</span>`;
+const ln = (...a) => `<div class="ln">${a.join(' ')}</div>`;
+const lni = (...a) => `<div class="ln ind">${a.join(' ')}</div>`;
+const note = h => `<div class="note blk">${h}</div>`;
+const H4 = t => `<h4>${t}</h4>`;
+const xo = h => `<span class="xo">${h}</span>`;
+const Ksub = s => `K<sub>${s}</sub>`;
+const KEQ = Ksub('eq'), KSP = Ksub('sp'), KA = Ksub('a'), KB = Ksub('b');
+const cx = (n, s = '') => s + (n > 1 ? n : '') + 'x'; // +2x, −x …
+// K expression from [ [coef, formula] ] lists (denominator may be empty)
+function kExpr(P, R) {
+  const t = L => L.map(s => pw(br(s.f), s.n)).join('');
+  return R.length ? frac(t(P), t(R)) : t(P);
+}
+function kSub(Pv, Rv) { // values as strings, with powers: [[str, n]]
+  const t = L => L.map(([s, n]) => pw(`(${s})`, n)).join('');
+  return Rv.length ? frac(t(Pv), t(Rv)) : t(Pv);
+}
+function iceTable(cols, rows) {
+  // cols: [{h, solid}], separated by ops; rows: {i:[], c:[], e:[]}
+  let h = '<table class="ice"><tr class="hd"><td class="rl"></td>';
+  cols.forEach((c, k) => { if (k) h += `<td class="op">${c.op || '+'}</td>`; h += `<td>${c.h}</td>`; });
+  h += '</tr>';
+  for (const r of ['i', 'c', 'e']) {
+    h += `<tr><td class="rl">${r}</td>`;
+    cols.forEach((c, k) => { if (k) h += '<td class="op"></td>'; h += `<td class="v">${c.solid ? '—' : rows[r][k]}</td>`; });
+    h += '</tr>';
+  }
+  return h + '</table>';
+}
+
+/* ================= reference data (Equilibrium Reference sheet) ================= */
+// Ksp table C8: [name, formula, cation, #cation, anion, #anion, Ksp]
+const KSP_TABLE = [
+  ['barium carbonate', 'BaCO3', 'Ba^2+', 1, 'CO3^2-', 1, 2.6e-9],
+  ['barium chromate', 'BaCrO4', 'Ba^2+', 1, 'CrO4^2-', 1, 1.2e-10],
+  ['barium sulfate', 'BaSO4', 'Ba^2+', 1, 'SO4^2-', 1, 1.1e-10],
+  ['calcium carbonate', 'CaCO3', 'Ca^2+', 1, 'CO3^2-', 1, 5.0e-9],
+  ['calcium oxalate', 'CaC2O4', 'Ca^2+', 1, 'C2O4^2-', 1, 2.3e-9],
+  ['calcium phosphate', 'Ca3(PO4)2', 'Ca^2+', 3, 'PO4^3-', 2, 2.1e-33],
+  ['calcium sulfate', 'CaSO4', 'Ca^2+', 1, 'SO4^2-', 1, 7.1e-5],
+  ['copper(I) chloride', 'CuCl', 'Cu^+', 1, 'Cl^-', 1, 1.7e-7],
+  ['copper(I) iodide', 'CuI', 'Cu^+', 1, 'I^-', 1, 1.3e-12],
+  ['copper(II) iodate', 'Cu(IO3)2', 'Cu^2+', 1, 'IO3^-', 2, 6.9e-8],
+  ['copper(II) sulfide', 'CuS', 'Cu^2+', 1, 'S^2-', 1, 6.0e-37],
+  ['iron(II) hydroxide', 'Fe(OH)2', 'Fe^2+', 1, 'OH^-', 2, 4.9e-17],
+  ['iron(II) sulfide', 'FeS', 'Fe^2+', 1, 'S^2-', 1, 6.0e-19],
+  ['iron(III) hydroxide', 'Fe(OH)3', 'Fe^3+', 1, 'OH^-', 3, 2.6e-39],
+  ['lead(II) bromide', 'PbBr2', 'Pb^2+', 1, 'Br^-', 2, 6.6e-6],
+  ['lead(II) chloride', 'PbCl2', 'Pb^2+', 1, 'Cl^-', 2, 1.2e-5],
+  ['lead(II) iodate', 'Pb(IO3)2', 'Pb^2+', 1, 'IO3^-', 2, 3.7e-13],
+  ['lead(II) iodide', 'PbI2', 'Pb^2+', 1, 'I^-', 2, 8.5e-9],
+  ['lead(II) sulfate', 'PbSO4', 'Pb^2+', 1, 'SO4^2-', 1, 1.8e-8],
+  ['magnesium carbonate', 'MgCO3', 'Mg^2+', 1, 'CO3^2-', 1, 6.8e-6],
+  ['magnesium fluoride', 'MgF2', 'Mg^2+', 1, 'F^-', 2, 6.4e-9],
+  ['magnesium hydroxide', 'Mg(OH)2', 'Mg^2+', 1, 'OH^-', 2, 5.6e-12],
+  ['mercury(I) chloride', 'Hg2Cl2', 'Hg2^2+', 1, 'Cl^-', 2, 1.5e-18],
+  ['silver bromate', 'AgBrO3', 'Ag^+', 1, 'BrO3^-', 1, 5.3e-5],
+  ['silver bromide', 'AgBr', 'Ag^+', 1, 'Br^-', 1, 5.4e-13],
+  ['silver carbonate', 'Ag2CO3', 'Ag^+', 2, 'CO3^2-', 1, 8.5e-12],
+  ['silver chloride', 'AgCl', 'Ag^+', 1, 'Cl^-', 1, 1.8e-10],
+  ['silver chromate', 'Ag2CrO4', 'Ag^+', 2, 'CrO4^2-', 1, 1.1e-12],
+  ['silver iodate', 'AgIO3', 'Ag^+', 1, 'IO3^-', 1, 3.2e-8],
+  ['silver iodide', 'AgI', 'Ag^+', 1, 'I^-', 1, 8.5e-17],
+  ['strontium carbonate', 'SrCO3', 'Sr^2+', 1, 'CO3^2-', 1, 5.6e-10],
+  ['strontium fluoride', 'SrF2', 'Sr^2+', 1, 'F^-', 2, 4.3e-9],
+  ['strontium sulfate', 'SrSO4', 'Sr^2+', 1, 'SO4^2-', 1, 3.4e-7],
+  ['zinc hydroxide', 'Zn(OH)2', 'Zn^2+', 1, 'OH^-', 2, 7.7e-17],
+  ['zinc sulfide', 'ZnS', 'Zn^2+', 1, 'S^2-', 1, 2.0e-25],
+].map(([name, f, cat, a, an, b, K]) => ({ name, f, cat, a, an, b, K }));
+// Salts NOT on the sheet (only used for "find Ksp from the solubility" questions)
+const KSP_EXTRA = [
+  ['cerium(IV) iodate', 'Ce(IO3)4', 'Ce^4+', 1, 'IO3^-', 4, 4.8e-17],
+  ['nickel(II) hydroxide', 'Ni(OH)2', 'Ni^2+', 1, 'OH^-', 2, 5.5e-16],
+  ['silver phosphate', 'Ag3PO4', 'Ag^+', 3, 'PO4^3-', 1, 8.9e-17],
+  ['manganese(II) hydroxide', 'Mn(OH)2', 'Mn^2+', 1, 'OH^-', 2, 2.1e-13],
+  ['cobalt(II) carbonate', 'CoCO3', 'Co^2+', 1, 'CO3^2-', 1, 1.0e-10],
+  ['barium fluoride', 'BaF2', 'Ba^2+', 1, 'F^-', 2, 1.8e-7],
+  ['lead(II) carbonate', 'PbCO3', 'Pb^2+', 1, 'CO3^2-', 1, 7.4e-14],
+  ['cadmium hydroxide', 'Cd(OH)2', 'Cd^2+', 1, 'OH^-', 2, 7.2e-15],
+  ['silver sulfate', 'Ag2SO4', 'Ag^+', 2, 'SO4^2-', 1, 1.2e-5],
+].map(([name, f, cat, a, an, b, K]) => ({ name, f, cat, a, an, b, K, extra: true }));
+
+// Ka table C9 (monoprotic, values printed on the sheet). Ethanoic acid and aluminum ion are left out: their Ka values are hidden on the sheet.
+const ACIDS = [
+  { name: 'iron(III) ion', ha: 'Fe(H2O)6^3+', a: 'Fe(H2O)5(OH)^2+', K: 1.5e-3, ion: true },
+  { name: 'citric acid', ha: 'H3C6H5O7', a: 'H2C6H5O7^-', K: 7.4e-4, salt: ['sodium dihydrogen citrate', 'NaH2C6H5O7'] },
+  { name: 'nitrous acid', ha: 'HNO2', a: 'NO2^-', K: 7.2e-4, salt: ['sodium nitrite', 'NaNO2'] },
+  { name: 'hydrofluoric acid', ha: 'HF', a: 'F^-', K: 6.6e-4, salt: ['sodium fluoride', 'NaF'] },
+  { name: 'hydrogen cyanate', ha: 'HOCN', a: 'OCN^-', K: 3.5e-4, salt: ['potassium cyanate', 'KOCN'] },
+  { name: 'methanoic acid', ha: 'HCOOH', a: 'HCOO^-', K: 1.8e-4, salt: ['sodium methanoate', 'NaHCOO'] },
+  { name: 'chromium(III) ion', ha: 'Cr(H2O)6^3+', a: 'Cr(H2O)5(OH)^2+', K: 1.0e-4, ion: true },
+  { name: 'methyl orange', ha: 'HMo', a: 'Mo^-', K: 1e-4, approx: true },
+  { name: 'benzoic acid', ha: 'C6H5COOH', a: 'C6H5COO^-', K: 6.3e-5, salt: ['sodium benzoate', 'NaC6H5COO'] },
+  { name: 'bromothymol blue', ha: 'HBb', a: 'Bb^-', K: 1e-7, approx: true },
+  { name: 'hypochlorous acid', ha: 'HClO', a: 'ClO^-', K: 2.9e-8, salt: ['sodium hypochlorite', 'NaClO'] },
+  { name: 'phenolphthalein', ha: 'HPh', a: 'Ph^-', K: 1e-10, approx: true },
+  { name: 'hydrocyanic acid', ha: 'HCN', a: 'CN^-', K: 6.2e-10, salt: ['potassium cyanide', 'KCN'] },
+  { name: 'ammonium ion', ha: 'NH4^+', a: 'NH3', K: 5.8e-10, ion: true },
+  { name: 'boric acid', ha: 'H3BO3', a: 'H2BO3^-', K: 5.8e-10, salt: ['sodium dihydrogen borate', 'NaH2BO3'] },
+  { name: 'phenol', ha: 'C6H5OH', a: 'C6H5O^-', K: 1.0e-10, salt: ['sodium phenoxide', 'NaC6H5O'] },
+  { name: 'hydrogen peroxide', ha: 'H2O2', a: 'HO2^-', K: 2.2e-12 },
+];
+const BASES = [
+  { name: 'dimethylamine', b: '(CH3)2NH', bh: '(CH3)2NH2^+', K: 9.6e-4, salt: ['dimethylammonium chloride', '(CH3)2NH2Cl'] },
+  { name: 'methylamine', b: 'CH3NH2', bh: 'CH3NH3^+', K: 4.4e-4, salt: ['methylammonium chloride', 'CH3NH3Cl'] },
+  { name: 'ethylamine', b: 'CH3CH2NH2', bh: 'CH3CH2NH3^+', K: 4.3e-4, salt: ['ethylammonium chloride', 'CH3CH2NH3Cl'] },
+  { name: 'trimethylamine', b: '(CH3)3N', bh: '(CH3)3NH^+', K: 7.4e-5, salt: ['trimethylammonium chloride', '(CH3)3NHCl'] },
+  { name: 'ammonia', b: 'NH3', bh: 'NH4^+', K: 1.8e-5 },
+  { name: 'hydrazine', b: 'N2H4', bh: 'N2H5^+', K: 9.6e-7, salt: ['hydrazinium chloride', 'N2H5Cl'] },
+  { name: 'hydroxylamine', b: 'NH2OH', bh: 'NH3OH^+', K: 6.6e-9, salt: ['hydroxylammonium chloride', 'NH3OHCl'] },
+  { name: 'pyridine', b: 'C5H5N', bh: 'C5H5NH^+', K: 1.5e-9, salt: ['pyridinium chloride', 'C5H5NHCl'] },
+  { name: 'aniline', b: 'C6H5NH2', bh: 'C6H5NH3^+', K: 4.1e-10, salt: ['anilinium chloride', 'C6H5NH3Cl'] },
+];
+const STRONG_ACIDS = [['hydrochloric acid', 'HCl', 'Cl^-'], ['hydrobromic acid', 'HBr', 'Br^-'], ['hydroiodic acid', 'HI', 'I^-'], ['nitric acid', 'HNO3', 'NO3^-'], ['perchloric acid', 'HClO4', 'ClO4^-']];
+const STRONG_BASES = [['sodium hydroxide', 'NaOH', 'Na^+'], ['potassium hydroxide', 'KOH', 'K^+'], ['lithium hydroxide', 'LiOH', 'Li^+']];
+
+const ION_NAME = {
+  'Ba^2+': 'barium', 'Ca^2+': 'calcium', 'Cu^+': 'copper(I)', 'Cu^2+': 'copper(II)', 'Fe^2+': 'iron(II)', 'Fe^3+': 'iron(III)',
+  'Pb^2+': 'lead(II)', 'Mg^2+': 'magnesium', 'Hg2^2+': 'mercury(I)', 'Ag^+': 'silver', 'Sr^2+': 'strontium', 'Zn^2+': 'zinc',
+  'Ce^4+': 'cerium(IV)', 'Ni^2+': 'nickel(II)', 'Mn^2+': 'manganese(II)', 'Co^2+': 'cobalt(II)', 'Cd^2+': 'cadmium',
+  'CO3^2-': 'carbonate', 'CrO4^2-': 'chromate', 'SO4^2-': 'sulfate', 'C2O4^2-': 'oxalate', 'PO4^3-': 'phosphate', 'Cl^-': 'chloride',
+  'I^-': 'iodide', 'IO3^-': 'iodate', 'S^2-': 'sulfide', 'OH^-': 'hydroxide', 'Br^-': 'bromide', 'F^-': 'fluoride', 'BrO3^-': 'bromate',
+};
+
+/* ---------- molar mass ---------- */
+const AM = { H: 1.01, Li: 6.94, C: 12.01, N: 14.01, O: 16.00, F: 19.00, Na: 22.99, Mg: 24.31, Al: 26.98, P: 30.97, S: 32.07, Cl: 35.45, K: 39.10, Ca: 40.08, Cr: 52.00, Mn: 54.94, Fe: 55.85, Co: 58.93, Ni: 58.69, Cu: 63.55, Zn: 65.38, Br: 79.90, Sr: 87.62, Ag: 107.87, Cd: 112.41, I: 126.90, Ba: 137.33, Ce: 140.12, Hg: 200.59, Pb: 207.2 };
+function molarMass(f) {
+  let i = 0;
+  function group() {
+    let m = 0;
+    while (i < f.length && f[i] !== ')') {
+      let part;
+      if (f[i] === '(') { i++; part = group(); i++; }
+      else { const mt = f.slice(i).match(/^[A-Z][a-z]?/); if (!mt || !(mt[0] in AM)) throw new Error('bad formula ' + f); i += mt[0].length; part = AM[mt[0]]; }
+      const d = f.slice(i).match(/^\d+/); let n = 1; if (d) { n = +d[0]; i += d[0].length; }
+      m += part * n;
+    }
+    return m;
+  }
+  return group();
+}
+
+/* ================= gas-phase reaction bank ================= */
+const g = (n, f) => ({ n, f, st: 'g' });
+const RX = {
+  PCl5: { R: [g(1, 'PCl5')], P: [g(1, 'PCl3'), g(1, 'Cl2')] },
+  HF: { R: [g(1, 'H2'), g(1, 'F2')], P: [g(2, 'HF')] },
+  HI: { R: [g(1, 'H2'), g(1, 'I2')], P: [g(2, 'HI')] },
+  ICl: { R: [g(1, 'I2'), g(1, 'Cl2')], P: [g(2, 'ICl')] },
+  BrCl: { R: [g(1, 'Br2'), g(1, 'Cl2')], P: [g(2, 'BrCl')] },
+  NO: { R: [g(1, 'N2'), g(1, 'O2')], P: [g(2, 'NO')] },
+  NH3: { R: [g(1, 'N2'), g(3, 'H2')], P: [g(2, 'NH3')] },
+  SO3: { R: [g(2, 'SO2'), g(1, 'O2')], P: [g(2, 'SO3')] },
+  WGS: { R: [g(1, 'CO'), g(1, 'H2O')], P: [g(1, 'CO2'), g(1, 'H2')] },
+  N2O4: { R: [g(1, 'N2O4')], P: [g(2, 'NO2')] },
+  NO2: { R: [g(2, 'NO'), g(1, 'O2')], P: [g(2, 'NO2')] },
+  COCl2: { R: [g(1, 'CO'), g(1, 'Cl2')], P: [g(1, 'COCl2')] },
+  HIdec: { R: [g(2, 'HI')], P: [g(1, 'H2'), g(1, 'I2')] },
+  NOCl: { R: [g(2, 'NOCl')], P: [g(2, 'NO'), g(1, 'Cl2')] },
+  MeOH: { R: [g(1, 'CO'), g(2, 'H2')], P: [g(1, 'CH3OH')] },
+  SO2Cl2: { R: [g(1, 'SO2Cl2')], P: [g(1, 'SO2'), g(1, 'Cl2')] },
+  H2Odec: { R: [g(2, 'H2O')], P: [g(2, 'H2'), g(1, 'O2')] },
+  CO2dec: { R: [g(2, 'CO2')], P: [g(2, 'CO'), g(1, 'O2')] },
+  SO3dec: { R: [g(2, 'SO3')], P: [g(2, 'SO2'), g(1, 'O2')] },
+  NO2dec: { R: [g(2, 'NO2')], P: [g(2, 'NO'), g(1, 'O2')] },
+  COCl2dec: { R: [g(1, 'COCl2')], P: [g(1, 'CO'), g(1, 'Cl2')] },
+  HFdec: { R: [g(2, 'HF')], P: [g(1, 'H2'), g(1, 'F2')] },
+  CH4: { R: [g(1, 'CH4'), g(1, 'H2O')], P: [g(1, 'CO'), g(3, 'H2')] },
+  NOBr: { R: [g(2, 'NOBr')], P: [g(2, 'NO'), g(1, 'Br2')] },
+};
+const tempTxt = () => pick(['25°C', '100°C', '227°C', '300°C', '450°C', '500°C', '650°C', '750°C', '900°C', '1000°C', 'a certain temperature']);
+const atT = () => { const t = tempTxt(); return t.startsWith('a ') ? 'At ' + t : 'At ' + t; };
+const allSp = rx => rx.R.map(s => ({ ...s, side: 'R' })).concat(rx.P.map(s => ({ ...s, side: 'P' })));
+const rxHTML = (rx, K) => `<div class="rxn">${eqn(rx.R, rx.P)}${K ? `<span class="k">${K}</span>` : ''}</div>`;
+function Kof(rx, conc) { // conc: map formula -> value
+  let k = 1;
+  for (const s of rx.P) k *= Math.pow(conc[s.f], s.n);
+  for (const s of rx.R) k /= Math.pow(conc[s.f], s.n);
+  return k;
+}
+const iceCols = rx => rx.R.map((s, k) => ({ h: co(s.n) + chem(s.f), op: '+' })).concat(rx.P.map((s, k) => ({ h: co(s.n) + chem(s.f), op: k ? '+' : '⇌' })));
+const sfMin = (...a) => Math.min(...a.map(x => x.sf));
+const molStr = n => n === 1 ? 'mol' : 'mol';
+
+// Initial concentrations, given either directly or as moles in a volume. Returns {i:{f:val}, sf, text, sideHTML}
+function initialConc(rx, opts = {}) {
+  const useMol = opts.mol ?? chance(0.4);
+  const reac = rx.R;
+  const equal = opts.equal;
+  const out = { i: {}, d: {}, gv: [], text: '', side: '' };
+  if (useMol) {
+    const V = pick([G(1.00, 3), G(2.00, 3), G(0.500, 3), G(1.50, 3), G(5.00, 3), G(0.250, 3)]);
+    let nEq = null;
+    const parts = [], sideL = [];
+    for (const s of reac) {
+      const conc = opts.range ? rlog(...opts.range) : rlog(0.12, 1.4);
+      const n = equal && nEq ? nEq : G(conc * V.v, 3);
+      if (equal && !nEq) nEq = n;
+      out.i[s.f] = n.v / V.v; out.d[s.f] = fI(n.v / V.v); out.gv.push(n);
+      parts.push(`${n.h} mol of ${chem(s.f)}`);
+      sideL.push(ln(`${br(s.f)} =`, frac('n', 'V'), '=', frac(n.h + ' mol', V.h + ' L'), '=', fI(n.v / V.v), 'mol/L'));
+    }
+    out.gv.push(V);
+    out.text = `${parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0]} ${parts.length > 1 ? 'are' : 'is'} placed in a ${V.h} L sealed vessel`;
+    out.side = sideL.join('');
+  } else {
+    let cEq = null;
+    const parts = [];
+    for (const s of reac) {
+      const c = equal && cEq ? cEq : G(opts.range ? rlog(...opts.range) : rlog(0.10, 1.5), pick([2, 3, 3]));
+      if (equal && !cEq) cEq = c;
+      out.i[s.f] = c.v; out.d[s.f] = c.h; out.gv.push(c);
+      parts.push(`${br(s.f)} = ${c.h} mol/L`);
+    }
+    out.text = `The reaction begins with ${parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0]}`;
+  }
+  out.mol = useMol;
+  return out;
+}
+
+/* ================= question generators ================= */
+const GEN = {};
+
+/* ---------- Level 1 ---------- */
+GEN.findK = () => {
+  const rx = RX[pick(['PCl5', 'HI', 'NH3', 'SO3', 'WGS', 'N2O4', 'NO2', 'COCl2', 'NOCl', 'MeOH', 'SO2Cl2', 'CH4', 'BrCl', 'NOBr'])];
+  const S = allSp(rx); const c = {}; const gv = {};
+  for (const s of S) { gv[s.f] = G(rlog(0.020, 1.6), pick([2, 3])); c[s.f] = gv[s.f].v; }
+  const K = Kof(rx, c);
+  if (K < 1e-3 || K > 1e4) fail();
+  const sf = sfMin(...Object.values(gv));
+  const list = S.map(s => `${br(s.f)} = ${gv[s.f].h} mol/L`);
+  const text = `<p>${atT()}, the following system is at equilibrium:</p>${rxHTML(rx)}<p>The equilibrium concentrations are ${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}. Calculate the equilibrium constant, ${KEQ}.</p>`;
+  const sub = kSub(rx.P.map(s => [gv[s.f].h, s.n]), rx.R.map(s => [gv[s.f].h, s.n]));
+  const sol = H4('Equilibrium law') + ln(KEQ, '=', kExpr(rx.P, rx.R)) + lni('=', sub) + lni('=', boxA(fmtN(K, sf))) +
+    note(`No ICE table needed: every concentration given is already an equilibrium concentration. K has no unit; ${sf} sig digs like the least precise value.`);
+  return { tag: 'Find K', text, parts: [{ kind: 'num', label: `${KEQ} =`, ans: K, sf, unit: 'none', what: 'K' }],
+    hint: `Write the equilibrium law expression: products over reactants, each raised to its coefficient. Then substitute the equilibrium concentrations.`, sol };
+};
+
+GEN.findConc = () => {
+  const rx = RX[pick(['PCl5', 'HI', 'NH3', 'SO3', 'WGS', 'N2O4', 'NO2', 'COCl2', 'NOCl', 'MeOH', 'SO2Cl2', 'BrCl', 'ICl', 'NOBr'])];
+  const S = allSp(rx);
+  const U = pick(S.filter(s => s.n <= 2));
+  const c = {}; const gv = {};
+  for (const s of S) { gv[s.f] = G(rlog(0.030, 1.5), pick([2, 3])); c[s.f] = gv[s.f].v; }
+  const Kg = G(Kof(rx, c), pick([2, 3]));
+  if (Kg.v < 1e-3 || Kg.v > 1e4) fail();
+  // solve for U using the displayed K and other displayed values
+  let num = 1, den = 1;
+  for (const s of rx.P) if (s.f !== U.f) num *= Math.pow(gv[s.f].v, s.n);
+  for (const s of rx.R) if (s.f !== U.f) den *= Math.pow(gv[s.f].v, s.n);
+  const pow = U.side === 'P' ? Kg.v * den / num : num / (Kg.v * den);
+  const ans = Math.pow(pow, 1 / U.n);
+  const others = S.filter(s => s.f !== U.f);
+  const sf = sfMin(Kg, ...others.map(s => gv[s.f]));
+  const list = others.map(s => `${br(s.f)} = ${gv[s.f].h} mol/L`);
+  const text = `<p>${atT()}, the equilibrium constant for the following reaction is ${KEQ} = ${Kg.h}.</p>${rxHTML(rx)}<p>At equilibrium, ${list.length > 1 ? list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1] : list[0]}. Find the equilibrium concentration of ${chem(U.f)}.</p>`;
+  // rearranged expression
+  const t = (L, skip) => L.filter(s => s.f !== skip).map(s => pw(br(s.f), s.n)).join('') || '1';
+  const tv = (L, skip) => L.filter(s => s.f !== skip).map(s => pw(`(${gv[s.f].h})`, s.n)).join('') || '1';
+  let rNum, rDen, vNum, vDen;
+  if (U.side === 'P') { rNum = KEQ + t(rx.R, U.f); rDen = t(rx.P, U.f); vNum = `(${Kg.h})` + tv(rx.R, U.f); vDen = tv(rx.P, U.f); }
+  else { rNum = t(rx.P, U.f); rDen = KEQ + t(rx.R, U.f); vNum = tv(rx.P, U.f); vDen = `(${Kg.h})` + tv(rx.R, U.f); }
+  const lhs = pw(br(U.f), U.n);
+  const fr = (a, b) => b === '1' ? a : frac(a, b);
+  let sol = H4('Equilibrium law') + ln(KEQ, '=', kExpr(rx.P, rx.R)) + H4('Rearrange for ' + br(U.f)) + ln(lhs, '=', fr(rNum, rDen)) + lni('=', fr(vNum, vDen));
+  if (U.n === 1) sol += lni('=', boxA(fmtN(ans, sf) + ' mol/L'));
+  else sol += lni('=', fI(pow)) + ln(br(U.f), '=', root(fI(pow))) + lni('=', boxA(fmtN(ans, sf) + ' mol/L'));
+  sol += note('You only need an ICE table when you are given initial concentrations and asked for equilibrium ones. Here everything is already at equilibrium.');
+  return { tag: 'Find an equilibrium concentration', text, parts: [{ kind: 'num', label: `${br(U.f)} =`, ans, sf, unit: 'M', what: 'conc' }],
+    hint: `Write the ${KEQ} expression, then rearrange it to isolate ${br(U.f)}${U.n > 1 ? ' (it is squared, so take the square root at the end)' : ''} before substituting.`, sol };
+};
+
+GEN.strongPH = () => {
+  const isAcid = chance(0.6);
+  const sf = pick([1, 2, 2, 2, 3]);
+  const c = G(rlog(0.0010, 0.90), sf);
+  if (c.v >= 1) fail();
+  let text, sol, ans, label, dp = sf;
+  if (isAcid) {
+    const [name, f, an] = pick(STRONG_ACIDS);
+    const askPOH = chance(0.2);
+    const pH = -Math.log10(c.v), pOH = 14 - pH;
+    ans = askPOH ? pOH : pH; label = askPOH ? 'pOH =' : 'pH =';
+    text = `<p>Calculate the ${askPOH ? 'pOH' : 'pH'} of a ${c.h} mol/L solution of ${name}, ${chem(f)}<sub class="st">(aq)</sub>, at 25°C.</p>`;
+    sol = H4('Strong acid: ionizes 100%') + ln(sp(f, 'aq'), '+', sp('H2O', 'l'), '<span class="eq">⟶</span>', sp('H3O^+', 'aq'), '+', sp(an, 'aq')) +
+      ln(br('H3O^+'), '=', br(f), '=', c.h, 'mol/L') + note('No ICE table: a strong acid ionizes completely, so [H₃O⁺] equals the acid concentration.') +
+      H4('pH') + ln('pH', '= −log', br('H3O^+')) + lni('= −log(' + c.h + ')') + lni('=', askPOH ? fixed(pH, dp + 1) : boxA(fixed(pH, dp)));
+    if (askPOH) sol += ln('pOH', '= 14 − pH') + lni('= 14 − ' + fixed(pH, dp + 1)) + lni('=', boxA(fixed(pOH, dp)));
+  } else {
+    const [name, f, cat] = pick(STRONG_BASES);
+    const askPOH = chance(0.25);
+    const pOH = -Math.log10(c.v), pH = 14 - pOH;
+    ans = askPOH ? pOH : pH; label = askPOH ? 'pOH =' : 'pH =';
+    text = `<p>Calculate the ${askPOH ? 'pOH' : 'pH'} of a ${c.h} mol/L solution of ${name}, ${chem(f)}<sub class="st">(aq)</sub>, at 25°C.</p>`;
+    sol = H4('Strong base: dissociates 100%') + ln(sp(f, 's'), '<span class="eq">⟶</span>', sp(cat, 'aq'), '+', sp('OH^-', 'aq')) +
+      ln(br('OH^-'), '=', br(f), '=', c.h, 'mol/L') + H4('pOH') + ln('pOH', '= −log', br('OH^-')) + lni('= −log(' + c.h + ')') +
+      lni('=', askPOH ? boxA(fixed(pOH, dp)) : fixed(pOH, dp + 1));
+    if (!askPOH) sol += H4('pH') + ln('pH', '= 14 − pOH') + lni('= 14 − ' + fixed(pOH, dp + 1)) + lni('=', boxA(fixed(pH, dp)));
+  }
+  sol += note(`Sig digs in a pH are the digits after the decimal point: ${c.h} has ${sf} sig dig${sf > 1 ? 's' : ''}, so ${dp} decimal place${dp > 1 ? 's' : ''}.`);
+  return { tag: 'Strong acid / base', text, parts: [{ kind: 'num', label, ans, sf: dp, unit: 'none', what: 'pH' }],
+    hint: isAcid ? 'A strong acid ionizes completely, so [H₃O⁺] = concentration of the acid. Then pH = −log[H₃O⁺].' : 'A strong base dissociates completely, so [OH⁻] = concentration of the base. Find pOH = −log[OH⁻], then pH = 14 − pOH.', sol };
+};
+
+/* ---------- Level 2 ---------- */
+GEN.iceK = () => {
+  const key = pick(['HF', 'HI', 'ICl', 'NH3', 'SO3', 'WGS', 'N2O4', 'NO2', 'COCl2', 'HIdec', 'NOCl', 'MeOH', 'SO2Cl2', 'PCl5', 'BrCl', 'NOBr']);
+  const rx = RX[key];
+  const I = initialConc(rx);
+  const xmax = Math.min(...rx.R.map(s => I.i[s.f] / s.n));
+  const xTrue = xmax * rnd(0.15, 0.8);
+  const S = allSp(rx);
+  const known = pick(S);
+  const eqOf = (s, x) => s.side === 'R' ? I.i[s.f] - s.n * x : s.n * x;
+  const kv = G(eqOf(known, xTrue), pick([2, 3]));
+  const x = known.side === 'R' ? (I.i[known.f] - kv.v) / known.n : kv.v / known.n;
+  if (x <= 0) fail();
+  const e = {}; for (const s of S) e[s.f] = eqOf(s, x);
+  if (Object.values(e).some(v => v <= 0.004)) fail();
+  const K = Kof(rx, e);
+  if (K < 1e-3 || K > 1e5) fail();
+  const same = s => s.side === known.side && s.n === known.n && (s.side === 'P' || I.i[s.f] === I.i[known.f]);
+  const askable = S.filter(s => s.f !== known.f && !same(s));
+  if (!askable.length) fail();
+  const ask = pick(askable);
+  const sf = Math.min(kv.sf, ...I.gv.map(z => z.sf));
+  const text = `<p>Consider the following chemical system:</p>${rxHTML(rx)}<p>${I.text}${I.mol ? ` at ${tempTxt().replace('a certain temperature', 'a constant temperature')}` : ''}. Initially, there are no products. At equilibrium, ${br(known.f)} is ${kv.h} mol/L. Calculate ${br(ask.f)} at equilibrium, then determine ${KEQ} for the system.</p>`;
+  const iv0 = s => s.side === 'R' ? I.d[s.f] : '0';
+  const ivs = S.map(iv0);
+  const rows = {
+    i: ivs, c: S.map(s => cx(s.n, s.side === 'R' ? '−' : '+')),
+    e: S.map((s, k) => s.side === 'R' ? `${ivs[k]} − ${cx(s.n)}` : cx(s.n)),
+  };
+  let sol = '';
+  if (I.mol) sol += H4('Initial concentrations') + I.side;
+  sol += H4('ICE table') + iceTable(iceCols(rx), rows) + note('Assume products start at 0 mol/L unless the question says otherwise.');
+  const kIdx = S.indexOf(known);
+  sol += H4('Use the known equilibrium concentration to find x') + ln(br(known.f), '=', rows.e[kIdx]) +
+    lni(kv.h, '=', rows.e[kIdx]) + lni('x', '=', fI(x));
+  sol += H4('Equilibrium concentrations');
+  for (const s of S) {
+    const k = S.indexOf(s);
+    const isAsk = s.f === ask.f;
+    const expr = s.side === 'R' ? `${ivs[k]} − ${s.n > 1 ? s.n + '(' + fI(x) + ')' : fI(x)}` : (s.n > 1 ? `${s.n}(${fI(x)})` : fI(x));
+    if (s.f === known.f) continue;
+    sol += ln(`∴ ${br(s.f)}`, '=', rows.e[k], '=', expr, '=', isAsk ? boxA(fmtN(e[s.f], sf) + ' mol/L') : fI(e[s.f]) + ' mol/L');
+  }
+  sol += H4('Equilibrium constant') + ln(KEQ, '=', kExpr(rx.P, rx.R)) +
+    lni('=', kSub(rx.P.map(s => [s.f === known.f ? kv.h : fI(e[s.f]), s.n]), rx.R.map(s => [s.f === known.f ? kv.h : fI(e[s.f]), s.n]))) +
+    lni('=', boxA(fmtN(K, sf)));
+  return { tag: 'ICE table · find K', text, parts: [
+      { kind: 'num', label: `${br(ask.f)} =`, ans: e[ask.f], sf, unit: 'M', what: 'conc' },
+      { kind: 'num', label: `${KEQ} =`, ans: K, sf, unit: 'none', what: 'K' }],
+    hint: `${I.mol ? 'Convert moles to concentrations first (c = n/V). ' : ''}Set up an ICE table with x. The ${br(known.f)} you are given lets you solve for x, and then every equilibrium concentration follows.`, sol };
+};
+
+function ionCols(salt) { return [{ h: sp(salt.f, 's'), solid: true }, { h: co(salt.a) + sp(salt.cat, 'aq'), op: '⇌' }, { h: co(salt.b) + sp(salt.an, 'aq'), op: '+' }]; }
+const dissEq = salt => `${sp(salt.f, 's')} <span class="eq">⇌</span> ${co(salt.a) + sp(salt.cat, 'aq')} + ${co(salt.b) + sp(salt.an, 'aq')}`;
+const kspExpr = salt => pw(br(salt.cat), salt.a) + pw(br(salt.an), salt.b);
+const kspCoef = salt => Math.pow(salt.a, salt.a) * Math.pow(salt.b, salt.b);
+const xTerm = n => n > 1 ? `(${n}x)` : '(x)';
+function kspXexpr(salt) { // x(2x)^2 style and simplified 4x^3 style
+  const t1 = pw(xTerm(salt.a), salt.a) + pw(xTerm(salt.b), salt.b);
+  const cf = kspCoef(salt), p = salt.a + salt.b;
+  return [t1, `${cf > 1 ? cf : ''}x<sup>${p}</sup>`];
+}
+
+GEN.kspS = () => {
+  const salt = pick(KSP_TABLE);
+  const cf = kspCoef(salt), p = salt.a + salt.b;
+  const s = Math.pow(salt.K / cf, 1 / p);
+  const text = `<p>Determine the molar solubility of ${salt.name}, ${chem(salt.f)}, in pure water at 25°C.</p><p class="why">Use the K<sub>sp</sub> value from your reference sheet.</p>`;
+  const [t1, t2] = kspXexpr(salt);
+  const rows = { i: ['', '0', '0'], c: ['', cx(salt.a, '+'), cx(salt.b, '+')], e: ['', cx(salt.a), cx(salt.b)] };
+  let sol = H4('ICE table') + `<div class="cols"><div>${iceTable(ionCols(salt), rows)}</div><div class="side">${ln(KSP, '=', fmtN(salt.K, 2))}<div class="why">(reference sheet)</div></div></div>`;
+  sol += H4('Solve for x') + ln(KSP, '=', kspExpr(salt)) + lni(fmtN(salt.K, 2), '=', t1) + lni(fmtN(salt.K, 2), '=', t2);
+  sol += lni('x', '=', cf > 1 ? root(frac(fmtN(salt.K, 2), cf), p) : root(fmtN(salt.K, 2), p)) + lni('x', '=', fI(s), 'mol/L');
+  sol += ln('∴ molar solubility', '=', boxA(fmtN(s, 2) + ' mol/L'));
+  sol += note('The molar solubility is x: the moles of solid that dissolve per litre.');
+  return { tag: 'Ksp · molar solubility', text, parts: [{ kind: 'num', label: '<span class="pq">molar solubility</span>', ans: s, sf: 2, unit: 'M', what: 'conc' }],
+    hint: `Set up an ICE table for the dissolving solid (the solid gets a dash). Let x be the molar solubility, so [${chem(salt.cat)}] = ${cx(salt.a)} and [${chem(salt.an)}] = ${cx(salt.b)}. Substitute into ${KSP} = ${kspExpr(salt)}.`, sol };
+};
+
+GEN.kspFromS = () => {
+  const salt = chance(0.3) ? pick(KSP_EXTRA) : pick(KSP_TABLE);
+  const cf = kspCoef(salt), p = salt.a + salt.b;
+  const s0 = Math.pow(salt.K * rnd(0.6, 1.6) / cf, 1 / p);
+  const byMass = s0 > 2e-6 && chance(0.4);
+  let sv, sol = '', text;
+  if (byMass) {
+    const M = molarMass(salt.f);
+    const V = pick([G(1.00, 3), G(0.500, 3), G(0.250, 3), G(2.00, 3)]);
+    const m = G(s0 * M * V.v, 3);
+    const n = m.v / M;
+    sv = { v: n / V.v, sf: 3 };
+    const mtxt = V.v < 1 ? `${fmtN(V.v * 1000, 3)} mL` : `${V.h} L`;
+    text = `<p>At 25°C, a maximum of ${m.h} g of ${salt.name}, ${chem(salt.f)}, dissolves in ${mtxt} of water. Calculate the ${KSP} of ${salt.name}.</p>`;
+    sol += H4('Molar solubility') + ln('M', '=', fI(M).replace(/0+$/, '').replace(/\.$/, ''), 'g/mol') +
+      ln('n', '=', frac('m', 'M'), '=', frac(m.h + ' g', fI(M) + ' g/mol'), '=', fI(n), 'mol') +
+      ln('x', '=', frac('n', 'V'), '=', frac(fI(n) + ' mol', V.h + ' L'), '=', fI(sv.v), 'mol/L');
+  } else {
+    const sg = G(s0, 3); sv = sg;
+    text = `<p>The molar solubility of ${salt.name}, ${chem(salt.f)}, is ${sg.h} mol/L at 25°C. Calculate its ${KSP}.</p>`;
+  }
+  const K = cf * Math.pow(sv.v, p);
+  const xs = fmtN(sv.v, byMass ? 4 : 3);
+  const rows = { i: ['', '0', '0'], c: ['', cx(salt.a, '+'), cx(salt.b, '+')], e: ['', salt.a > 1 ? `${salt.a}(${xs})` : xs, salt.b > 1 ? `${salt.b}(${xs})` : xs] };
+  sol += H4('ICE table') + iceTable(ionCols(salt), rows);
+  const [t1] = kspXexpr(salt);
+  const subst = pw(salt.a > 1 ? `[${salt.a}(${xs})]` : `(${xs})`, salt.a) + pw(salt.b > 1 ? `[${salt.b}(${xs})]` : `(${xs})`, salt.b);
+  sol += H4(KSP) + ln(KSP, '=', kspExpr(salt)) + lni('=', t1) + lni('=', subst) + lni('=', boxA(fmtN(K, 3)));
+  if (!salt.extra) sol += note(`Compare: your reference sheet lists ${KSP} = ${fmtN(salt.K, 2)} for ${chem(salt.f)}. Measured values vary a little.`);
+  return { tag: 'Ksp from solubility', text, parts: [{ kind: 'num', label: `${KSP} =`, ans: K, sf: 3, unit: 'none', what: 'K' }],
+    hint: `${byMass ? 'Convert the mass to moles (n = m/M), then to mol/L. ' : ''}The molar solubility is x. Fill the e row (${cx(salt.a)} and ${cx(salt.b)}) and substitute into ${KSP} = ${kspExpr(salt)}. Watch the coefficients: they multiply x and become exponents.`, sol };
+};
+
+/* ---------- Level 3 ---------- */
+// Full ICE table that is a perfect square
+GEN.square = () => {
+  const kind = pick(['2C', '2C', '11', 'dec']);
+  let rx, Kr;
+  if (kind === '2C') { const k = pick(['HI', 'ICl', 'BrCl']); rx = RX[k]; Kr = { HI: [20, 70], ICl: [40, 120], BrCl: [3, 15] }[k]; }
+  else if (kind === '11') { rx = RX.WGS; Kr = [0.3, 6]; }
+  else { rx = RX.HIdec; Kr = [0.012, 0.06]; }
+  const Kg = G(rnd(...Kr), 3);
+  const I = initialConc(rx, { equal: true, range: [0.10, 1.2] });
+  const a = I.i[rx.R[0].f];
+  const r = Math.sqrt(Kg.v);
+  let x, solveLines;
+  const aS = I.d[rx.R[0].f];
+  const S = allSp(rx);
+  if (kind === '2C') { x = a * r / (r + 2); }
+  else if (kind === '11') { x = a * r / (r + 1); }
+  else { x = a * r / (1 + 2 * r); }
+  const e = {}; for (const s of S) e[s.f] = s.side === 'R' ? a - s.n * x : s.n * x;
+  const sf = Math.min(3, ...I.gv.map(z => z.sf), Kg.sf);
+  const prod = rx.P[0], reac = rx.R[0];
+  const ivs = S.map(s => s.side === 'R' ? aS : '0');
+  const rows = { i: ivs, c: S.map(s => cx(s.n, s.side === 'R' ? '−' : '+')), e: S.map((s, k) => s.side === 'R' ? `${ivs[k]} − ${cx(s.n)}` : cx(s.n)) };
+  const text = `<p>${I.text} at ${tempTxt().replace('a certain temperature', 'a constant temperature')}.</p>${rxHTML(rx, `${KEQ} = ${Kg.h}`)}<p>Find the equilibrium concentrations of ${chem(prod.f)} and ${chem(reac.f)}.</p>`;
+  let sol = '';
+  if (I.mol) sol += H4('Initial concentrations') + I.side;
+  sol += H4('ICE table') + iceTable(iceCols(rx), rows);
+  sol += H4('Can I approximate?') + ln(frac('[I]', KEQ), '=', frac(aS, Kg.h), '=', fI(a / Kg.v), '&lt; 1000') +
+    note('∴ cannot approximate ☹. But both sides are perfect squares ☺, so take the square root of both sides.');
+  const eR = rows.e[0];
+  let L1, L2, L3, xExpr;
+  if (kind === '2C') { L1 = frac('(2x)<sup>2</sup>', `(${eR})<sup>2</sup>`); L2 = frac('2x', `${eR}`); L3 = `(${root(Kg.h)})(${aS}) − ${root(Kg.h)}x = 2x`; xExpr = frac(`(${root(Kg.h)})(${aS})`, `${root(Kg.h)} + 2`); }
+  else if (kind === '11') { L1 = frac('(x)(x)', `(${eR})(${rows.e[1]})`); L2 = frac('x', `${eR}`); L3 = `(${root(Kg.h)})(${aS}) − ${root(Kg.h)}x = x`; xExpr = frac(`(${root(Kg.h)})(${aS})`, `${root(Kg.h)} + 1`); }
+  else { L1 = frac('(x)(x)', `(${eR})<sup>2</sup>`); L2 = frac('x', `${eR}`); L3 = `(${root(Kg.h)})(${aS}) − 2${root(Kg.h)}x = x`; xExpr = frac(`(${root(Kg.h)})(${aS})`, `1 + 2${root(Kg.h)}`); }
+  sol += H4('Solve') + ln(KEQ, '=', kExpr(rx.P, rx.R)) + lni(Kg.h, '=', L1) + lni(root(Kg.h), '=', L2) + lni(L3) + lni('x', '=', xExpr, '=', fI(x));
+  sol += H4('Equilibrium concentrations');
+  for (const s of S) {
+    const k = S.indexOf(s);
+    const ask = s.f === prod.f || s.f === reac.f;
+    const v = ask ? boxA(fmtN(e[s.f], sf) + ' mol/L') : fI(e[s.f]) + ' mol/L';
+    sol += ln(`∴ ${br(s.f)}`, '=', rows.e[k], '=', v);
+  }
+  return { tag: 'ICE table · perfect square', text, parts: [
+      { kind: 'num', label: `${br(prod.f)} =`, ans: e[prod.f], sf, unit: 'M', what: 'conc' },
+      { kind: 'num', label: `${br(reac.f)} =`, ans: e[reac.f], sf, unit: 'M', what: 'conc' }],
+    hint: `${I.mol ? 'Find the initial concentrations (c = n/V). ' : ''}After the ICE table, check whether you can approximate ([I]/K &gt; 1000?). You can't, but the K expression is a perfect square: take the square root of both sides, then solve for x.`, sol };
+};
+
+// Small K: approximate
+const APPROX = [
+  ['NO', [1e-9, 5e-5]], ['H2Odec', [1e-14, 1e-9]], ['CO2dec', [1e-13, 1e-8]], ['SO3dec', [1e-10, 1e-6]], ['NO2dec', [1e-12, 1e-7]],
+  ['COCl2dec', [1e-11, 1e-6]], ['HFdec', [1e-14, 1e-9]], ['NOCl', [1e-10, 1e-6]], ['N2O4', [1e-9, 1e-6]], ['PCl5', [1e-9, 1e-6]], ['NOBr', [1e-10, 1e-6]],
+];
+function bisect(f, lo, hi) { let flo = f(lo); for (let k = 0; k < 200; k++) { const m = (lo + hi) / 2, fm = f(m); if ((fm > 0) === (flo > 0)) { lo = m; flo = fm; } else hi = m; } return (lo + hi) / 2; }
+function rootLabel(n, inner) { return root(inner, n); }
+GEN.approx = () => {
+  const [key, Kr] = pick(APPROX);
+  const rx = RX[key];
+  const I = initialConc(rx, { range: [0.020, 1.0] });
+  const minI = Math.min(...rx.R.map(s => I.i[s.f]));
+  const Kg = G(rlog(Kr[0], Math.min(Kr[1], minI / 2000)), 2);
+  if (Kr[0] > minI / 2000) fail();
+  const S = allSp(rx);
+  const iS = f => I.d[f];
+  const pTot = rx.P.reduce((t, s) => t + s.n, 0);
+  const pCoef = rx.P.reduce((t, s) => t * Math.pow(s.n, s.n), 1);
+  const rProd = rx.R.reduce((t, s) => t * Math.pow(I.i[s.f], s.n), 1);
+  const xPow = Kg.v * rProd / pCoef;
+  const x = Math.pow(xPow, 1 / pTot);
+  if (rx.R.some(s => s.n * x / I.i[s.f] > 0.05)) fail();
+  const xEx = bisect(z => { let k = 1; for (const s of rx.P) k *= Math.pow(s.n * z, s.n); for (const s of rx.R) k /= Math.pow(I.i[s.f] - s.n * z, s.n); return k - Kg.v; }, 0, minI / Math.max(...rx.R.map(s => s.n)) * 0.999999);
+  const ask = rx.P.slice().sort((p, q) => q.n - p.n)[0];
+  const sf = Math.min(Kg.sf, ...I.gv.map(z => z.sf));
+  const ivs = S.map(s => s.side === 'R' ? iS(s.f) : '0');
+  const rows = { i: ivs, c: S.map(s => cx(s.n, s.side === 'R' ? '−' : '+')), e: S.map((s, k) => s.side === 'R' ? `${ivs[k]} − ${xo(cx(s.n))}` : cx(s.n)) };
+  const text = `<p>${I.text} at ${tempTxt().replace('a certain temperature', 'a constant temperature')}. Initially, there are no products.</p>${rxHTML(rx, `${KEQ} = ${Kg.h}`)}<p>Determine the equilibrium concentration of ${chem(ask.f)}.</p>`;
+  let sol = '';
+  if (I.mol) sol += H4('Initial concentrations') + I.side;
+  sol += H4('ICE table') + iceTable(iceCols(rx), rows);
+  sol += H4('Can I approximate?');
+  const checks = rx.R.map(s => `${frac(iS(s.f), Kg.h)} = ${fmtN(I.i[s.f] / Kg.v, 2)} &gt; 1000`);
+  sol += ln(checks.join('<span style="display:inline-block;width:28px"></span>and&nbsp;&nbsp;')) + note('∴ yes, we can assume [I] ≈ [E] for the reactants (the x being subtracted is tiny, so it is crossed out).');
+  const lhsPow = rx.P.map(s => pw(xTerm(s.n), s.n)).join('');
+  const simp = `${pCoef > 1 ? pCoef : ''}x<sup>${pTot}</sup>`;
+  const den = rx.R.map(s => pw(`(${iS(s.f)})`, s.n)).join('');
+  sol += H4('Solve') + ln(KEQ, '=', kExpr(rx.P, rx.R)) + lni(Kg.h, '=', frac(lhsPow, den)) + lni(simp, '=', `(${Kg.h})${den}`) + lni(simp, '=', fI(xPow * pCoef)) +
+    lni('x', '=', pCoef > 1 ? root(frac(fI(xPow * pCoef), pCoef), pTot) : root(fI(xPow), pTot)) + lni('x', '=', fI(x), 'mol/L');
+  const ans = ask.n * x;
+  sol += ln(`∴ ${br(ask.f)}`, '=', cx(ask.n), ask.n > 1 ? `= ${ask.n}(${fI(x)})` : '', '=', boxA(fmtN(ans, sf) + ' mol/L'));
+  return { tag: 'ICE table · approximation', text, parts: [{ kind: 'num', label: `${br(ask.f)} =`, ans, alts: [ask.n * xEx], sf, unit: 'M', what: 'conc' }],
+    hint: `${I.mol ? 'Convert to concentrations first. ' : ''}K is very small, so very little product forms. Check [I]/K &gt; 1000 for each reactant: if it is, the reactant concentrations barely change and you can drop the x being subtracted.`, sol };
+};
+
+// Weak acid/base pH with approximation
+function weakSetup(isAcid, sp0, c, K, xLbl) {
+  // ICE for HA + H2O ⇌ H3O+ + A−  or  B + H2O ⇌ BH+ + OH−
+  const cols = isAcid
+    ? [{ h: sp(sp0.ha, 'aq') }, { h: sp('H2O', 'l'), solid: true, op: '+' }, { h: sp('H3O^+', 'aq'), op: '⇌' }, { h: sp(sp0.a, 'aq'), op: '+' }]
+    : [{ h: sp(sp0.b, 'aq') }, { h: sp('H2O', 'l'), solid: true, op: '+' }, { h: sp(sp0.bh, 'aq'), op: '⇌' }, { h: sp('OH^-', 'aq'), op: '+' }];
+  return iceTable(cols, { i: [c, '', '0', '0'], c: ['−x', '', '+x', '+x'], e: [`${c} − ${xo('x')}`, '', 'x', 'x'] });
+}
+GEN.weakPH = () => {
+  const isAcid = chance(0.55);
+  let spc, K;
+  if (isAcid) { spc = pick(ACIDS.filter(a => !a.approx && a.K <= 7.5e-4 && a.name !== 'hydrogen peroxide')); }
+  else { spc = pick(BASES); }
+  K = spc.K;
+  const sfc = pick([2, 3]);
+  const lo = Math.max(0.010, K * 1500);
+  if (lo > 1.5) fail();
+  const c = G(rlog(lo, Math.max(lo * 1.2, 1.5)), sfc);
+  if (c.v / K < 1000) fail();
+  const x = Math.sqrt(K * c.v);
+  const xEx = (-K + Math.sqrt(K * K + 4 * K * c.v)) / 2;
+  if (x < 1e-6) fail();
+  const name = spc.name, fml = isAcid ? spc.ha : spc.b;
+  let ask = 'pH', ans, alt;
+  if (!isAcid) ask = pick(['pH', 'pH', 'pH', 'pOH', 'OH']);
+  const pX = -Math.log10(x), pXe = -Math.log10(xEx);
+  const text = `<p>Calculate the ${ask === 'OH' ? 'hydroxide ion concentration' : ask} of a ${c.h} mol/L solution of ${name}, ${sp(fml, 'aq')}, at 25°C.</p>`;
+  let sol = H4('ICE table') + `<div class="cols"><div>${weakSetup(isAcid, spc, c.h)}</div><div class="side">${ln((isAcid ? KA : KB), '=', fmtN(K, 2))}<div class="why">(reference sheet)</div></div></div>`;
+  sol += H4('Can I approximate?') + ln(frac('[I]', isAcid ? KA : KB), '=', frac(c.h, fmtN(K, 2)), '=', fmtN(c.v / K, 2), '&gt; 1000') + note('∴ yes: [I] ≈ [E], so ' + c.h + ' − x ≈ ' + c.h);
+  const kx = isAcid ? frac(br('H3O^+') + br(spc.a), br(spc.ha)) : frac(br(spc.bh) + br('OH^-'), br(spc.b));
+  sol += H4('Solve for x') + ln(isAcid ? KA : KB, '=', kx) + lni(fmtN(K, 2), '=', frac('(x)(x)', c.h)) + lni('x', '=', root(`(${fmtN(K, 2)})(${c.h})`)) +
+    lni('x', '=', fI(x), 'mol/L', '=', isAcid ? br('H3O^+') : br('OH^-'));
+  const dp = c.sf;
+  if (isAcid) { ans = pX; alt = pXe; sol += H4('pH') + ln('pH', '= −log', br('H3O^+'), '= −log(' + fI(x) + ')', '=', boxA(fixed(pX, dp))); }
+  else if (ask === 'OH') { ans = x; alt = xEx; sol += ln('∴', br('OH^-'), '=', boxA(fmtN(x, c.sf) + ' mol/L')); }
+  else {
+    sol += H4('pOH') + ln('pOH', '= −log', br('OH^-'), '= −log(' + fI(x) + ')', '=', ask === 'pOH' ? boxA(fixed(pX, dp)) : fixed(pX, dp + 1));
+    if (ask === 'pOH') { ans = pX; alt = pXe; }
+    else { ans = 14 - pX; alt = 14 - pXe; sol += H4('pH') + ln('pH', '= 14 − pOH', '= 14 − ' + fixed(pX, dp + 1), '=', boxA(fixed(14 - pX, dp))); }
+  }
+  const part = ask === 'OH' ? { kind: 'num', label: `${br('OH^-')} =`, ans, alts: [alt], sf: c.sf, unit: 'M', what: 'conc' }
+    : { kind: 'num', label: ask + ' =', ans, alts: [alt], sf: dp, unit: 'none', what: 'pH' };
+  return { tag: `Weak ${isAcid ? 'acid' : 'base'} · pH`, text, parts: [part],
+    hint: `${name} is a weak ${isAcid ? 'acid' : 'base'}, so it needs an ICE table: ${isAcid ? `${chem(fml)} + H₂O ⇌ H₃O⁺ + ${chem(spc.a)}` : `${chem(fml)} + H₂O ⇌ ${chem(spc.bh)} + OH⁻`}. Look up ${isAcid ? KA : KB}, check if you can approximate, and solve for x = ${isAcid ? '[H₃O⁺]' : '[OH⁻]'}.`, sol };
+};
+
+/* ---------- choose a salt to remove a cation ---------- */
+const SOLN_SOURCES = {
+  'Pb^2+': [['lead(II) nitrate', 'Pb(NO3)2']], 'Ag^+': [['silver nitrate', 'AgNO3']], 'Ba^2+': [['barium nitrate', 'Ba(NO3)2'], ['barium chloride', 'BaCl2']],
+  'Ca^2+': [['calcium chloride', 'CaCl2'], ['calcium nitrate', 'Ca(NO3)2']], 'Sr^2+': [['strontium nitrate', 'Sr(NO3)2']], 'Mg^2+': [['magnesium chloride', 'MgCl2'], ['magnesium nitrate', 'Mg(NO3)2']],
+  'Zn^2+': [['zinc nitrate', 'Zn(NO3)2'], ['zinc chloride', 'ZnCl2']], 'Cu^2+': [['copper(II) nitrate', 'Cu(NO3)2'], ['copper(II) sulfate', 'CuSO4']], 'Fe^2+': [['iron(II) sulfate', 'FeSO4']],
+  'Fe^3+': [['iron(III) nitrate', 'Fe(NO3)3']], 'Hg2^2+': [['mercury(I) nitrate', 'Hg2(NO3)2']],
+};
+const CONTEXT = {
+  'Pb^2+': ['Wastewater from a battery recycling plant contains dissolved', 'lead'], 'Ag^+': ['A photography lab wants to recover the silver from a waste solution of', 'silver'],
+  'Ba^2+': ['A solution used in a lab contains dissolved', 'barium'], 'Ca^2+': ['A sample of hard water contains dissolved', 'calcium'],
+  'Sr^2+': ['A solution left over from a flame test contains dissolved', 'strontium'], 'Mg^2+': ['A sample of water contains dissolved', 'magnesium'],
+  'Zn^2+': ['Runoff from a galvanizing plant contains dissolved', 'zinc'], 'Cu^2+': ['Wastewater from a circuit-board factory contains dissolved', 'copper'],
+  'Fe^2+': ['Well water contains dissolved', 'iron'], 'Fe^3+': ['Mine drainage contains dissolved', 'iron'], 'Hg2^2+': ['A waste solution contains dissolved', 'mercury'],
+};
+const SALT_CATS = [
+  { f: 'Li', ion: 'Li^+', q: 1, g1: true }, { f: 'Na', ion: 'Na^+', q: 1, g1: true }, { f: 'K', ion: 'K^+', q: 1, g1: true }, { f: 'Rb', ion: 'Rb^+', q: 1, g1: true }, { f: 'Cs', ion: 'Cs^+', q: 1, g1: true },
+  { f: 'NH4', ion: 'NH4^+', q: 1, g1: true, poly: true }, { f: 'H', ion: 'H^+', q: 1, acid: true },
+  { f: 'Mg', ion: 'Mg^2+', q: 2 }, { f: 'Ca', ion: 'Ca^2+', q: 2 }, { f: 'Sr', ion: 'Sr^2+', q: 2 }, { f: 'Ba', ion: 'Ba^2+', q: 2 }, { f: 'Zn', ion: 'Zn^2+', q: 2 },
+  { f: 'Pb', ion: 'Pb^2+', q: 2 }, { f: 'Cu', ion: 'Cu^2+', q: 2 }, { f: 'Cu', ion: 'Cu^+', q: 1 }, { f: 'Fe', ion: 'Fe^2+', q: 2 }, { f: 'Fe', ion: 'Fe^3+', q: 3 },
+  { f: 'Al', ion: 'Al^3+', q: 3 }, { f: 'Ag', ion: 'Ag^+', q: 1 }, { f: 'Hg2', ion: 'Hg2^2+', q: 2, poly: true }, { f: 'Ni', ion: 'Ni^2+', q: 2 }, { f: 'Mn', ion: 'Mn^2+', q: 2 },
+];
+const SALT_ANS = [
+  { f: 'CO3', ion: 'CO3^2-', q: 2, poly: true }, { f: 'CrO4', ion: 'CrO4^2-', q: 2, poly: true }, { f: 'SO4', ion: 'SO4^2-', q: 2, poly: true }, { f: 'C2O4', ion: 'C2O4^2-', q: 2, poly: true },
+  { f: 'PO4', ion: 'PO4^3-', q: 3, poly: true }, { f: 'Cl', ion: 'Cl^-', q: 1 }, { f: 'Br', ion: 'Br^-', q: 1 }, { f: 'I', ion: 'I^-', q: 1 }, { f: 'F', ion: 'F^-', q: 1 },
+  { f: 'IO3', ion: 'IO3^-', q: 1, poly: true }, { f: 'BrO3', ion: 'BrO3^-', q: 1, poly: true }, { f: 'S', ion: 'S^2-', q: 2 }, { f: 'OH', ion: 'OH^-', q: 1, poly: true },
+  { f: 'NO3', ion: 'NO3^-', q: 1, poly: true, name: 'nitrate' }, { f: 'ClO4', ion: 'ClO4^-', q: 1, poly: true, name: 'perchlorate' }, { f: 'ClO3', ion: 'ClO3^-', q: 1, poly: true, name: 'chlorate' },
+  { f: 'CH3COO', ion: 'CH3COO^-', q: 1, poly: true, name: 'ethanoate' }, { f: 'C2H3O2', ion: 'CH3COO^-', q: 1, poly: true, name: 'ethanoate' }, { f: 'HCO3', ion: 'HCO3^-', q: 1, poly: true, name: 'hydrogen carbonate' },
+];
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+const FORMULA_MAP = (() => {
+  const m = new Map();
+  for (const c of SALT_CATS) for (const a of SALT_ANS) {
+    const l = c.q * a.q / gcd(c.q, a.q); const nc = l / c.q, na = l / a.q;
+    const part = (x, n, forceParen) => n === 1 ? (forceParen && x.poly ? [x.f, `(${x.f})`] : [x.f]) : (x.poly || x.f.length > 2 || /\d/.test(x.f) ? [`(${x.f})${n}`] : [x.f + n, `(${x.f})${n}`]);
+    for (const pc of part(c, nc, true)) for (const pa of part(a, na, true)) {
+      const key = pc + pa;
+      if (!m.has(key)) m.set(key, { cat: c, an: a, nc, na, f: (nc === 1 ? c.f : (c.poly ? `(${c.f})${nc}` : c.f + nc)) + (na === 1 ? a.f : (a.poly ? `(${a.f})${na}` : a.f + na)) });
+    }
+  }
+  return m;
+})();
+const SUBS = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9' };
+function parseSalt(str) {
+  let s = String(str).replace(/[₀-₉]/g, c => SUBS[c]).replace(/\s+/g, '').replace(/\((s|aq|l|g)\)$/i, '').replace(/[\[\]]/g, m => m === '[' ? '(' : ')');
+  if (!s) return { empty: true };
+  if (FORMULA_MAP.has(s)) return FORMULA_MAP.get(s);
+  for (const [k, v] of FORMULA_MAP) if (k.toLowerCase() === s.toLowerCase()) return { caseOnly: v };
+  return null;
+}
+// is a salt (cation c, anion a) soluble enough to supply ions? (group 1 / NH4 always; otherwise standard solubility rules)
+function solubleRule(c, a) {
+  if (c.g1) return true;
+  if (['NO3', 'ClO4', 'ClO3', 'CH3COO', 'C2H3O2'].includes(a.f)) return !(c.f === 'Ag' && a.f !== 'NO3' && a.f !== 'ClO4');
+  if (['Cl', 'Br', 'I'].includes(a.f)) return !['Ag', 'Pb', 'Hg2'].includes(c.f) && c.ion !== 'Cu^+';
+  if (a.f === 'SO4') return ['Mg', 'Zn', 'Cu', 'Fe', 'Al', 'Ni', 'Mn'].includes(c.f);
+  if (a.f === 'OH') return ['Ba', 'Sr'].includes(c.f);
+  return false;
+}
+const kspFind = (cat, an) => KSP_TABLE.find(t => t.cat === cat && t.an === an);
+
+GEN.salt = () => {
+  const target = pick(Object.keys(SOLN_SOURCES));
+  const [srcName, srcF] = pick(SOLN_SOURCES[target]);
+  const [ctx] = CONTEXT[target];
+  const options = KSP_TABLE.filter(t => t.cat === target).sort((p, q) => p.K - q.K);
+  const conc = G(rlog(0.005, 0.10), 2);
+  const text = `<p>${ctx} ${srcName}, ${sp(srcF, 'aq')} (${conc.h} mol/L). The ${chem(target)} ions must be removed.</p><p>Propose a salt that could be added to the solution to precipitate the ${chem(target)} ions. Type its chemical formula.</p>`;
+  const anions = options.map(o => `${chem(o.an)} (${chem(o.f)}, ${KSP} = ${fmtN(o.K, 2)})`);
+  const best = options[0];
+  const bestAn = SALT_ANS.find(a => a.ion === best.an);
+  const ex = ['Na', 'K'].map(f => [...FORMULA_MAP.values()].find(v => v.cat.f === f && v.an.ion === best.an).f);
+  const bad = best.f;
+  let sol = H4('What the salt needs') +
+    `<ul class="why" style="font-size:16px;margin:4px 0 0;padding-left:20px">
+      <li><b>A common ion:</b> an anion that forms a slightly soluble salt with ${chem(target)}. From the K<sub>sp</sub> table: ${anions.join('; ')}.</li>
+      <li><b>No ${chem(target)}:</b> adding more ${chem(target)} makes no sense, since you are trying to <i>reduce</i> it.</li>
+      <li><b>It must dissolve:</b> the salt you add has to be soluble (not on the K<sub>sp</sub> table), so pair the anion with Na⁺, K⁺ or NH₄⁺.</li></ul>`;
+  sol += H4('Example answers') + ln(boxA(chem(ex[0])), '&nbsp;', boxA(chem(ex[1]))) +
+    note(`${chem(ex[0])}${sp('', 's')} → ${chem('Na^+')} + ${chem(best.an)}, and ${chem(best.an)} forms ${chem(best.f)}${sp('', 's')} with the ${chem(target)} (${KSP} = ${fmtN(best.K, 2)}, the smallest on the table for ${chem(target)}, so it removes the most). Something like ${chem(bad)} would <i>not</i> work: it is itself only slightly soluble, and it contains ${chem(target)}.`);
+  return { tag: 'Choose a precipitating salt', text, parts: [{ kind: 'salt', label: '<span class="pq">Salt to add:</span>', target, options }],
+    hint: `Look up ${ION_NAME[target]} on the K<sub>sp</sub> table: which anions form slightly soluble salts with ${chem(target)}? Then pick a partner cation that makes the salt you add very soluble.`, sol };
+};
+function judgeSalt(part, str) {
+  const r = parseSalt(str);
+  if (!r || r.empty) return ['bad', 'I can\'t read that as a chemical formula. Check the subscripts, e.g. Na2CO3 or (NH4)2SO4.'];
+  if (r.caseOnly) return ['bad', `Check your capital letters. Did you mean ${chem(r.caseOnly.f)}?`];
+  const { cat, an } = r;
+  const tgt = part.target;
+  if (cat.acid) return ['bad', `${chem(r.f)} is an acid, not a salt. Choose an ionic compound (metal or ammonium cation + anion).`];
+  if (cat.ion === tgt) return ['bad', `${chem(r.f)} contains ${chem(tgt)}. Adding more ${chem(tgt)} doesn't make sense when you're trying to remove it.`];
+  const own = kspFind(cat.ion, an.ion);
+  if (own) return ['bad', `${chem(r.f)} is on the K<sub>sp</sub> table (${KSP} = ${fmtN(own.K, 2)}), so it is only slightly soluble. It won't dissolve enough to supply ${chem(an.ion)} ions. Choose a salt that dissolves completely.`];
+  const ppt = kspFind(tgt, an.ion);
+  if (!ppt) return ['bad', `${chem(an.ion)} doesn't form a slightly soluble salt with ${chem(tgt)} (there is no ${ION_NAME[tgt]} ${an.name || ION_NAME[an.ion] || ''} on the K<sub>sp</sub> table), so nothing would precipitate.`];
+  if (!solubleRule(cat, an)) return ['bad', `${chem(r.f)} isn't on the K<sub>sp</sub> table, but it isn't very soluble either (solubility rules). Use a salt that is sure to dissolve: pair ${chem(an.ion)} with Na⁺, K⁺ or NH₄⁺.`];
+  const best = part.options[0];
+  let msg = `${chem(r.f)} dissolves completely and supplies ${chem(an.ion)}, which precipitates ${chem(ppt.f)} (${KSP} = ${fmtN(ppt.K, 2)}).`;
+  if (ppt.K > 1e-6) msg += ` It works, but ${chem(ppt.f)} is fairly soluble. A salt containing ${chem(best.an)} would remove much more ${chem(tgt)} (${chem(best.f)}: ${KSP} = ${fmtN(best.K, 2)}).`;
+  return ['ok', msg];
+}
+
+/* ---------- Level 4 ---------- */
+const CI_SOURCES = {
+  'CO3^2-': [['sodium carbonate', 'Na2CO3', 1], ['potassium carbonate', 'K2CO3', 1]], 'CrO4^2-': [['sodium chromate', 'Na2CrO4', 1], ['potassium chromate', 'K2CrO4', 1]],
+  'SO4^2-': [['sodium sulfate', 'Na2SO4', 1], ['potassium sulfate', 'K2SO4', 1]], 'C2O4^2-': [['sodium oxalate', 'Na2C2O4', 1]], 'PO4^3-': [['sodium phosphate', 'Na3PO4', 1]],
+  'Cl^-': [['sodium chloride', 'NaCl', 1], ['potassium chloride', 'KCl', 1], ['calcium chloride', 'CaCl2', 2], ['magnesium chloride', 'MgCl2', 2]],
+  'I^-': [['sodium iodide', 'NaI', 1], ['potassium iodide', 'KI', 1]], 'IO3^-': [['potassium iodate', 'KIO3', 1], ['sodium iodate', 'NaIO3', 1]],
+  'S^2-': [['sodium sulfide', 'Na2S', 1]], 'OH^-': [['sodium hydroxide', 'NaOH', 1], ['potassium hydroxide', 'KOH', 1]], 'Br^-': [['sodium bromide', 'NaBr', 1], ['potassium bromide', 'KBr', 1], ['calcium bromide', 'CaBr2', 2]],
+  'F^-': [['sodium fluoride', 'NaF', 1], ['potassium fluoride', 'KF', 1]], 'BrO3^-': [['sodium bromate', 'NaBrO3', 1], ['potassium bromate', 'KBrO3', 1]],
+  'Ba^2+': [['barium nitrate', 'Ba(NO3)2', 1]], 'Ca^2+': [['calcium nitrate', 'Ca(NO3)2', 1]], 'Pb^2+': [['lead(II) nitrate', 'Pb(NO3)2', 1]], 'Mg^2+': [['magnesium nitrate', 'Mg(NO3)2', 1]],
+  'Ag^+': [['silver nitrate', 'AgNO3', 1]], 'Sr^2+': [['strontium nitrate', 'Sr(NO3)2', 1]], 'Zn^2+': [['zinc nitrate', 'Zn(NO3)2', 1]], 'Cu^2+': [['copper(II) nitrate', 'Cu(NO3)2', 1]],
+  'Fe^2+': [['iron(II) nitrate', 'Fe(NO3)2', 1]], 'Fe^3+': [['iron(III) nitrate', 'Fe(NO3)3', 1]], 'Hg2^2+': [['mercury(I) nitrate', 'Hg2(NO3)2', 1]],
+};
+function splitIons(f, ion, per) { // e.g. CaCl2 → Ca²⁺ + 2Cl⁻ ; the "other" ion is just for the equation
+  const M = { Na2CO3: ['2Na^+', 'CO3^2-'], K2CO3: ['2K^+', 'CO3^2-'], Na2CrO4: ['2Na^+', 'CrO4^2-'], K2CrO4: ['2K^+', 'CrO4^2-'], Na2SO4: ['2Na^+', 'SO4^2-'], K2SO4: ['2K^+', 'SO4^2-'],
+    Na2C2O4: ['2Na^+', 'C2O4^2-'], Na3PO4: ['3Na^+', 'PO4^3-'], NaCl: ['Na^+', 'Cl^-'], KCl: ['K^+', 'Cl^-'], CaCl2: ['Ca^2+', '2Cl^-'], MgCl2: ['Mg^2+', '2Cl^-'], NaI: ['Na^+', 'I^-'], KI: ['K^+', 'I^-'],
+    KIO3: ['K^+', 'IO3^-'], NaIO3: ['Na^+', 'IO3^-'], Na2S: ['2Na^+', 'S^2-'], NaOH: ['Na^+', 'OH^-'], KOH: ['K^+', 'OH^-'], NaBr: ['Na^+', 'Br^-'], KBr: ['K^+', 'Br^-'], CaBr2: ['Ca^2+', '2Br^-'],
+    NaF: ['Na^+', 'F^-'], KF: ['K^+', 'F^-'], NaBrO3: ['Na^+', 'BrO3^-'], KBrO3: ['K^+', 'BrO3^-'], 'Ba(NO3)2': ['Ba^2+', '2NO3^-'], 'Ca(NO3)2': ['Ca^2+', '2NO3^-'], 'Pb(NO3)2': ['Pb^2+', '2NO3^-'],
+    'Mg(NO3)2': ['Mg^2+', '2NO3^-'], AgNO3: ['Ag^+', 'NO3^-'], 'Sr(NO3)2': ['Sr^2+', '2NO3^-'], 'Zn(NO3)2': ['Zn^2+', '2NO3^-'], 'Cu(NO3)2': ['Cu^2+', '2NO3^-'], 'Fe(NO3)2': ['Fe^2+', '2NO3^-'],
+    'Fe(NO3)3': ['Fe^3+', '3NO3^-'], 'Hg2(NO3)2': ['Hg2^2+', '2NO3^-'] };
+  return M[f].map(x => { const m = x.match(/^(\d?)(.*)$/); return co(+m[1] || 1) + sp(m[2], 'aq'); }).join(' + ');
+}
+GEN.commonIon = () => {
+  const salt = pick(KSP_TABLE.filter(t => t.cat !== 'Cu^+'));
+  const useAnion = chance(0.65);
+  const ion = useAnion ? salt.an : salt.cat;
+  const [srcName, srcF, per] = pick(CI_SOURCES[ion]);
+  const cs = G(rlog(0.010, 0.50), pick([2, 2, 3]));
+  const C = cs.v * per;
+  const cf = salt.a, cn = salt.b; // # cation, # anion
+  let s;
+  if (useAnion) s = Math.pow(salt.K / Math.pow(C, cn), 1 / cf) / cf;
+  else s = Math.pow(salt.K / Math.pow(C, cf), 1 / cn) / cn;
+  const added = useAnion ? cn * s : cf * s;
+  if (added / C > 0.05 || C / salt.K < 1000) fail();
+  const sPure = Math.pow(salt.K / kspCoef(salt), 1 / (cf + cn));
+  const Cs = fmtN(C, cs.sf);
+  const text = `<p>Determine the molar solubility of ${salt.name}, ${chem(salt.f)}, in a ${cs.h} mol/L solution of ${srcName}, ${sp(srcF, 'aq')}, at 25°C.</p><p class="why">Use the K<sub>sp</sub> value from your reference sheet.</p>`;
+  let sol = H4('Common ion') + ln(sp(srcF, 's'), '<span class="eq">⟶</span>', splitIons(srcF)) +
+    ln(br(ion), '=', per > 1 ? `${per} × ${cs.h} = ${Cs}` : Cs, 'mol/L') + note(`${chem(ion)} is the common ion: it goes in the i row.`);
+  const iC = useAnion ? ['', '0', Cs] : ['', Cs, '0'];
+  const cRow = useAnion ? ['', cx(cf, '+'), xo(cx(cn, '+')) + ' ≈ 0'] : ['', xo(cx(cf, '+')) + ' ≈ 0', cx(cn, '+')];
+  const eRow = useAnion ? ['', cx(cf), `${Cs} + ${xo(cx(cn))}`] : ['', `${Cs} + ${xo(cx(cf))}`, cx(cn)];
+  sol += H4('ICE table') + `<div class="cols"><div>${iceTable(ionCols(salt), { i: iC, c: cRow, e: eRow })}</div><div class="side">${ln(KSP, '=', fmtN(salt.K, 2))}<div class="why">(reference sheet)</div></div></div>`;
+  sol += H4('Can I approximate?') + ln(frac('[I]', KSP), '=', frac(Cs, fmtN(salt.K, 2)), '=', fmtN(C / salt.K, 2), '&gt; 1000') + note('∴ yes: [I] ≈ [E] for the common ion, so the x added to it is crossed out.');
+  const subA = useAnion ? pw(xTerm(cf), cf) + pw(`(${Cs})`, cn) : pw(`(${Cs})`, cf) + pw(xTerm(cn), cn);
+  const nU = useAnion ? cf : cn;
+  const coefU = Math.pow(nU, nU);
+  const restV = useAnion ? Math.pow(C, cn) : Math.pow(C, cf);
+  const xPow = salt.K / restV;
+  sol += H4('Solve') + ln(KSP, '=', kspExpr(salt)) + lni(fmtN(salt.K, 2), '=', subA);
+  if (coefU > 1 || nU > 1) sol += lni(`${coefU > 1 ? coefU : ''}x<sup>${nU > 1 ? nU : ''}</sup>`.replace('<sup></sup>', ''), '=', frac(fmtN(salt.K, 2), pw(`(${Cs})`, useAnion ? cn : cf)), '=', fI(xPow));
+  sol += lni('x', '=', nU > 1 ? root(coefU > 1 ? frac(fI(xPow), coefU) : fI(xPow), nU) : frac(fmtN(salt.K, 2), pw(`(${Cs})`, useAnion ? cn : cf)));
+  sol += ln('∴ molar solubility', '=', boxA(fmtN(s, 2) + ' mol/L'));
+  sol += note(`Does this make sense? Yes: in pure water the molar solubility is ${fmtN(sPure, 2)} mol/L. The common ion shifts the equilibrium left, so much less dissolves.`);
+  return { tag: 'Ksp · common ion', text, parts: [{ kind: 'num', label: '<span class="pq">molar solubility</span>', ans: s, sf: 2, unit: 'M', what: 'conc' }],
+    hint: `${chem(srcF)} dissolves completely and supplies the common ion ${chem(ion)}${per > 1 ? ' (careful: 2 per formula unit)' : ''}. Put that concentration in the i row of the ICE table, check [I]/K<sub>sp</sub> &gt; 1000, and approximate.`, sol };
+};
+
+GEN.conjugate = () => {
+  const isBaseSalt = chance(0.55); // salt of a weak acid → basic solution
+  let src, K, saltName, saltF, ionF, partnerName, spect, KconjLbl, Kgiven, KgivenLbl;
+  if (isBaseSalt) {
+    src = pick(ACIDS.filter(a => a.salt));
+    [saltName, saltF] = src.salt; ionF = src.a; spect = saltF.startsWith('K') ? 'K^+' : 'Na^+';
+    Kgiven = src.K; KgivenLbl = KA; KconjLbl = KB;
+  } else {
+    src = pick(BASES.filter(b => b.salt));
+    [saltName, saltF] = src.salt; ionF = src.bh; spect = 'Cl^-';
+    Kgiven = src.K; KgivenLbl = KB; KconjLbl = KA;
+  }
+  const Kc = KW / Kgiven;
+  const c = G(rlog(0.050, 1.0), pick([2, 3]));
+  const x = Math.sqrt(Kc * c.v);
+  const xEx = (-Kc + Math.sqrt(Kc * Kc + 4 * Kc * c.v)) / 2;
+  if (x < 2e-6) fail();
+  const dp = c.sf;
+  const text = `<p>Calculate the pH of a ${c.h} mol/L solution of ${saltName}, ${sp(saltF, 'aq')}, at 25°C.</p>`;
+  const ionParts = isBaseSalt ? [spect, ionF] : [ionF, spect];
+  let sol = H4('Which ion reacts with water?') + ln(sp(saltF, 's'), '<span class="eq">⟶</span>', sp(ionParts[0], 'aq'), '+', sp(ionParts[1], 'aq')) +
+    note(`${chem(spect)} is a spectator ion. ${chem(ionF)} is the conjugate ${isBaseSalt ? 'base' : 'acid'} of ${src.name} (${chem(isBaseSalt ? src.ha : src.b)}), so it acts as a weak ${isBaseSalt ? 'base' : 'acid'}. Its ${KconjLbl} is not on the sheet, so calculate it.`);
+  sol += H4(`Find ${KconjLbl} of the conjugate`) + `<div class="cols"><div>${ln(KgivenLbl, '=', fmtN(Kgiven, 2))}<div class="why">(${src.name}, reference sheet)</div></div><div class="side">${ln(KA + KB, '=', 'K<sub>w</sub>')}${lni(KconjLbl, '=', frac('K<sub>w</sub>', KgivenLbl), '=', frac('1.0 × 10<sup>−14</sup>', fmtN(Kgiven, 2)), '=', fI(Kc))}</div></div>`;
+  const cols = isBaseSalt
+    ? [{ h: sp(ionF, 'aq') }, { h: sp('H2O', 'l'), solid: true, op: '+' }, { h: sp(src.ha, 'aq'), op: '⇌' }, { h: sp('OH^-', 'aq'), op: '+' }]
+    : [{ h: sp(ionF, 'aq') }, { h: sp('H2O', 'l'), solid: true, op: '+' }, { h: sp('H3O^+', 'aq'), op: '⇌' }, { h: sp(src.b, 'aq'), op: '+' }];
+  sol += H4('ICE table') + iceTable(cols, { i: [c.h, '', '0', '0'], c: ['−x', '', '+x', '+x'], e: [`${c.h} − ${xo('x')}`, '', 'x', 'x'] });
+  sol += H4('Can I approximate?') + ln(frac('[I]', KconjLbl), '=', frac(c.h, fI(Kc)), '=', fmtN(c.v / Kc, 2), '&gt; 1000') + note('∴ yes: [I] ≈ [E]');
+  const kx = isBaseSalt ? frac(br(src.ha) + br('OH^-'), br(ionF)) : frac(br('H3O^+') + br(src.b), br(ionF));
+  sol += H4('Solve for x') + ln(KconjLbl, '=', kx) + lni(fI(Kc), '=', frac('(x)(x)', c.h)) + lni('x', '=', root(`(${fI(Kc)})(${c.h})`), '=', fI(x), 'mol/L', '=', isBaseSalt ? br('OH^-') : br('H3O^+'));
+  let ans, alt;
+  if (isBaseSalt) {
+    const pOH = -Math.log10(x);
+    ans = 14 - pOH; alt = 14 + Math.log10(xEx);
+    sol += H4('pH') + ln('pOH', '= −log(' + fI(x) + ')', '=', fixed(pOH, dp + 1)) + ln('pH', '= 14 − ' + fixed(pOH, dp + 1), '=', boxA(fixed(ans, dp)));
+  } else {
+    ans = -Math.log10(x); alt = -Math.log10(xEx);
+    sol += H4('pH') + ln('pH', '= −log(' + fI(x) + ')', '=', boxA(fixed(ans, dp)));
+  }
+  return { tag: 'Conjugate acid / base · pH', text, parts: [{ kind: 'num', label: 'pH =', ans, alts: [alt], sf: dp, unit: 'none', what: 'pH' }],
+    hint: `Split the salt into its ions. One is a spectator; the other is the conjugate ${isBaseSalt ? 'base of a weak acid' : 'acid of a weak base'} on your sheet. Use ${KA}·${KB} = K<sub>w</sub> to get its ${KconjLbl}, then do a weak ${isBaseSalt ? 'base' : 'acid'} ICE table.`, sol };
+};
+
+const UNK_ACIDS = ['hydrogen cyanate', 'methanoic acid', 'benzoic acid', 'hypochlorous acid', 'hydrogen peroxide'];
+const UNK_BASES = ['trimethylamine', 'ammonia', 'hydrazine', 'hydroxylamine', 'pyridine', 'aniline'];
+GEN.unknown = () => {
+  const isAcid = chance(0.5);
+  const list = isAcid ? ACIDS : BASES;
+  const want = pick(isAcid ? UNK_ACIDS : UNK_BASES);
+  const spc = list.find(z => z.name === want);
+  const c = G(pick([0.100, 0.200, 0.250, 0.150, 0.0500, 0.500]), 3);
+  const K = spc.K;
+  const xTrue = (-K + Math.sqrt(K * K + 4 * K * c.v)) / 2;
+  if (xTrue < 3e-7) fail();
+  const pH = isAcid ? -Math.log10(xTrue) : 14 + Math.log10(xTrue);
+  const pHr = Math.round(pH * 100) / 100;
+  const pX = isAcid ? pHr : 14 - pHr;
+  const x = Math.pow(10, -pX);
+  const Kap = x * x / c.v, Kex = x * x / (c.v - x);
+  // the closest table entry must be the right one for both versions
+  const near = k => list.reduce((b, z) => Math.abs(Math.log(z.K / k)) < Math.abs(Math.log(b.K / k)) ? z : b, list[0]);
+  if (near(Kap) !== spc || near(Kex) !== spc) fail();
+  const ratio = Math.abs(Math.log(Kap / K));
+  const runner = list.filter(z => z !== spc).reduce((b, z) => Math.min(b, Math.abs(Math.log(z.K / Kap))), 99);
+  if (runner < 2 * ratio + 0.15) fail();
+  const L = isAcid ? KA : KB;
+  const text = `<p>A student makes a ${c.h} mol/L solution of an unknown weak ${isAcid ? 'acid' : 'base'} and measures its pH to be ${pHr.toFixed(2)}. Calculate ${L}, then use your reference sheet to identify the unknown ${isAcid ? 'acid' : 'base'}.</p>`;
+  const cols = isAcid
+    ? [{ h: sp('HA', 'aq') }, { h: sp('H2O', 'l'), solid: true, op: '+' }, { h: sp('H3O^+', 'aq'), op: '⇌' }, { h: sp('A^-', 'aq'), op: '+' }]
+    : [{ h: sp('B', 'aq') }, { h: sp('H2O', 'l'), solid: true, op: '+' }, { h: sp('BH^+', 'aq'), op: '⇌' }, { h: sp('OH^-', 'aq'), op: '+' }];
+  const xs = `10<sup>−${pX.toFixed(2)}</sup>`;
+  let sol = H4('ICE table') + iceTable(cols, { i: [c.h, '', '0', '0'], c: ['−x', '', '+x', '+x'], e: [`${c.h} − x`, '', `x = ${xs}`, `x = ${xs}`] });
+  sol += H4('Find x from the pH');
+  if (isAcid) sol += ln(br('H3O^+'), '=', `10<sup>−pH</sup>`, '=', xs, '=', fI(x), 'mol/L = x');
+  else sol += ln('pOH', '= 14 − pH', `= 14 − ${pHr.toFixed(2)}`, '=', pX.toFixed(2)) + ln(br('OH^-'), '=', `10<sup>−pOH</sup>`, '=', xs, '=', fI(x), 'mol/L = x');
+  sol += note(`x is tiny compared with ${c.h}, so ${c.h} − x ≈ ${c.h} (makes life easier).`);
+  const kx = isAcid ? frac(br('H3O^+') + br('A^-'), br('HA')) : frac(br('BH^+') + br('OH^-'), br('B'));
+  sol += H4('Equilibrium constant') + ln(L, '=', kx, '=', frac(`(${xs})<sup>2</sup>`, c.h), '=', boxA(fmtN(Kap, 2)));
+  sol += H4('Match it to the table') + ln(boxA(`${spc.name}, ${chem(isAcid ? spc.ha : spc.b)}`)) + note(`The sheet lists ${L} = ${fmtN(K, 2)} for ${spc.name}, the closest match.`);
+  const opts = list.map(z => z.name);
+  return { tag: `Identify an unknown weak ${isAcid ? 'acid' : 'base'}`, text, parts: [
+      { kind: 'num', label: `${L} =`, ans: Kap, alts: [Kex], sf: 2, unit: 'none', what: 'K', tolMin: 0.04 },
+      { kind: 'choice', label: `<span class="pq">The unknown ${isAcid ? 'acid' : 'base'} is</span>`, options: opts, ans: spc.name }],
+    hint: `${isAcid ? 'Use the pH to find [H₃O⁺] = 10<sup>−pH</sup>.' : 'Use the pH to find pOH = 14 − pH, then [OH⁻] = 10<sup>−pOH</sup>.'} That is x in the ICE table. Then ${L} = x²/(${c.h} − x).`, sol };
+};
+
+// Quadratic: cannot approximate, not a perfect square
+GEN.quadratic = () => {
+  const kind = pick(['weak', 'weak', 'dissoc', 'n2o4', '2C', '11']);
+  let a, b, cq, x, text, sol = '', parts, rows, rx, hint;
+  const quadLines = (A, B, C, lhs) => {
+    if (A < 0) { A = -A; B = -B; C = -C; }
+    const disc = B * B - 4 * A * C;
+    const r1 = (-B + Math.sqrt(disc)) / (2 * A), r2 = (-B - Math.sqrt(disc)) / (2 * A);
+    const sg = (v, first) => (v < 0 ? (first ? '−' : '− ') : (first ? '' : '+ ')) + fI(Math.abs(v));
+    return { r1, r2, html: ln(lhs) + H4('Expand, collect terms, then use the quadratic formula') + ln(`${sg(A, 1)}x<sup>2</sup> ${sg(B)}x ${sg(C)} = 0`) + ln('a =', fI(A) + ',&nbsp; b =', fI(B) + ',&nbsp; c =', fI(C)) +
+      ln('x', '=', frac('−b ± ' + root('b<sup>2</sup> − 4ac'), '2a')) + lni('=', frac(`−(${fI(B)}) ± ${root(`(${fI(B)})<sup>2</sup> − 4(${fI(A)})(${fI(C)})`)}`, `2(${fI(A)})`)) +
+      lni('x', '=', fI(r1), '&nbsp;or&nbsp; x =', fI(r2)) };
+  };
+  if (kind === 'weak') {
+    const isAcid = chance(0.6);
+    const spc = isAcid ? pick(ACIDS.filter(z => !z.approx && z.K >= 1e-4)) : pick(BASES.filter(z => z.K >= 1.5e-5));
+    const K = spc.K;
+    const cv = G(K * rlog(4, 150), pick([2, 3]));
+    if (cv.v < 0.0010 || cv.v > 0.8) fail();
+    x = (-K + Math.sqrt(K * K + 4 * K * cv.v)) / 2;
+    const fml = isAcid ? spc.ha : spc.b;
+    const dp = cv.sf;
+    text = `<p>Calculate the pH of a ${cv.h} mol/L solution of ${spc.name}, ${sp(fml, 'aq')}, at 25°C.</p>`;
+    const Kl = isAcid ? KA : KB;
+    const cols = isAcid
+      ? [{ h: sp(spc.ha, 'aq') }, { h: sp('H2O', 'l'), solid: true, op: '+' }, { h: sp('H3O^+', 'aq'), op: '⇌' }, { h: sp(spc.a, 'aq'), op: '+' }]
+      : [{ h: sp(spc.b, 'aq') }, { h: sp('H2O', 'l'), solid: true, op: '+' }, { h: sp(spc.bh, 'aq'), op: '⇌' }, { h: sp('OH^-', 'aq'), op: '+' }];
+    sol += H4('ICE table') + `<div class="cols"><div>${iceTable(cols, { i: [cv.h, '', '0', '0'], c: ['−x', '', '+x', '+x'], e: [`${cv.h} − x`, '', 'x', 'x'] })}</div><div class="side">${ln(Kl, '=', fmtN(K, 2))}<div class="why">(reference sheet)</div></div></div>`;
+    sol += H4('Can I approximate?') + ln(frac('[I]', Kl), '=', frac(cv.h, fmtN(K, 2)), '=', fmtN(cv.v / K, 2), '&lt; 1000') + note('∴ cannot approximate ☹. Keep the x and solve the quadratic.');
+    sol += H4('Rearrange') + ln(Kl, '=', isAcid ? frac(br('H3O^+') + br(spc.a), br(spc.ha)) : frac(br(spc.bh) + br('OH^-'), br(spc.b))) + lni(fmtN(K, 2), '=', frac('x<sup>2</sup>', `${cv.h} − x`)) +
+      lni(`(${fmtN(K, 2)})(${cv.h}) − ${fmtN(K, 2)}x = x<sup>2</sup>`);
+    const q = quadLines(1, K, -K * cv.v, '');
+    sol += q.html.replace('<div class="ln"></div>', '') + note('Reject the negative root: a concentration cannot be negative.');
+    const pX = -Math.log10(x);
+    let ans;
+    sol += ln('x', '=', fI(x), 'mol/L', '=', isAcid ? br('H3O^+') : br('OH^-'));
+    if (isAcid) { ans = pX; sol += H4('pH') + ln('pH', '= −log(' + fI(x) + ')', '=', boxA(fixed(pX, dp))); }
+    else { ans = 14 - pX; sol += H4('pH') + ln('pOH', '= −log(' + fI(x) + ')', '=', fixed(pX, dp + 1)) + ln('pH', '= 14 − ' + fixed(pX, dp + 1), '=', boxA(fixed(ans, dp))); }
+    parts = [{ kind: 'num', label: 'pH =', ans, sf: dp, unit: 'none', what: 'pH', approxTrap: isAcid ? -Math.log10(Math.sqrt(K * cv.v)) : 14 + Math.log10(Math.sqrt(K * cv.v)) }];
+    hint = `Check [I]/${Kl}: it is less than 1000, so you can't drop the x. Write ${Kl} = x²/(${cv.h} − x), rearrange into ax² + bx + c = 0 and use the quadratic formula.`;
+    return { tag: 'Quadratic · weak ' + (isAcid ? 'acid' : 'base'), text, parts, hint, sol };
+  }
+  // gas-phase
+  let Kg, I, S, A, B, C, e = {};
+  if (kind === 'dissoc' || kind === 'n2o4') {
+    rx = RX[kind === 'n2o4' ? 'N2O4' : pick(['PCl5', 'SO2Cl2', 'COCl2dec'])];
+    I = initialConc(rx, { range: [0.10, 1.2] });
+    const a0 = I.i[rx.R[0].f];
+    Kg = G(a0 * rlog(0.03, 0.6), 2);
+    if (a0 / Kg.v >= 1000) fail();
+    const m = kind === 'n2o4' ? 4 : 1;
+    A = m; B = Kg.v; C = -Kg.v * a0;
+  } else if (kind === '2C') {
+    rx = RX[pick(['HI', 'ICl', 'BrCl'])];
+    I = initialConc(rx, { range: [0.10, 1.2] });
+    const [p, q] = rx.R.map(s => I.i[s.f]);
+    if (Math.abs(p - q) / Math.max(p, q) < 0.15) fail();
+    Kg = G(rnd(5, 60), pick([2, 3]));
+    A = 4 - Kg.v; B = Kg.v * (p + q); C = -Kg.v * p * q;
+  } else {
+    rx = RX.WGS;
+    I = initialConc(rx, { range: [0.10, 1.2] });
+    const [p, q] = rx.R.map(s => I.i[s.f]);
+    if (Math.abs(p - q) / Math.max(p, q) < 0.15) fail();
+    Kg = G(rnd(0.3, 5), 2);
+    if (Math.abs(Kg.v - 1) < 0.15) fail();
+    A = 1 - Kg.v; B = Kg.v * (p + q); C = -Kg.v * p * q;
+  }
+  S = allSp(rx);
+  const minX = Math.min(...rx.R.map(s => I.i[s.f] / s.n));
+  const disc = B * B - 4 * A * C;
+  const roots = [(-B + Math.sqrt(disc)) / (2 * A), (-B - Math.sqrt(disc)) / (2 * A)];
+  x = roots.find(r => r > 0 && r < minX);
+  if (x === undefined) fail();
+  for (const s of S) e[s.f] = s.side === 'R' ? I.i[s.f] - s.n * x : s.n * x;
+  if (Object.values(e).some(v => v < 0.003)) fail();
+  const iS = f => I.d[f];
+  const ivs = S.map(s => s.side === 'R' ? iS(s.f) : '0');
+  rows = { i: ivs, c: S.map(s => cx(s.n, s.side === 'R' ? '−' : '+')), e: S.map((s, k) => s.side === 'R' ? `${ivs[k]} − ${cx(s.n)}` : cx(s.n)) };
+  const askP = rx.P[0], askR = rx.R[0];
+  const sf = Math.min(Kg.sf, ...I.gv.map(z => z.sf));
+  text = `<p>${I.text} at ${tempTxt().replace('a certain temperature', 'a constant temperature')}. Initially, there are no products.</p>${rxHTML(rx, `${KEQ} = ${Kg.h}`)}<p>Determine the equilibrium concentrations of ${chem(askP.f)} and ${chem(askR.f)}.</p>`;
+  if (I.mol) sol += H4('Initial concentrations') + I.side;
+  sol += H4('ICE table') + iceTable(iceCols(rx), rows);
+  const minR = rx.R.reduce((m, s) => I.i[s.f] < I.i[m.f] ? s : m, rx.R[0]);
+  sol += H4('Can I approximate?') + ln(frac('[I]', KEQ), '=', frac(iS(minR.f), Kg.h), '=', fmtN(I.i[minR.f] / Kg.v, 2), '&lt; 1000') +
+    note('∴ cannot approximate ☹' + (kind === '2C' || kind === '11' ? ', and the initial concentrations are different, so it is not a perfect square either.' : '.') + ' Solve the quadratic.');
+  const sub = kSub(rx.P.map(s => [cx(s.n), s.n]), rx.R.map((s, k) => [rows.e[S.indexOf(S.find(z => z.f === s.f))], s.n]));
+  sol += H4('Rearrange') + ln(KEQ, '=', kExpr(rx.P, rx.R)) + lni(Kg.h, '=', sub);
+  let expand;
+  if (kind === 'dissoc') expand = `(${Kg.h})(${iS(askR.f)}) − ${Kg.h}x = x<sup>2</sup>`;
+  else if (kind === 'n2o4') expand = `(${Kg.h})(${iS(askR.f)}) − ${Kg.h}x = 4x<sup>2</sup>`;
+  else { const [p, q] = rx.R.map(s => iS(s.f)); expand = `${Kg.h}(${p} − x)(${q} − x) = ${kind === '2C' ? '4x<sup>2</sup>' : 'x<sup>2</sup>'}`; }
+  const q = quadLines(A, B, C, '');
+  sol += lni(expand) + q.html.replace('<div class="ln"></div>', '');
+  const other = roots.find(r => r !== x);
+  sol += note(other < 0 ? 'Reject the negative root: x cannot be negative.' : `Reject x = ${fI(other)}: it is bigger than the starting amount, so it would make a concentration negative.`);
+  sol += H4('Equilibrium concentrations');
+  for (const s of S) {
+    const k = S.indexOf(s);
+    const ask = s.f === askP.f || s.f === askR.f;
+    sol += ln(`∴ ${br(s.f)}`, '=', rows.e[k], '=', ask ? boxA(fmtN(e[s.f], sf) + ' mol/L') : fI(e[s.f]) + ' mol/L');
+  }
+  parts = [{ kind: 'num', label: `${br(askP.f)} =`, ans: e[askP.f], sf, unit: 'M', what: 'conc' },
+    { kind: 'num', label: `${br(askR.f)} =`, ans: e[askR.f], sf, unit: 'M', what: 'conc' }];
+  hint = `${I.mol ? 'Convert to concentrations first. ' : ''}[I]/K is less than 1000, so you cannot approximate${kind === '2C' || kind === '11' ? ', and with different starting amounts it is not a perfect square' : ''}. Expand the K expression into ax² + bx + c = 0 and use the quadratic formula. Keep the root that gives positive concentrations.`;
+  return { tag: 'Quadratic · ICE table', text, parts, hint, sol };
+};
+
+/* ================= levels & type rotation ================= */
+const LEVELS = {
+  1: [['findK', 1], ['findConc', 1], ['strongPH', 1]],
+  2: [['iceK', 1.3], ['kspS', 1], ['kspFromS', 1]],
+  3: [['square', 1], ['approx', 1], ['weakPH', 1], ['salt', 1]],
+  4: [['commonIon', 1], ['conjugate', 1], ['unknown', 1], ['quadratic', 0.6]],
+};
+const L4_CORE = ['commonIon', 'conjugate', 'unknown'];
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem('eqPracticeL4Seen') || '[]'); } catch (e) { return mem.seen; } },
+  set(v) { mem.seen = v; try { localStorage.setItem('eqPracticeL4Seen', JSON.stringify(v)); } catch (e) {} },
+};
+const mem = { seen: [] };
+function seenL4() { const s = new Set(store.get().concat(mem.seen)); return s; }
+function quadUnlocked() { const s = seenL4(); return L4_CORE.every(t => s.has(t)); }
+function wpick(list) { const tot = list.reduce((s, x) => s + x[1], 0); let r = Math.random() * tot; for (const [it, w] of list) if ((r -= w) < 0) return it; return list[list.length - 1][0]; }
+let lastType = null;
+function chooseType(level) {
+  let L = LEVELS[level].slice();
+  if (level === 4) {
+    const seen = seenL4();
+    if (!quadUnlocked()) {
+      L = L.filter(([t]) => t !== 'quadratic');
+      const unseen = L.filter(([t]) => !seen.has(t));
+      if (unseen.length) L = unseen;
+    }
+  }
+  const noRep = L.filter(([t]) => t !== lastType);
+  return wpick(noRep.length ? noRep : L);
+}
+function makeQuestion(type) {
+  for (let k = 0; k < 400; k++) {
+    try { return { type, ...GEN[type]() }; } catch (e) { if (e !== RETRY) throw e; }
+  }
+  throw new Error('could not generate ' + type);
+}
+
+/* ================= answer checking ================= */
+const SUPR = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-', '⁺': '+' };
+function parseNum(str, expStr) {
+  let s = String(str).trim();
+  s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g, m => '^' + [...m].map(c => SUPR[c]).join(''));
+  s = s.replace(/\s+/g, '').replace(/[−–]/g, '-');
+  if (!s.includes('.') && /^\-?\d*,\d+$/.test(s)) s = s.replace(',', '.');
+  const re = /^([+-]?)(\d*\.?\d*)(?:[eE]([+-]?\d+)|[x×X*·]10\^?\(?([+-]?\d+)\)?)?$/;
+  const mt = s.match(re);
+  if (!mt || !/\d/.test(mt[2])) return null;
+  let exp = parseInt(mt[3] ?? mt[4] ?? '0', 10);
+  const ex2 = String(expStr || '').trim().replace(/[−–]/g, '-').replace(/\s+/g, '');
+  if (ex2) {
+    if (mt[3] !== undefined || mt[4] !== undefined) return { conflict: true };
+    if (!/^[+-]?\d+$/.test(ex2)) return { badExp: true };
+    exp = parseInt(ex2, 10);
+  }
+  const mant = mt[2];
+  let min, max;
+  if (mant.includes('.')) {
+    const d = mant.replace('.', '').replace(/^0+/, '');
+    min = max = Math.max(1, d.length);
+  } else {
+    const d = mant.replace(/^0+/, '');
+    if (!d) { min = max = 1; } else { const tz = d.match(/0*$/)[0].length; min = Math.max(1, d.length - tz); max = d.length; }
+  }
+  const dp = mant.includes('.') ? mant.split('.')[1].length : 0;
+  const value = parseFloat((mt[1] || '') + mant) * Math.pow(10, exp);
+  if (!isFinite(value)) return null;
+  return { value, min, max, dp, sci: exp !== 0 || !!ex2 };
+}
+const UNITS = [['', '— unit —'], ['none', 'no unit'], ['M', 'mol/L'], ['mol', 'mol'], ['g', 'g'], ['L', 'L'], ['gL', 'g/L']];
+function checkNum(part, numStr, expStr, unit) {
+  const p = parseNum(numStr, expStr);
+  if (p && p.conflict) return ['bad', 'Use either the ×10 box or e-notation, not both.'];
+  if (p && p.badExp) return ['bad', 'The power of ten should be a whole number, like −6.'];
+  if (!p) return ['bad', 'Type a number first, for example 0.24, 1.6e-5 or 7.90 (then the power in the small box).'];
+  if (!unit) return ['warn', 'Choose a unit before you check (pick "no unit" if there isn\'t one).'];
+  if (unit !== part.unit) {
+    if (part.what === 'K') return ['bad', 'Check the unit. Equilibrium constants (K, K<sub>sp</sub>, K<sub>a</sub>, K<sub>b</sub>) are written without a unit.'];
+    if (part.what === 'pH') return ['bad', 'Check the unit. pH and pOH have no unit.'];
+    return ['bad', 'Check the unit. This is a concentration.'];
+  }
+  const targets = [part.ans].concat(part.alts || []);
+  if (part.what === 'pH') {
+    const tol = Math.min(0.06, 0.02 + 0.5 * Math.pow(10, -p.dp));
+    const ok = targets.some(t => Math.abs(p.value - t) <= tol);
+    if (!ok) {
+      if (part.approxTrap !== undefined && Math.abs(p.value - part.approxTrap) <= tol) return ['bad', 'Close, but that is the approximated answer. Check [I]/K: you can\'t approximate here.'];
+      if (targets.some(t => Math.abs(p.value - (14 - t)) <= tol)) return ['bad', 'Not quite. Did you find pOH instead of pH (or the other way round)?'];
+      return ['bad', 'Not quite. Check your setup and your arithmetic.'];
+    }
+    if (p.sci) return ['warn', 'Right value, but write a pH as an ordinary decimal (no ×10).'];
+    if (Math.abs(p.dp - part.sf) > 1) return ['warn', `Right value, but check your sig digs. For a pH, the digits after the decimal point count: this one should have ${part.sf} decimal place${part.sf > 1 ? 's' : ''}.`];
+    return ['ok', `${part.label.replace(' =', '')} = ${fixed(part.ans, part.sf)}`];
+  }
+  const e = Math.floor(Math.log10(Math.abs(p.value) || 1));
+  const ulpRel = 0.5 * Math.pow(10, e - (p.max - 1)) / Math.abs(part.ans);
+  const tol = Math.min(0.09, Math.max(part.tolMin || 0.025, ulpRel + 0.012));
+  const close = t => Math.abs(p.value - t) / Math.abs(t) <= tol;
+  if (!targets.some(close)) {
+    let m = 'Not quite. Check your setup and your arithmetic.';
+    if (p.value < 0) m = 'Not quite: concentrations and K values can\'t be negative.';
+    else if (targets.some(t => Math.abs(Math.log10(p.value / t) - Math.round(Math.log10(p.value / t))) < 0.01 && Math.round(Math.log10(p.value / t)) !== 0)) m = 'Your digits look right, but the power of ten is off. Check your scientific notation.';
+    return ['bad', m];
+  }
+  const lo = Math.max(1, part.sf - 1), hi = part.sf + 1;
+  if (!(p.max >= lo && p.min <= hi)) {
+    const yours = p.min === p.max ? p.min : `${p.min} to ${p.max}`;
+    return ['warn', `Right value, but check your sig digs: you have ${yours}, and the data supports ${part.sf}.`];
+  }
+  return ['ok', `${part.label.replace(/ =$/, '').replace(/<span class="pq">(.*)<\/span>/, '$1')} = ${fmtN(part.ans, part.sf)}${part.unit === 'M' ? ' mol/L' : ''}`];
+}
+
+/* ================= UI ================= */
+let level = 0, Q = null, solved = 0;
+const qs = { done: [], solShown: false, hint: false };
+function renderQuestion() {
+  $('lvlBadge').textContent = '🌶️'.repeat(level);
+  $('qtag').textContent = Q.tag;
+  $('qtext').innerHTML = Q.text;
+  qs.done = Q.parts.map(() => false); qs.solShown = false; qs.hint = false;
+  $('hintBox').innerHTML = ''; $('solCard').classList.add('hidden'); $('solBtn').textContent = 'Show full solution';
+  $('solBox').innerHTML = Q.sol;
+  const multi = Q.parts.length > 1;
+  $('tip').style.display = Q.parts.some(p => p.kind === 'num' && p.what !== 'pH') ? '' : 'none';
+  $('parts').innerHTML = Q.parts.map((p, i) => {
+    let inp;
+    if (p.kind === 'num') inp = `<input id="n${i}" class="num" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Answer">
+      ${p.what === 'pH' ? '' : `<span class="sci" title="Optional: power of ten"><span class="ten">× 10</span><input id="x${i}" type="text" inputmode="numeric" autocomplete="off" aria-label="Power of ten (optional)"></span>`}
+      <select id="u${i}" aria-label="Unit">${UNITS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>`;
+    else if (p.kind === 'salt') inp = `<input id="n${i}" class="formula" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. Na2SO4" aria-label="Chemical formula">`;
+    else inp = `<select id="n${i}" aria-label="Choice"><option value="">— choose —</option>${p.options.map(o => `<option>${o}</option>`).join('')}</select>`;
+    return `<div class="part" id="part${i}"><div class="prow"><span class="plabel">${multi ? `<span class="pq">${String.fromCharCode(97 + i)})</span>` : ''}${p.label}</span>${inp}<button class="btn primary" data-chk="${i}">Check</button></div><div class="fb" id="fb${i}"></div></div>`;
+  }).join('');
+  Q.parts.forEach((p, i) => {
+    const go = () => checkPart(i);
+    document.querySelector(`[data-chk="${i}"]`).onclick = go;
+    for (const id of ['n', 'x']) { const el = $(id + i); if (el && el.tagName === 'INPUT') el.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }); }
+  });
+  updateScore();
+  window.__Q = Q;
+  const first = $('n0'); if (first && window.innerWidth > 700) first.focus({ preventScroll: true });
+}
+function checkPart(i) {
+  const p = Q.parts[i];
+  let res;
+  if (p.kind === 'num') res = checkNum(p, $('n' + i).value, $('x' + i) ? $('x' + i).value : '', $('u' + i).value);
+  else if (p.kind === 'salt') res = judgeSalt(p, $('n' + i).value);
+  else res = !$('n' + i).value ? ['warn', 'Choose one first.'] : $('n' + i).value === p.ans ? ['ok', `It's ${p.ans}.`] : ['bad', `Not that one. Compare the ${p.label.includes('acid') ? 'K<sub>a</sub>' : 'K<sub>b</sub>'} you calculated with the table again.`];
+  const [cls, msg] = res;
+  const fb = $('fb' + i);
+  fb.className = 'fb ' + cls;
+  fb.innerHTML = cls === 'ok' ? `✓ Correct! <span class="why">${msg}</span>` : (cls === 'warn' ? '⚠ ' : '✗ ') + msg;
+  if (cls === 'ok') {
+    $('part' + i).classList.add('done');
+    if (!qs.done[i]) { qs.done[i] = true; if (qs.done.every(Boolean) && !qs.solShown) { solved++; updateScore(); } }
+    const nxt = $('n' + (i + 1)); if (nxt) nxt.focus({ preventScroll: true });
+  }
+}
+function updateScore() { $('score').textContent = solved ? `${solved} solved` : ''; }
+function newQuestion() {
+  const type = chooseType(level);
+  Q = makeQuestion(type);
+  lastType = type;
+  if (level === 4 && L4_CORE.includes(type)) { const s = seenL4(); s.add(type); store.set([...s]); }
+  renderQuestion();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function lockNote() {
+  const s = seenL4(); const n = L4_CORE.filter(t => s.has(t)).length;
+  $('lockNote').textContent = n >= 3 ? 'Quadratic questions unlocked.' : `Quadratic questions unlock after you have tried the other three types (${n}/3).`;
+}
+document.querySelectorAll('.lvl').forEach(b => b.onclick = () => { level = +b.dataset.l; lastType = null; $('chooser').classList.add('hidden'); newQuestion(); });
+$('lvlBtn').onclick = () => { lockNote(); $('chooser').classList.remove('hidden'); };
+$('nextBtn').onclick = newQuestion;
+$('hintBtn').onclick = () => { $('hintBox').innerHTML = '<b>Hint:</b> ' + Q.hint; };
+$('solBtn').onclick = () => {
+  const hid = $('solCard').classList.toggle('hidden');
+  $('solBtn').textContent = hid ? 'Show full solution' : 'Hide solution';
+  if (!hid) { qs.solShown = true; $('solCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+};
+// reference tables
+$('refKsp').innerHTML = '<tr><th>Name</th><th>Formula</th><th>K<sub>sp</sub></th></tr>' + KSP_TABLE.map(t => `<tr><td>${t.name}</td><td>${sp(t.f, 's')}</td><td>${fmtN(t.K, 2)}</td></tr>`).join('');
+$('refKa').innerHTML = '<tr><th>Name</th><th>Acid</th><th>Conj. base</th><th>K<sub>a</sub></th></tr>' + ACIDS.map(t => `<tr><td>${t.name}</td><td>${chem(t.ha)}</td><td>${chem(t.a)}</td><td>${t.approx ? '~' : ''}${fmtN(t.K, t.approx ? 1 : 2)}</td></tr>`).join('');
+$('refKb').innerHTML = '<tr><th>Name</th><th>Formula</th><th>K<sub>b</sub></th></tr>' + BASES.map(t => `<tr><td>${t.name}</td><td>${chem(t.b)}</td><td>${fmtN(t.K, 2)}</td></tr>`).join('');
+$('refBtn').onclick = () => $('refModal').classList.remove('hidden');
+$('refClose').onclick = () => $('refModal').classList.add('hidden');
+$('refModal').addEventListener('click', e => { if (e.target.id === 'refModal') $('refModal').classList.add('hidden'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('refModal').classList.add('hidden'); });
+$('fsBtn').onclick = () => {
+  const d = document, el = d.documentElement;
+  const isFs = d.fullscreenElement || d.webkitFullscreenElement;
+  try {
+    if (isFs) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+    else { const r = (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (r && r.catch) r.catch(() => { $('fsBtn').textContent = 'Full screen not available'; }); }
+  } catch (e) { $('fsBtn').textContent = 'Full screen not available'; }
+};
+const fsChange = () => { $('fsBtn').textContent = (document.fullscreenElement || document.webkitFullscreenElement) ? '✕ Exit full screen' : '⛶ Full screen'; };
+document.addEventListener('fullscreenchange', fsChange);
+document.addEventListener('webkitfullscreenchange', fsChange);
+lockNote();
+// test hooks
+window.__eq = { GEN, makeQuestion, checkNum, judgeSalt, parseSalt, fmtN, LEVELS, chooseType, quadUnlocked, store, mem };
+</script>
+</body>
+</html>

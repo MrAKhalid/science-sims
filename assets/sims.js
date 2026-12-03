@@ -2,7 +2,7 @@
 // 1. Put the .html file in the right course/unit folder.
 // 2. Add one line to that unit's "sims" list below: { title, file, blurb }.
 // Bump this number whenever a simulation file changes, so browsers load the new copy.
-window.SIMS_VERSION = "202612021600";
+window.SIMS_VERSION = "202612031800";
 
 window.COURSES = {
   sph4u1: {
@@ -44,6 +44,7 @@ window.COURSES = {
         { title: "Introduction to Equilibrium Systems", file: "intro-to-equilibrium-systems.html", blurb: "Five real systems at dynamic equilibrium (club soda, CaCO₃, sea ice, iodine, N₂O₄/NO₂) at macro and molecular scale. Molecules trade places across each boundary so students see both processes happening at the same rate. Classifications stay hidden until revealed." },
         { title: "Quantitative Changes in Equilibrium Systems", file: "quantitative-changes-in-equilibrium-systems.html", blurb: "Two activities on gas equilibria. Determining Equilibrium Constants: run the reaction and calculate K from equilibrium concentrations. Determining Equilibrium Concentrations: K is given, students solve an ICE table, type their answers and press Check to watch the graph settle on them. Includes heterogeneous equilibria (solids and liquids left out of K) and the 1000 × K approximation rule." },
         { title: "Le Châtelier's Principle", file: "le-chateliers-principle.html", blurb: "Disturb a gas equilibrium in a sealed piston vessel: add or remove gases, push the piston in, pump in argon, heat or cool. A concentration vs time graph draws each shift as it happens. Four reactions: Haber process, NO₂/N₂O₄ (colour change), H₂/I₂/HI and CO₂/H₂/CO/H₂O (no pressure effect). Pause to predict, with the explanation hidden until revealed." },
+        { title: "Equilibrium Problem Practice", file: "equilibrium-problem-practice.html", blurb: "An endless worksheet of random equilibrium problems at four chili levels: K from equilibrium concentrations, ICE tables (square roots, approximations and the quadratic formula), Ksp, molar solubility with a common ion, choosing a salt to precipitate an ion, and the pH of strong, weak and conjugate acids and bases. Type the answer, pick the unit, and open a full worked solution with ICE tables." },
         { title: "Ksp and the Common Ion Effect", file: "ksp-common-ion-effect.html", blurb: "Start with distilled water and a conductivity probe, then add a slightly soluble salt from the reference table or a very soluble one like Na₂CO₃ to compare, at macro and (optional) molecular scale. Find Ksp from molar solubility, or find molar solubility from Ksp, then add a common ion and watch the precipitate form. Optional ion concentration graph; worked ICE-table solutions stay hidden until revealed." },
       ]},
       { id: "electrochemistry", name: "Electrochemistry", sims: [] }
