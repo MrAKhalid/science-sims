@@ -117,7 +117,9 @@ table.ice td.op{padding:3px 2px}
 @media (max-width:460px){.lvls{grid-template-columns:1fr}}
 .lvl{border:2px solid var(--line);background:var(--surface-2);border-radius:12px;padding:12px;text-align:left;cursor:pointer;font:inherit;color:var(--ink);display:flex;flex-direction:column;gap:6px}
 .lvl:hover{border-color:var(--accent)}
-.lvl .chili{font-size:22px;letter-spacing:2px;line-height:1.3}
+.lvl .chili{font-size:34px;letter-spacing:2px;line-height:1.3}
+.lvl{align-items:center;justify-content:center;padding:26px 12px}
+#chooser h2{margin-bottom:16px;text-align:center}
 .lvl ul{margin:0;padding-left:17px;font-size:13.5px;color:var(--muted)}
 .lvl li{margin:2px 0}
 .lock{font-size:12.5px;color:var(--muted);font-style:italic}
@@ -167,17 +169,11 @@ table.ref td:last-child{white-space:nowrap}
 <div id="chooser" class="modal">
   <div class="box">
     <h2>How spicy would you like your equilibrium problem?</h2>
-    <p class="sub">Every question is randomly made, so you can keep going for as long as you like. Use your reference sheet (or the Reference tables button) for K<sub>sp</sub>, K<sub>a</sub> and K<sub>b</sub> values.</p>
     <div class="lvls">
-      <button class="lvl" data-l="1"><span class="chili" aria-label="1 chili">🌶️</span>
-        <ul><li>Find K from equilibrium concentrations</li><li>Use K to find one equilibrium concentration</li><li>pH of a strong acid or base</li></ul></button>
-      <button class="lvl" data-l="2"><span class="chili" aria-label="2 chilies">🌶️🌶️</span>
-        <ul><li>ICE table with one equilibrium concentration given</li><li>Molar solubility from K<sub>sp</sub></li><li>K<sub>sp</sub> from molar solubility</li></ul></button>
-      <button class="lvl" data-l="3"><span class="chili" aria-label="3 chilies">🌶️🌶️🌶️</span>
-        <ul><li>Full ICE table: take the square root</li><li>Full ICE table: approximate</li><li>pH of a weak acid or base</li><li>Choose a salt to remove an ion</li></ul></button>
-      <button class="lvl" data-l="4"><span class="chili" aria-label="4 chilies">🌶️🌶️🌶️🌶️</span>
-        <ul><li>Solubility with a common ion</li><li>pH of a conjugate acid or base</li><li>Identify an unknown weak acid or base</li><li>ICE tables that need the quadratic formula</li></ul>
-        <span id="lockNote" class="lock"></span></button>
+      <button class="lvl" data-l="1"><span class="chili" aria-label="1 chili">🌶️</span></button>
+      <button class="lvl" data-l="2"><span class="chili" aria-label="2 chilies">🌶️🌶️</span></button>
+      <button class="lvl" data-l="3"><span class="chili" aria-label="3 chilies">🌶️🌶️🌶️</span></button>
+      <button class="lvl" data-l="4"><span class="chili" aria-label="4 chilies">🌶️🌶️🌶️🌶️</span></button>
     </div>
   </div>
 </div>
@@ -1332,6 +1328,7 @@ function newQuestion() {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function lockNote() {
+  if (!$('lockNote')) return;
   const s = seenL4(); const n = L4_CORE.filter(t => s.has(t)).length;
   $('lockNote').textContent = n >= 3 ? 'Quadratic questions unlocked.' : `Quadratic questions unlock after you have tried the other three types (${n}/3).`;
 }
