@@ -117,7 +117,7 @@ table.ice td.op{padding:3px 2px}
 @media (max-width:460px){.lvls{grid-template-columns:1fr}}
 .lvl{border:2px solid var(--line);background:var(--surface-2);border-radius:12px;padding:12px;text-align:left;cursor:pointer;font:inherit;color:var(--ink);display:flex;flex-direction:column;gap:6px}
 .lvl:hover{border-color:var(--accent)}
-.lvl .chili{font-size:34px;letter-spacing:2px;line-height:1.3}
+.lvl .chili{font-size:clamp(18px,2.6vw,34px);letter-spacing:0;line-height:1.3;white-space:nowrap}
 .lvl{align-items:center;justify-content:center;padding:26px 12px}
 #chooser h2{margin-bottom:16px;text-align:center}
 .lvl ul{margin:0;padding-left:17px;font-size:13.5px;color:var(--muted)}
@@ -147,7 +147,6 @@ table.ref td:last-child{white-space:nowrap}
   </header>
 
   <div id="qCard" class="card">
-    <div class="qhead"><span id="qtag" class="qtag"></span></div>
     <div id="qtext"></div>
     <div id="parts" class="parts"></div>
     <div class="tip" id="tip">Scientific notation: type the number, then the power of ten in the small box (or type it all, like <b>2.3e-6</b>). Significant digits within one of the best answer are accepted.</div>
@@ -1277,7 +1276,6 @@ let level = 0, Q = null, solved = 0;
 const qs = { done: [], solShown: false, hint: false };
 function renderQuestion() {
   $('lvlBadge').textContent = '🌶️'.repeat(level);
-  $('qtag').textContent = Q.tag;
   $('qtext').innerHTML = Q.text;
   qs.done = Q.parts.map(() => false); qs.solShown = false; qs.hint = false;
   $('hintBox').innerHTML = ''; $('solCard').classList.add('hidden'); $('solBtn').textContent = 'Show full solution';
