@@ -2,7 +2,7 @@
 // 1. Put the .html file in the right course/unit folder.
 // 2. Add one line to that unit's "sims" list below: { title, file, blurb }.
 // Bump this number whenever a simulation file changes, so browsers load the new copy.
-window.SIMS_VERSION = "202612031930";
+window.SIMS_VERSION = "202612031945";
 
 window.COURSES = {
   sph4u1: {
@@ -13,14 +13,14 @@ window.COURSES = {
       ]},
       { id: "energy-momentum", name: "Energy and Momentum", sims: [
         { title: "Spring Simple Harmonic Motion", file: "spring-shm.html", blurb: "Horizontal and vertical springs plus the circular-motion link, with vectors, energy bars, and graphs." },
-        { title: "Impulse", file: "impulse.html", blurb: "Push an ocean liner sideways to steer it past an iceberg, and drop eggs on different surfaces to see how stopping time changes the force." },
-        { title: "Cart Collision Lab", file: "cart-collision-lab.html", blurb: "Set the masses, velocities, and collision type (magnets, bumper, or velcro) for two dynamics carts and work through six guided trials on momentum and kinetic energy. An Explosions tab shows spring-loaded carts pushing apart." },
-        { title: "Spring Energy Challenge", file: "spring-energy-challenge.html", blurb: "Random spring, friction and hill problems at four levels. Solve for the unknown with correct sig digs and units, with hints and worked solutions." },
-        { title: "Conservation of Energy in Elastic Collisions", file: "elastic-collision-energy.html", blurb: "A cart hits a cart carrying a spring. Watch kinetic energy turn into elastic potential energy and back, with energy and velocity graphs, max compression, optional track friction, and random practice problems." }
+        { title: "Impulse", file: "impulse.html", blurb: "Steer an ocean liner past an iceberg and drop eggs on different surfaces to see how impulse and stopping time affect force." },
+        { title: "Cart Collision Lab", file: "cart-collision-lab.html", blurb: "Set masses, velocities, and collision type for two carts, then work through guided trials on momentum and kinetic energy, plus explosions." },
+        { title: "Spring Energy Challenge", file: "spring-energy-challenge.html", blurb: "Random spring, friction and hill problems at four levels, with hints and worked solutions." },
+        { title: "Conservation of Energy in Elastic Collisions", file: "elastic-collision-energy.html", blurb: "A cart hits a spring-loaded cart so you can watch kinetic energy turn into elastic potential energy and back, with graphs and practice problems." }
       ]},
       { id: "fields", name: "Gravitational, Electric, and Magnetic Fields", sims: [
-        { title: "Weighing the Earth: Cavendish and Eratosthenes", file: "weighing-the-earth.html", blurb: "Watch Cavendish's torsion balance from outside his garden shed (walk in and see why he didn't), read the period and shift off the graph to find G, then follow Eratosthenes' shadows to Earth's radius and calculate Earth's mass." },
-        { title: "Satellite Orbits: Geostationary vs Geosynchronous", file: "satellite-orbits.html", blurb: "Launch a satellite too slow, too fast or just right and see why r must include the planet's radius. Compare geostationary and geosynchronous ground tracks, solve three orbit problems (Cassini, the ISS, Jupiter's mass from Io), and watch drag end low orbits and debris run away in a Kessler syndrome model." }
+        { title: "Weighing the Earth: Cavendish and Eratosthenes", file: "weighing-the-earth.html", blurb: "Use Cavendish's torsion balance to find G, then Eratosthenes' shadows to find Earth's radius and calculate Earth's mass." },
+        { title: "Satellite Orbits: Geostationary vs Geosynchronous", file: "satellite-orbits.html", blurb: "Launch satellites at different speeds, compare geostationary and geosynchronous orbits, and solve orbit problems. Ends with drag and Kessler syndrome." }
       ]},
       { id: "light", name: "The Wave Nature of Light", sims: [] },
       { id: "modern-physics", name: "Revolutions in Modern Physics", sims: [] }
@@ -33,18 +33,18 @@ window.COURSES = {
       { id: "structure-properties", name: "Structure and Properties of Matter", sims: [] },
       { id: "energy-rates", name: "Energy Changes and Rates of Reaction", sims: [
         { title: "Pull the Ions Apart", file: "pull-the-ions-apart.html", blurb: "Drag ions out of an NH₄NO₃ or CaCl₂ crystal and watch the water cool or warm as the potential energy changes." },
-        { title: "Enthalpy of Solution Lab", file: "enthalpy-of-solution-lab.html", blurb: "Virtual coffee-cup calorimetry: measure mass and volume, dissolve the solid, and collect temperature data to find ΔH." },
-        { title: "Enthalpy of Reaction Lab", file: "enthalpy-of-reaction-lab.html", blurb: "Coffee-cup calorimetry for six aqueous reactions: neutralization, precipitation, single displacement and an endothermic fizz. Find ΔH per mole of the limiting reactant." },
-        { title: "Collision Theory", file: "collision-theory-lab.html", blurb: "Rotate the molecules and set the temperature to see how orientation and energy decide whether a collision reacts, with a live potential energy diagram." },
-        { title: "Factors Affecting Reaction Rates", file: "factors-affecting-rates.html", blurb: "After the rate factors lab: identify the factor tested in each experiment, choose the explanation, then watch the particle collisions you couldn't see." },
-        { title: "Method of Initial Rates", file: "rate-law-initial-rates.html", blurb: "Pick concentrations, mix the beakers, and run trials changing one concentration at a time, measure initial rates from tangents, then find the orders, k and the rate law. Includes a spectrophotometer pop-up." },
-        { title: "Reaction Mechanisms", file: "reaction-mechanisms.html", blurb: "Watch elementary steps happen one at a time beside a linked potential energy diagram. Track intermediates and catalysts, find the rate-determining step, and judge whether a mechanism is plausible." }
+        { title: "Enthalpy of Solution Lab", file: "enthalpy-of-solution-lab.html", blurb: "Virtual coffee-cup calorimetry: dissolve a solid, collect temperature data, and find ΔH." },
+        { title: "Enthalpy of Reaction Lab", file: "enthalpy-of-reaction-lab.html", blurb: "Coffee-cup calorimetry for six aqueous reactions to find ΔH per mole of the limiting reactant." },
+        { title: "Collision Theory", file: "collision-theory-lab.html", blurb: "Rotate molecules and set the temperature to see how orientation and energy decide whether a collision reacts." },
+        { title: "Factors Affecting Reaction Rates", file: "factors-affecting-rates.html", blurb: "After the rate factors lab, identify the factor in each experiment and watch the particle collisions behind it." },
+        { title: "Method of Initial Rates", file: "rate-law-initial-rates.html", blurb: "Run trials changing one concentration at a time and measure initial rates to find the orders, k and the rate law." },
+        { title: "Reaction Mechanisms", file: "reaction-mechanisms.html", blurb: "Step through elementary steps beside a potential energy diagram to find intermediates, catalysts and the rate-determining step." }
       ]},
       { id: "equilibrium", name: "Chemical Systems and Equilibrium", sims: [
-        { title: "Introduction to Equilibrium Systems", file: "intro-to-equilibrium-systems.html", blurb: "Five real systems at dynamic equilibrium (club soda, CaCO₃, sea ice, iodine, N₂O₄/NO₂) at macro and molecular scale. Molecules trade places across each boundary so students see both processes happening at the same rate. Classifications stay hidden until revealed." },
-        { title: "Quantitative Changes in Equilibrium Systems", file: "quantitative-changes-in-equilibrium-systems.html", blurb: "Two activities on gas equilibria. Determining Equilibrium Constants: run the reaction and calculate K from equilibrium concentrations. Determining Equilibrium Concentrations: K is given, students solve an ICE table, type their answers and press Check to watch the graph settle on them. Includes heterogeneous equilibria (solids and liquids left out of K) and the 1000 × K approximation rule." },
-        { title: "Le Châtelier's Principle", file: "le-chateliers-principle.html", blurb: "Disturb a gas equilibrium in a sealed piston vessel: add or remove gases, push the piston in, pump in argon, heat or cool. A concentration vs time graph draws each shift as it happens. Four reactions: Haber process, NO₂/N₂O₄ (colour change), H₂/I₂/HI and CO₂/H₂/CO/H₂O (no pressure effect). Pause to predict, with the explanation hidden until revealed." },
-        { title: "Equilibrium Problem Practice", file: "equilibrium-problem-practice.html", blurb: "An endless worksheet of random equilibrium problems at four chili levels: K from equilibrium concentrations, ICE tables (square roots, approximations, heterogeneous equilibria, Q to predict the shift, and the quadratic formula), Ksp, molar solubility with a common ion, choosing a salt to precipitate an ion, and the pH of strong, weak and conjugate acids and bases. Type the answer, pick the unit, and open a full worked solution with ICE tables." },
+        { title: "Introduction to Equilibrium Systems", file: "intro-to-equilibrium-systems.html", blurb: "Five real systems at dynamic equilibrium, shown at the macro and molecular scale. Students see both processes happening at the same rate." },
+        { title: "Quantitative Changes in Equilibrium Systems", file: "quantitative-changes-in-equilibrium-systems.html", blurb: "Calculate K from equilibrium concentrations, then use K and an ICE table to find equilibrium concentrations and check them on the graph." },
+        { title: "Le Châtelier's Principle", file: "le-chateliers-principle.html", blurb: "Disturb a gas equilibrium by changing concentration, pressure or temperature and watch the shift on a concentration vs time graph. Pause to predict before revealing the explanation." },
+        { title: "Equilibrium Problem Practice", file: "equilibrium-problem-practice.html", blurb: "Endless random equilibrium problems at four difficulty levels covering K, ICE tables, Ksp and pH, with full worked solutions." },
       ]},
       { id: "electrochemistry", name: "Electrochemistry", sims: [] }
     ]
