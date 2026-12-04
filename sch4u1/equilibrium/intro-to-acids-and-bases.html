@@ -189,9 +189,9 @@ details.how p{margin:5px 0}
 <div class="lab2" id="viewDis" hidden>
   <section>
     <div class="bar" style="justify-content:flex-start;margin:0 0 10px">
-      <button class="btn primary" id="disGo">▶ Add each one to water</button>
+      <button class="btn primary" id="disGo">▶ Add sugar to water</button>
       <button class="btn" id="disReset">↺ Reset</button>
-      <button class="btn" id="disReveal">Reveal answers</button>
+      <button class="btn" id="disReveal">Reveal all answers</button>
     </div>
     <div class="dgrid" id="dgrid"></div>
   </section>
@@ -199,7 +199,7 @@ details.how p{margin:5px 0}
     <span class="badge bl">Dissolving vs ionizing</span>
     <h2>What does (aq) mean?</h2>
     <p>We write a weak acid as <span class="f">HA(aq) ⇌ H⁺(aq) + A⁻(aq)</span>. If the HA on the left hasn't ionized, why is it labelled (aq)?</p>
-    <p>Predict for each substance: does it <b>dissolve</b>? Does it <b>ionize</b> (form ions)? Then add each one to water.</p>
+    <p>Predict for each substance: does it <b>dissolve</b>? Does it <b>ionize</b> (form ions)? Then add them to water one at a time.</p>
     <div class="explain" id="disExplain" hidden>
       <p><b>(aq) means dissolved:</b> each particle is surrounded by water molecules. It says nothing about whether the particle is an ion.</p>
       <ul>
@@ -876,7 +876,7 @@ const lerp = (a, b, k) => a + (b - a) * k;
 
 /* ================= Dissolving vs ionizing ================= */
 const DW = 520, DH = 300, SURF = 62;
-const DIS = { t0:null, revealed:false, panels:[] };
+const DIS = { panels:[] };
 const DPAN = [
   { id:'sugar', title:'Sugar (sucrose)', note:'H atoms not drawn', kind:'molecular',
     ans:['Yes', 'No: the molecules stay whole', 'No'], eq:['C₁₂H₂₂O₁₁(s) → C₁₂H₂₂O₁₁(aq)'] },
@@ -889,7 +889,10 @@ const DPAN = [
 ];
 function disBuild(){
   $('#dgrid').innerHTML = DPAN.map((p, i) => `<div class="dcard"><h3>${toHTML(p.title)}${p.note ? ` <span class="reads">(${p.note})</span>` : ''}</h3><canvas id="dc${i}" width="520" height="300"></canvas>
-    <div class="dq"><span class="k">Dissolves?</span><span class="v" data-a="0"></span><span class="k">Ionized?</span><span class="v" data-a="1"></span><span class="k">Conducts?</span><span class="v" data-a="2"></span><div class="eq"></div></div></div>`).join('');
+    <div class="dq"><span class="k">Dissolves?</span><span class="v" data-a="0"></span><span class="k">Ionized?</span><span class="v" data-a="1"></span><span class="k">Conducts?</span><span class="v" data-a="2"></span><div class="eq"></div></div>
+    <div class="bar" style="justify-content:flex-start;margin-top:6px"><button class="btn" data-add="${i}">▶ Add to water</button><button class="btn" data-rev="${i}">Reveal</button></div></div>`).join('');
+  $('#dgrid').querySelectorAll('[data-add]').forEach(b => b.onclick = () => disAdd(+b.dataset.add));
+  $('#dgrid').querySelectorAll('[data-rev]').forEach(b => b.onclick = () => { DIS.panels[+b.dataset.rev].rev = true; disLabels(); });
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   DIS.panels = DPAN.map((p, i) => {
     const parts = [];
@@ -898,21 +901,27 @@ function disBuild(){
     if (p.kind === 'molecular') for (let k = 0; k < 3; k++) parts.push({ tpl:'sugar', s:.3, ang: -10 + k*8, start:[95 + (k%2)*18, 130 + k*58], target:[[130,160],[390,160],[262,240]][k], type:'n', delay: k*.5 });
     if (p.kind === 'ionic') for (let k = 0; k < 8; k++){ const c = k % 4, r = Math.floor(k / 4), na = (c + r) % 2 === 0;
       parts.push({ tpl: na ? 'Na+' : 'Cl-', s:.55, ang:0, start:[60 + c*36, 200 + r*36], target: spread(8, k), type: na ? 'c' : 'a', delay: (3 - c) * .35 + r*.15 }); }
-    if (p.kind === 'strong') for (let k = 0; k < 4; k++) parts.push({ tpl:'HCl', ion:'Cl-', s:.5, ang: 20 + k*70, start:[80 + k*110, 30], target: spread(4, k), type:'n', delay: k*.35, ionAt: 4.2 + k*.6 });
+    if (p.kind === 'strong') for (let k = 0; k < 4; k++) parts.push({ tpl:'HCl', ion:'Cl-', s:.5, ang: 20 + k*70, start:[80 + k*110, 36], target: spread(4, k), type:'n', delay: k*.35, ionAt: 4.2 + k*.6 });
     if (p.kind === 'weak') for (let k = 0; k < 4; k++) parts.push({ tpl:'CH3COOH', ion:'CH3COO-', s:.38, ang: [200, 20, 160, 340][k], start:[85 + (k%2)*38, 150 + Math.floor(k/2)*45], target:[[170,150],[345,145],[200,245],[385,240]][k], type:'n', delay: k*.4, next: 7 + k*5 + rnd()*4 });
     parts.forEach(q => { q.ph = rnd() * 6.28; q.sh = rnd() * 60; });
-    return { p, parts, cv: $('#dc' + i) };
+    return { p, parts, cv: $('#dc' + i), t0:null, rev:false };
   });
   disLabels();
 }
 function disLabels(){
-  DIS.panels.forEach(({ p }, i) => {
+  DIS.panels.forEach(({ p, rev, t0 }, i) => {
     const card = $('#dc' + i).parentElement;
-    card.querySelectorAll('.v').forEach(v => { const a = +v.dataset.a; v.textContent = DIS.revealed ? p.ans[a] : '?'; v.classList.toggle('hid', !DIS.revealed); });
-    card.querySelector('.eq').innerHTML = DIS.revealed ? p.eq.map(toHTML).join('<br>') : '';
+    card.querySelectorAll('.v').forEach(v => { const a = +v.dataset.a; v.textContent = rev ? p.ans[a] : '?'; v.classList.toggle('hid', !rev); });
+    card.querySelector('.eq').innerHTML = rev ? p.eq.map(toHTML).join('<br>') : '';
+    card.querySelector('[data-add]').disabled = t0 !== null;
+    card.querySelector('[data-rev]').disabled = rev;
   });
-  $('#disExplain').hidden = !DIS.revealed;
-  $('#disReveal').disabled = DIS.revealed;
+  const all = DIS.panels.every(x => x.rev);
+  $('#disExplain').hidden = !all;
+  $('#disReveal').disabled = all;
+  const nx = DIS.panels.find(x => x.t0 === null);
+  $('#disGo').disabled = !nx;
+  $('#disGo').textContent = nx ? '▶ Add ' + ({ sugar:'sugar', nacl:'NaCl', hcl:'HCl', acetic:'acetic acid' })[nx.p.id] + ' to water' : '✓ All added';
 }
 function shell(g, x, y, rad, type, alpha, ph, n = 6, skip = null){
   if (alpha <= .01) return;
@@ -923,8 +932,8 @@ function shell(g, x, y, rad, type, alpha, ph, n = 6, skip = null){
   }
 }
 function disDraw(now){
-  const t = DIS.t0 === null ? -1 : (now - DIS.t0) / 1000;
-  DIS.panels.forEach(({ p, parts, cv }) => {
+  DIS.panels.forEach(({ p, parts, cv, t0 }) => {
+    const t = t0 === null ? -1 : (now - t0) / 1000;
     const g = fitTo(cv, DW, DH);
     // air and water
     g.fillStyle = C.accentSoft; g.fillRect(0, SURF, DW, DH - SURF);
@@ -966,9 +975,14 @@ function disDraw(now){
     if (t < 0) gtext(g, p.kind === 'strong' ? 'gas' : p.kind === 'weak' ? 'liquid' : 'solid', p.kind === 'strong' ? DW - 12 : 150, p.kind === 'strong' ? 16 : DH - 18, 15, C.muted, p.kind === 'strong' ? 'right' : 'center');
   });
 }
-$('#disGo').onclick = () => { DIS.t0 = performance.now(); DIS.panels.forEach(({ parts }) => parts.forEach((q, k) => { if (q.next !== undefined) q.next = 7 + k*5 + Math.random()*4; })); $('#disGo').disabled = true; };
-$('#disReset').onclick = () => { DIS.t0 = null; $('#disGo').disabled = false; };
-$('#disReveal').onclick = () => { DIS.revealed = true; disLabels(); };
+function disAdd(i){
+  const pn = DIS.panels[i]; if (!pn || pn.t0 !== null) return;
+  pn.t0 = performance.now(); pn.parts.forEach((q, k) => { if (q.next !== undefined) q.next = 7 + k*5 + Math.random()*4; });
+  disLabels();
+}
+$('#disGo').onclick = () => disAdd(DIS.panels.findIndex(x => x.t0 === null));
+$('#disReset').onclick = () => { DIS.panels.forEach(x => { x.t0 = null; x.rev = false; }); disLabels(); };
+$('#disReveal').onclick = () => { DIS.panels.forEach(x => x.rev = true); disLabels(); };
 
 /* ================= Strength: light bulb conductivity ================= */
 const SUB = {
