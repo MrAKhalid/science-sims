@@ -1,0 +1,1148 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Introduction to Acids and Bases</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,750&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE everyday classroom tool, projected
+   IDEA watch where the proton really goes: large ball-and-stick molecules on a stage
+   LAYOUT laptop: stage (equation, molecules, controls) | explanation + conjugate pairs; phone: stacked
+   COLOUR and TYPE match the other equilibrium sims */
+:root{
+  --bg:#EEF3F4; --surface:#FFFFFF; --surface-2:#E5ECEE; --ink:#11232B; --muted:#52646C; --line:#CFDADE;
+  --accent:#0A6A86; --accent-soft:rgba(10,106,134,.12); --on-accent:#FFFFFF;
+  --fwd:#C96A17; --rev:#5B46BD; --ok:#22744A; --ok-soft:rgba(34,116,74,.12); --tab-on:#FFFFFF;
+  --bad:#B3261E; --bad-soft:rgba(179,38,30,.10);
+  --arr:#B85C00; --arr-soft:rgba(184,92,0,.12); --bl:#0A6A86; --bl-soft:rgba(10,106,134,.12);
+  --pair1:#0A7F6F; --pair2:#B0421F;
+  --o:#D8453A; --c:#3B4148; --h:#F4F6F7; --n:#3E6FD8; --f:#8CBF3F; --cl:#2E9E57; --na:#8E5BD0;
+  --atomline:rgba(0,0,0,.42); --bond:#6B7A80; --stagebg:#F7FAFB; --solv:rgba(40,90,110,.16); --glass:rgba(220,228,232,.7); --liquid:rgba(120,180,210,.18); --metal:#C9D2D6;
+  --font-display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --font-body:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E171B; --surface:#152229; --surface-2:#1C2C34; --ink:#E5EEF1; --muted:#97A9B1; --line:#2B3D46;
+  --accent:#4DB6D3; --accent-soft:rgba(77,182,211,.16); --on-accent:#06181F;
+  --fwd:#F0A24E; --rev:#A595F2; --ok:#5DCB8E; --ok-soft:rgba(93,203,142,.14); --tab-on:#06180E;
+  --bad:#F28B82; --bad-soft:rgba(242,139,130,.14);
+  --arr:#F0A24E; --arr-soft:rgba(240,162,78,.14); --bl:#4DB6D3; --bl-soft:rgba(77,182,211,.16);
+  --pair1:#4FD1BE; --pair2:#F59A76;
+  --o:#EE6A5E; --c:#8A949C; --h:#F1F5F7; --n:#78A0F5; --f:#A7D660; --cl:#4FC27E; --na:#B48CF0;
+  --atomline:rgba(0,0,0,.6); --bond:#90A2A9; --stagebg:#111D22; --solv:rgba(150,200,220,.14); --glass:rgba(90,110,120,.5); --liquid:rgba(80,150,190,.16); --metal:#5B676C; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0E171B; --surface:#152229; --surface-2:#1C2C34; --ink:#E5EEF1; --muted:#97A9B1; --line:#2B3D46;
+  --accent:#4DB6D3; --accent-soft:rgba(77,182,211,.16); --on-accent:#06181F;
+  --fwd:#F0A24E; --rev:#A595F2; --ok:#5DCB8E; --ok-soft:rgba(93,203,142,.14); --tab-on:#06180E;
+  --bad:#F28B82; --bad-soft:rgba(242,139,130,.14);
+  --arr:#F0A24E; --arr-soft:rgba(240,162,78,.14); --bl:#4DB6D3; --bl-soft:rgba(77,182,211,.16);
+  --pair1:#4FD1BE; --pair2:#F59A76;
+  --o:#EE6A5E; --c:#8A949C; --h:#F1F5F7; --n:#78A0F5; --f:#A7D660; --cl:#4FC27E; --na:#B48CF0;
+  --atomline:rgba(0,0,0,.6); --bond:#90A2A9; --stagebg:#111D22; --solv:rgba(150,200,220,.14); --glass:rgba(90,110,120,.5); --liquid:rgba(80,150,190,.16); --metal:#5B676C; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.5;margin:0;overflow-x:clip}
+.wrap{max-width:1680px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 32px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.brand .eyebrow{font-size:13px;color:var(--muted);font-weight:700}
+h1{font-family:var(--font-display);font-weight:750;font-size:clamp(26px,3vw,36px);line-height:1.05;margin:2px 0 0;letter-spacing:-.01em}
+h2{font-family:var(--font-display);font-weight:600;font-size:clamp(20px,1.7vw,24px);line-height:1.15;margin:4px 0 6px}
+h3{font-family:var(--font-display);font-weight:600;font-size:18px;margin:0 0 6px}
+sub,sup{font-size:.68em;line-height:0}
+.btn{font:inherit;font-weight:700;font-size:15px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 13px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.rev{border-color:var(--rev);color:var(--rev)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:10px}
+.tabs{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:10px;background:var(--ok-soft);border:1.5px solid var(--ok);max-width:100%}
+.tabs button{font:inherit;font-weight:700;font-size:17px;border:0;background:transparent;color:var(--ok);padding:8px 20px;border-radius:7px;cursor:pointer}
+.tabs button:hover{background:var(--surface)}
+.tabs button[aria-selected="true"]{background:var(--ok);color:var(--tab-on)}
+.steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.steps button{font:inherit;font-size:14px;font-weight:700;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);padding:5px 11px;border-radius:99px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.steps button .n{font-family:var(--font-mono)}
+.steps button.arr-t{border-color:color-mix(in srgb,var(--arr) 45%,var(--line))}
+.steps button.bl-t{border-color:color-mix(in srgb,var(--bl) 45%,var(--line))}
+.steps button[aria-current="true"]{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
+.steps button.arr-t[aria-current="true"]{background:var(--arr);border-color:var(--arr)}
+.steps button .tick{color:var(--ok)} .steps button[aria-current="true"] .tick{color:inherit}
+.lab{display:grid;gap:14px;grid-template-columns:minmax(0,1.6fr) minmax(330px,1fr);align-items:start}
+@media (max-width:980px){.lab{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.eqn{font-family:var(--font-mono);font-size:clamp(18px,2vw,28px);font-weight:600;overflow-wrap:anywhere;text-align:center;margin:2px 0 8px}
+.eqn .arrow{display:inline-block;padding:0 .35em;color:var(--accent)}
+.eqn .sp{transition:color .3s}
+.eqn .note{font-family:var(--font-body);font-size:.6em;color:var(--muted);font-weight:700}
+#stage{display:block;width:100%;max-width:calc((100vh - 260px)*1000/540);aspect-ratio:1000/540;height:auto;margin:0 auto;border-radius:10px;background:var(--stagebg);border:1px solid var(--line)}
+:fullscreen #stage{max-width:calc((100vh - 200px)*1000/540)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:center;margin-top:10px}
+.bar .sep{flex:1}
+.right{display:flex;flex-direction:column;gap:12px;min-width:0}
+.badge{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.02em;padding:3px 10px;border-radius:99px;border:1.5px solid currentColor}
+.badge.arr{color:var(--arr);background:var(--arr-soft)} .badge.bl{color:var(--bl);background:var(--bl-soft)} .badge.amp{color:var(--rev)}
+.txt p{margin:6px 0;font-size:16px}
+.txt ul{margin:6px 0;padding-left:20px} .txt li{margin:3px 0}
+.f{font-family:var(--font-mono);font-weight:600;white-space:nowrap}
+.explain{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--accent-soft);border-left:4px solid var(--accent)}
+.explain.arr{background:var(--arr-soft);border-left-color:var(--arr)}
+.explain p{margin:5px 0}
+.wait{font-size:15px;color:var(--muted);font-style:italic;margin:8px 0 0}
+table.cmp{border-collapse:collapse;width:100%;font-size:14.5px;margin-top:8px}
+table.cmp th,table.cmp td{border:1px solid var(--line);padding:4px 7px;text-align:left;vertical-align:top}
+table.cmp th{background:var(--surface-2)}
+/* conjugate builder */
+.cj .lead{margin:0 0 8px;font-size:15px;color:var(--muted)}
+.cjrow{position:relative;display:flex;flex-wrap:nowrap;justify-content:center;align-items:flex-start;gap:4px;padding-bottom:78px;overflow-x:auto}
+.cjsp{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.chip{font:inherit;font-family:var(--font-mono);font-weight:600;font-size:clamp(17px,1.5vw,21px);border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:6px 10px;cursor:pointer;min-width:66px;position:relative;z-index:1}
+.chip:hover:not(:disabled){border-color:var(--accent)}
+.chip.sel{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 3px var(--accent-soft)}
+.chip.p1{border-color:var(--pair1)} .chip.p2{border-color:var(--pair2)}
+.cjop{font-family:var(--font-mono);font-weight:600;font-size:20px;padding-top:8px;color:var(--muted)}
+.cjop.arrow{color:var(--accent);padding-inline:4px}
+.cjsp select{font:inherit;font-size:13.5px;font-weight:700;padding:4px 4px;border-radius:7px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);max-width:132px}
+.cjsp select.okk{border-color:var(--ok);color:var(--ok)} .cjsp select.badd{border-color:var(--bad);color:var(--bad)}
+#cjSvg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.fb{margin-top:8px;padding:8px 11px;border-radius:9px;font-size:15px}
+.fb.ok{background:var(--ok-soft);color:var(--ok);font-weight:700}
+.fb.bad{background:var(--bad-soft);color:var(--bad)}
+.fb.info{background:var(--surface-2);color:var(--ink)}
+details.how{margin-top:10px;font-size:15px}
+details.how summary{cursor:pointer;font-weight:700;color:var(--accent)}
+details.how p{margin:5px 0}
+.nocj{font-size:15px;color:var(--muted);margin:0}
+.hint{font-size:13.5px;color:var(--muted);margin:6px 0 0;text-align:center}
+.lab2{display:grid;gap:14px;grid-template-columns:minmax(0,1.6fr) minmax(330px,1fr);align-items:start}
+@media (max-width:980px){.lab2{grid-template-columns:minmax(0,1fr)}}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:640px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+.dcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.dcard h3{margin:0 0 6px}
+.dcard canvas{display:block;width:100%;max-width:max(300px,calc((100vh - 420px)/2*520/300));margin:0 auto;aspect-ratio:520/300;height:auto;border-radius:8px;background:var(--stagebg);border:1px solid var(--line)}
+.dq{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin-top:8px;font-size:15px}
+.dq .k{font-weight:700;color:var(--muted)}
+.dq .v.hid{color:var(--muted)}
+.dq .eq{grid-column:1/-1;font-family:var(--font-mono);font-weight:600;font-size:14.5px;margin-top:4px}
+.sctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sctl .side{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sctl select{font:inherit;font-size:15px;font-weight:700;padding:6px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+#str{display:block;width:100%;max-width:calc((100vh - 230px)*1000/600);aspect-ratio:1000/600;height:auto;margin:0 auto;border-radius:10px;background:var(--stagebg);border:1px solid var(--line)}
+:fullscreen #str{max-width:calc((100vh - 170px)*1000/600)}
+.presets{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-2px 0 10px;font-size:14px;font-weight:700;color:var(--muted)}
+.presets .btn{font-size:13.5px;min-height:32px;padding:4px 10px}
+.brow{margin:10px 0 4px}
+.brow .bl{display:flex;justify-content:space-between;gap:8px;font-size:15px;font-weight:700}
+.brow .bl .pct{font-family:var(--font-mono)}
+.btrack{position:relative;height:30px;border-radius:7px;background:repeating-linear-gradient(135deg,var(--surface-2) 0 8px,transparent 8px 14px);border:1.5px solid var(--line);overflow:hidden}
+.bfill{position:absolute;left:0;top:0;bottom:0;background:var(--accent);transition:width .8s ease}
+.bkey{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;color:var(--muted);margin-top:8px}
+.bkey i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.reads{font-size:14px;color:var(--muted);margin-top:3px}
+:fullscreen body,body:fullscreen{overflow-y:auto}
+</style>
+</head><body>
+<div class="wrap">
+<header class="top">
+  <div class="brand">
+    <div class="eyebrow">SCH4U · Chemical Systems &amp; Equilibrium</div>
+    <h1>Introduction to Acids and Bases</h1>
+  </div>
+  <button class="btn" id="fsBtn" title="Full screen (F)">⛶ Full screen</button>
+</header>
+
+<div class="topbar">
+  <nav class="tabs" role="tablist" aria-label="Topic" id="tabs">
+    <button role="tab" data-tab="acids">Acids: Arrhenius vs B–L</button>
+    <button role="tab" data-tab="bases">Bases: Arrhenius vs B–L</button>
+    <button role="tab" data-tab="dis">Dissolving vs Ionizing</button>
+    <button role="tab" data-tab="str">Strength</button>
+  </nav>
+  <div class="steps" id="steps" aria-label="Examples"></div>
+</div>
+
+<div class="lab" id="viewBL">
+  <section class="card">
+    <div class="eqn" id="eqn" aria-live="polite"></div>
+    <canvas id="stage" width="1000" height="540" aria-label="Ball-and-stick model of the reaction"></canvas>
+    <div class="bar">
+      <button class="btn" id="backBtn">◀ Back</button>
+      <span class="sep"></span>
+      <button class="btn primary" id="playBtn">▶ Play</button>
+      <button class="btn rev" id="revBtn">◀ Reverse</button>
+      <button class="btn" id="resetBtn">↺ Reset</button>
+      <span class="sep"></span>
+      <button class="btn" id="nextBtn">Next ▶</button>
+    </div>
+  </section>
+
+  <aside class="right">
+    <div class="card txt" id="info"></div>
+    <div class="card cj" id="cj"></div>
+  </aside>
+</div>
+
+<div class="lab2" id="viewDis" hidden>
+  <section>
+    <div class="bar" style="justify-content:flex-start;margin:0 0 10px">
+      <button class="btn primary" id="disGo">▶ Add each one to water</button>
+      <button class="btn" id="disReset">↺ Reset</button>
+      <button class="btn" id="disReveal">Reveal answers</button>
+    </div>
+    <div class="dgrid" id="dgrid"></div>
+  </section>
+  <aside class="card txt">
+    <span class="badge bl">Dissolving vs ionizing</span>
+    <h2>What does (aq) mean?</h2>
+    <p>We write a weak acid as <span class="f">HA(aq) ⇌ H⁺(aq) + A⁻(aq)</span>. If the HA on the left hasn't ionized, why is it labelled (aq)?</p>
+    <p>Predict for each substance: does it <b>dissolve</b>? Does it <b>ionize</b> (form ions)? Then add each one to water.</p>
+    <div class="explain" id="disExplain" hidden>
+      <p><b>(aq) means dissolved:</b> each particle is surrounded by water molecules. It says nothing about whether the particle is an ion.</p>
+      <ul>
+        <li><b>Sugar</b> dissolves but never ionizes. C₁₂H₂₂O₁₁(aq) is an intact molecule in water.</li>
+        <li><b>NaCl</b> is already made of ions. They separate as it dissolves (<b>dissociation</b>).</li>
+        <li><b>HCl</b> is a molecule. It dissolves first, then reacts with water and <b>ionizes</b> completely.</li>
+        <li><b>Acetic acid</b> dissolves first too, but only a small fraction ionizes. The rest stays as intact, dissolved CH₃COOH(aq) molecules.</li>
+      </ul>
+      <p>So in <span class="f">HA(aq) ⇌ H⁺(aq) + A⁻(aq)</span>, the left side is the dissolved, un-ionized molecules. How much of the HA ionizes is what makes an acid <b>strong</b> or <b>weak</b>. The Strength tab shows how that changes conductivity.</p>
+    </div>
+  </aside>
+</div>
+
+<div class="lab2" id="viewStr" hidden>
+  <section class="card">
+    <div class="sctl">
+      <div class="side"><b>Beaker A</b> <select id="selA" aria-label="Beaker A substance"></select> <select id="cA" aria-label="Beaker A concentration"></select></div>
+      <button class="btn primary" id="pwrBtn">⏻ Turn power on</button>
+      <div class="side"><b>Beaker B</b> <select id="selB" aria-label="Beaker B substance"></select> <select id="cB" aria-label="Beaker B concentration"></select></div>
+    </div>
+    <div class="presets" id="presets"></div>
+    <canvas id="str" width="1000" height="600" aria-label="Light bulb conductivity testers with molecular views"></canvas>
+  </section>
+  <aside class="right">
+    <div class="card txt">
+      <span class="badge bl">Strength of acids and bases</span>
+      <h2>The light bulb test</h2>
+      <p>The bulb only lights if the solution conducts, and it conducts only if it contains <b>ions</b>. More ions → brighter bulb.</p>
+      <p id="strPredict"><b>Predict:</b> both beakers hold the same concentration of acid. Which bulb will be brighter, and why? Then turn the power on.</p>
+      <div class="explain" id="strExplain" hidden></div>
+    </div>
+    <div class="card">
+      <h3>Extent of ionization</h3>
+      <div id="bars"><p class="nocj">Turn the power on to see the graph.</p></div>
+    </div>
+  </aside>
+</div>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const W = 1000, H = 540, L = 78, ZOOM = 1.25;
+const toHTML = s => s
+  .replace(/[₀-₉]+/g, m => '<sub>' + [...m].map(c => c.charCodeAt(0) - 0x2080).join('') + '</sub>')
+  .replace(/[⁰¹²³⁴-⁹⁺⁻]+/g, m => '<sup>' + [...m].map(c => ({'⁺':'+','⁻':'−','²':'2','³':'3','¹':'1','⁰':'0'})[c] ?? c).join('') + '</sup>');
+const P = (a, r = L) => [r * Math.cos(a * Math.PI / 180), r * Math.sin(a * Math.PI / 180)];
+const add = (p, q) => [p[0] + q[0], p[1] + q[1]];
+
+/* ---------- molecule templates (x right, y down, angles clockwise from +x)
+   Convention: an acid's donatable H sits at angle 0 (pointing right);
+   a conjugate acid's newly gained H sits at 180 (pointing left). ---------- */
+const T = {};
+function tpl(name, charge, atoms, bonds){ T[name] = { charge, atoms, bonds }; }
+// water acting as a base (lone pair faces left) and hydronium made from it
+tpl('H2O_b', '', [['O',[0,0]],['H',P(-52)],['H',P(52)]], [[0,1],[0,2]]);
+tpl('H3O+', '+', [['O',[0,0]],['H',P(180)],['H',P(-60)],['H',P(60)]], [[0,1],[0,2],[0,3]]);
+// water acting as an acid (H to give points right) and hydroxide left behind
+tpl('H2O_d', '', [['O',[0,0]],['H',P(0)],['H',P(104.5)]], [[0,1],[0,2]]);
+tpl('OH-_d', '−', [['O',[0,0]],['H',P(104.5)]], [[0,1]]);
+// hydroxide acting as a base and the water it becomes
+tpl('OH-_b', '−', [['O',[0,0]],['H',P(76)]], [[0,1]]);
+tpl('H2O_p', '', [['O',[0,0]],['H',P(180)],['H',P(76)]], [[0,1],[0,2]]);
+tpl('HF', '', [['F',[0,0]],['H',P(0)]], [[0,1]]);
+tpl('F-', '−', [['F',[0,0]]], []);
+tpl('HCl', '', [['Cl',[0,0]],['H',P(0, L*1.22)]], [[0,1]]);
+tpl('Cl-', '−', [['Cl',[0,0]]], []);
+tpl('H+', '+', [['H',[0,0]]], []);
+tpl('Na+', '+', [['Na',[0,0]]], []);
+tpl('OH-', '−', [['O',[0,0]],['H',P(0)]], [[0,1]]);
+tpl('NH3', '', [['N',[0,0]],['H',P(-55)],['H',P(55)],['H',P(0, L*.62)]], [[0,1],[0,2],[0,3]]);
+tpl('NH4+', '+', [['N',[0,0]],['H',P(180)],['H',P(-55)],['H',P(55)],['H',P(0, L*.62)]], [[0,1],[0,2],[0,3],[0,4]]);
+// acetic acid: O of –COOH at origin
+{
+  const C2 = P(210), O1 = add(C2, P(270)), C1 = add(C2, P(150));
+  const m = [add(C1, P(95)), add(C1, P(160, L*.8)), add(C1, P(225))];
+  tpl('CH3COOH', '', [['O',[0,0]],['H',P(0)],['C',C2],['O',O1],['C',C1],['H',m[0]],['H',m[1]],['H',m[2]]],
+      [[0,1],[0,2],[2,3,2],[2,4],[4,5],[4,6],[4,7]]);
+  tpl('CH3COO-', '−', [['O',[0,0]],['C',C2],['O',O1],['C',C1],['H',m[0]],['H',m[1]],['H',m[2]]],
+      [[0,1],[1,2,2],[1,3],[3,4],[3,5],[3,6]]);
+}
+// hydrogen carbonate as an acid → carbonate
+{
+  const C = P(210), Oa = add(C, P(270)), Ob = add(C, P(150));
+  tpl('HCO3-_a', '−', [['O',[0,0]],['H',P(0)],['C',C],['O',Oa],['O',Ob]], [[0,1],[0,2],[2,3,2],[2,4]]);
+  tpl('CO3--', '2−', [['O',[0,0]],['C',C],['O',Oa],['O',Ob]], [[0,1],[1,2,2],[1,3]]);
+}
+// hydrogen carbonate as a base → carbonic acid (receiving O at origin, lone pair faces left)
+{
+  const C = P(-30), Oa = add(C, P(270)), Oc = add(C, P(30)), Hc = add(Oc, P(100));
+  tpl('HCO3-_b', '−', [['O',[0,0]],['C',C],['O',Oa],['O',Oc],['H',Hc]], [[0,1],[1,2,2],[1,3],[3,4]]);
+  tpl('H2CO3', '', [['O',[0,0]],['H',P(180)],['C',C],['O',Oa],['O',Oc],['H',Hc]], [[0,1],[0,2],[2,3,2],[2,4],[4,5]]);
+}
+
+/* ---------- scenes ----------
+   before/after: groups {t: template, at, ids (one per template atom), lab}
+   xfer: the moving H and the atoms it leaves (from) and joins (to) */
+const SC = {
+  arrHCl: { kind:'dissoc', solvent:true,
+    before:[{t:'HCl', at:[440,260], ids:['cl','h'], lab:'HCl(aq)'}],
+    after:[{t:'Cl-', at:[430,260], ids:['cl'], lab:'Cl⁻(aq)'}, {t:'H+', at:[600,250], ids:['h'], lab:'H⁺(aq)'}],
+    offS:[[-120,0],[150,0]], xfer:{h:'h', from:'cl'} },
+  arrHF: { kind:'dissoc', solvent:true,
+    before:[{t:'HF', at:[450,260], ids:['f','h'], lab:'HF(aq)'}],
+    after:[{t:'F-', at:[440,260], ids:['f'], lab:'F⁻(aq)'}, {t:'H+', at:[600,250], ids:['h'], lab:'H⁺(aq)'}],
+    offS:[[-120,0],[150,0]], xfer:{h:'h', from:'f'} },
+  blHCl: { kind:'xfer', cc:true,
+    before:[{t:'HCl', at:[340,260], ids:['cl','h'], lab:'HCl(aq)'}, {t:'H2O_b', at:[630,260], ids:['o','h2','h3'], lab:'H₂O(l)'}],
+    after:[{t:'Cl-', at:[340,260], ids:['cl'], lab:'Cl⁻(aq)'}, {t:'H3O+', at:[630,260], ids:['o','h','h2','h3'], lab:'H₃O⁺(aq)'}],
+    offA:[[-110,0],[110,0]], offS:[[-120,0],[110,0]], xfer:{h:'h', from:'cl', to:'o'} },
+  blHF: { kind:'xfer', cc:true,
+    before:[{t:'HF', at:[360,260], ids:['f','h'], lab:'HF(aq)'}, {t:'H2O_b', at:[630,260], ids:['o','h2','h3'], lab:'H₂O(l)'}],
+    after:[{t:'F-', at:[360,260], ids:['f'], lab:'F⁻(aq)'}, {t:'H3O+', at:[630,260], ids:['o','h','h2','h3'], lab:'H₃O⁺(aq)'}],
+    offA:[[-110,0],[110,0]], offS:[[-120,0],[110,0]], xfer:{h:'h', from:'f', to:'o'} },
+  blAcetic: { kind:'xfer',
+    before:[{t:'CH3COOH', at:[420,280], ids:['o2','h','c2','o1','c1','m1','m2','m3'], lab:'CH₃COOH(aq)'}, {t:'H2O_b', at:[680,280], ids:['o','h2','h3'], lab:'H₂O(l)'}],
+    after:[{t:'CH3COO-', at:[420,280], ids:['o2','c2','o1','c1','m1','m2','m3'], lab:'CH₃COO⁻(aq)'}, {t:'H3O+', at:[680,280], ids:['o','h','h2','h3'], lab:'H₃O⁺(aq)'}],
+    offA:[[-70,0],[110,0]], offS:[[-80,0],[110,0]], xfer:{h:'h', from:'o2', to:'o'} },
+  blGas: { kind:'xfer', gas:true,
+    before:[{t:'HCl', at:[340,260], ids:['cl','h'], lab:'HCl(g)'}, {t:'NH3', at:[640,260], ids:['n','h2','h3','h4'], lab:'NH₃(g)'}],
+    after:[{t:'Cl-', at:[400,260], ids:['cl'], lab:'Cl⁻'}, {t:'NH4+', at:[620,260], ids:['n','h','h2','h3','h4'], lab:'NH₄⁺'}],
+    offA:[[-120,0],[120,0]], offS:[[0,0],[0,0]], xfer:{h:'h', from:'cl', to:'n'}, solidLabel:'NH₄Cl(s): white smoke' },
+  arrNaOH: { kind:'dissoc', solvent:true, ionic:[['na','o']],
+    before:[{t:'Na+', at:[440,260], ids:['na'], lab:'NaOH(s)', labDx:50}, {t:'OH-', at:[530,260], ids:['o','h'], lab:''}],
+    after:[{t:'Na+', at:[390,260], ids:['na'], lab:'Na⁺(aq)'}, {t:'OH-', at:[590,260], ids:['o','h'], lab:'OH⁻(aq)'}],
+    offS:[[-110,0],[110,0]] },
+  arrNH3: { kind:'static', solvent:true,
+    before:[{t:'NH3', at:[470,260], ids:['n','h2','h3','h4'], lab:'NH₃(aq)'}], after:[] },
+  blNH3: { kind:'xfer', cc:true, mirror:true,
+    before:[{t:'H2O_d', at:[380,260], ids:['o','h','h1'], lab:'H₂O(l)'}, {t:'NH3', at:[640,260], ids:['n','h2','h3','h4'], lab:'NH₃(aq)'}],
+    after:[{t:'OH-_d', at:[380,260], ids:['o','h1'], lab:'OH⁻(aq)'}, {t:'NH4+', at:[640,260], ids:['n','h','h2','h3','h4'], lab:'NH₄⁺(aq)'}],
+    offA:[[-110,0],[110,0]], offS:[[-110,0],[110,0]], xfer:{h:'h', from:'o', to:'n'} },
+  blNaOH: { kind:'xfer',
+    before:[{t:'HF', at:[370,280], ids:['f','h'], lab:'HF(aq)'}, {t:'OH-_b', at:[630,280], ids:['o','h1'], lab:'OH⁻(aq)'}],
+    after:[{t:'F-', at:[370,280], ids:['f'], lab:'F⁻(aq)'}, {t:'H2O_p', at:[630,280], ids:['o','h','h1'], lab:'H₂O(l)'}],
+    offA:[[-110,0],[110,0]], offS:[[-110,0],[110,0]], xfer:{h:'h', from:'f', to:'o'},
+    extra:[{t:'Na+', at:[840,110], ids:['na'], lab:'Na⁺ (spectator)', drift:true}] },
+  blHCO3b: { kind:'xfer', mirror:true,
+    before:[{t:'H2O_d', at:[370,270], ids:['o','h','h1'], lab:'H₂O(l)'}, {t:'HCO3-_b', at:[630,270], ids:['ob','c','oa','oc','hc'], lab:'HCO₃⁻(aq)'}],
+    after:[{t:'OH-_d', at:[370,270], ids:['o','h1'], lab:'OH⁻(aq)'}, {t:'H2CO3', at:[630,270], ids:['ob','h','c','oa','oc','hc'], lab:'H₂CO₃(aq)'}],
+    offA:[[-110,0],[100,0]], offS:[[-110,0],[100,0]], xfer:{h:'h', from:'o', to:'ob'} },
+  blHCO3a: { kind:'xfer',
+    before:[{t:'HCO3-_a', at:[420,280], ids:['oc','h','c','oa','ob'], lab:'HCO₃⁻(aq)'}, {t:'H2O_b', at:[680,280], ids:['o','h2','h3'], lab:'H₂O(l)'}],
+    after:[{t:'CO3--', at:[420,280], ids:['oc','c','oa','ob'], lab:'CO₃²⁻(aq)'}, {t:'H3O+', at:[680,280], ids:['o','h','h2','h3'], lab:'H₃O⁺(aq)'}],
+    offA:[[-70,0],[110,0]], offS:[[-80,0],[110,0]], xfer:{h:'h', from:'oc', to:'o'} },
+};
+
+/* ---------- lesson content ---------- */
+const CMP = `<table class="cmp"><tr><th></th><th>Arrhenius</th><th>Brønsted–Lowry</th></tr>
+<tr><td>Acid</td><td>releases H⁺ in water</td><td>donates H⁺</td></tr>
+<tr><td>Base</td><td>releases OH⁻ in water</td><td>accepts H⁺</td></tr>
+<tr><td>Needs water?</td><td>yes</td><td>no</td></tr>
+<tr><td>NH₃ a base?</td><td>can't explain it</td><td>yes</td></tr>
+<tr><td>Conjugate pairs?</td><td>no</td><td>two in every reaction</td></tr></table>`;
+const NO_CJ_ARR = 'No conjugate pairs here. Arrhenius theory only asks what one substance releases in water, so there is no second particle that the H⁺ goes to. The Brønsted–Lowry examples ask you to find them.';
+
+const STEPS = {
+  acids: [
+    { id:'a1', short:'HCl', theory:'arr', scene:'arrHCl', title:'Arrhenius view of HCl',
+      eq:[['HCl(aq)'], '→', ['H⁺(aq)'], '+', ['Cl⁻(aq)']],
+      intro:`<p><b>Arrhenius (1887):</b> an acid is a substance that <b>ionizes in water to release H⁺ ions</b>.</p><p>Press Play and watch an HCl molecule in water.</p>`,
+      explain:`<p>The H–Cl bond breaks. Chlorine keeps both bonding electrons, so it becomes Cl⁻, and the H leaves as a bare H⁺ (just a proton).</p><p>The water molecules are only the solvent here. They don't appear in the equation. HCl is a <b>strong</b> acid: essentially every molecule ionizes, so the arrow points one way.</p>`,
+      nocj: NO_CJ_ARR },
+    { id:'a2', short:'HF', theory:'arr', scene:'arrHF', rev:true, title:'Arrhenius view of HF',
+      eq:[['HF(aq)'], '⇌', ['H⁺(aq)'], '+', ['F⁻(aq)']],
+      intro:`<p>HF is also an Arrhenius acid, but a <b>weak</b> one. Play it, then press Reverse.</p>`,
+      explain:`<p>Only a small fraction of HF molecules ionize, and H⁺ and F⁻ keep recombining, so the system sits at dynamic equilibrium (⇌).</p><p><b>The problem:</b> a bare H⁺ is a single proton, far too reactive to drift around on its own in water. Where does it really go? The Brønsted–Lowry theory answers that.</p>`,
+      nocj: NO_CJ_ARR },
+    { id:'a3', short:'HCl + H₂O', theory:'bl', scene:'blHCl', title:'Brønsted–Lowry view of HCl', openHow:true,
+      eq:[['HCl(aq)'], '+', ['H₂O(l)'], '→', ['H₃O⁺(aq)'], '+', ['Cl⁻(aq)']],
+      intro:`<p><b>Brønsted–Lowry (1923):</b> an acid is a <b>proton (H⁺) donor</b> and a base is a <b>proton acceptor</b>. An acid–base reaction is a proton passed from one particle to another.</p><p>Watch where the H⁺ really goes.</p>`,
+      explain:`<p>HCl hands its H⁺ to a water molecule. A lone pair on oxygen forms a <b>coordinate covalent bond</b> to the H⁺ (both shared electrons come from O), making the <b>hydronium ion, H₃O⁺</b>. Hydronium is what gives the solution its acidic properties.</p><p>HCl is the acid (donor) and H₂O is the base (acceptor). Water now has a job in the reaction, not just the solvent. HCl is strong, so the transfer goes to completion (→).</p>`,
+      cj:{ sp:['HCl','H₂O','H₃O⁺','Cl⁻'], arrow:'→', pairs:[[0,3],[1,2]], lab:['A','B','CA','CB'] } },
+    { id:'a4', short:'HF + H₂O', theory:'bl', scene:'blHF', rev:true, title:'Brønsted–Lowry view of HF',
+      eq:[['HF(aq)'], '+', ['H₂O(l)'], '⇌', ['F⁻(aq)'], '+', ['H₃O⁺(aq)']],
+      intro:`<p>Now HF in Brønsted–Lowry terms. Play it forward, then press <b>Reverse</b>.</p>`,
+      explain:`<p><b>Forward:</b> HF donates H⁺ to H₂O, forming F⁻ and H₃O⁺.</p><p><b>Reverse:</b> H₃O⁺ donates H⁺ back to F⁻. In the reverse reaction H₃O⁺ is acting as an acid and F⁻ as a base, so there is an acid and a base on <b>both</b> sides.</p><p>HF is weak, so the reverse reaction matters and we use ⇌.</p>`,
+      cj:{ sp:['HF','H₂O','F⁻','H₃O⁺'], arrow:'⇌', pairs:[[0,2],[1,3]], lab:['A','B','CB','CA'] } },
+    { id:'a5', short:'CH₃COOH', theory:'bl', scene:'blAcetic', rev:true, practice:true, title:'Try one: acetic acid (vinegar)',
+      eq:[['CH₃COOH(aq)'], '+', ['H₂O(l)'], '⇌', ['H₃O⁺(aq)'], '+', ['CH₃COO⁻(aq)']],
+      intro:`<p>Acetic acid is a weak acid. Only the H on the –COOH group is donated; the three H atoms on CH₃ stay put.</p><p>Play it, then identify the conjugate pairs. The explanation appears once you've checked.</p>`,
+      explain:`<p>CH₃COOH donates the H⁺ from its O–H to water. Its conjugate base is the <b>acetate ion, CH₃COO⁻</b>, and H₃O⁺ is the conjugate acid of H₂O.</p><p>Acetic acid is weak, so most of it stays as CH₃COOH molecules and the reaction is written with ⇌.</p>`,
+      cj:{ sp:['CH₃COOH','H₂O','H₃O⁺','CH₃COO⁻'], arrow:'⇌', pairs:[[0,3],[1,2]], lab:['A','B','CA','CB'] } },
+    { id:'a6', short:'No water', theory:'bl', scene:'blGas', practice:true, title:'An acid–base reaction with no water',
+      eq:[['HCl(g)'], '+', ['NH₃(g)'], '→', ['Cl⁻'], '+', ['NH₄⁺'], ' ', ['(as NH₄Cl(s))', 'note']],
+      intro:`<p>Arrhenius needs water. Brønsted–Lowry doesn't. When HCl gas meets NH₃ gas, a white smoke of solid NH₄Cl forms.</p><p>Play it, then identify the conjugate pairs.</p>`,
+      explain:`<p>HCl donates H⁺ directly to NH₃: no water, no free H⁺, and NH₃ acts as a base even though it contains no OH⁻. The NH₄⁺ and Cl⁻ ions stick together as solid NH₄Cl.</p><p>Arrhenius theory can't call this an acid–base reaction at all. Brønsted–Lowry can, which is why it is the more complete description.</p>${CMP}`,
+      cj:{ sp:['HCl','NH₃','Cl⁻','NH₄⁺'], arrow:'→', pairs:[[0,2],[1,3]], lab:['A','B','CB','CA'] } },
+  ],
+  bases: [
+    { id:'b1', short:'NaOH', theory:'arr', scene:'arrNaOH', title:'Arrhenius view of NaOH',
+      eq:[['NaOH(s)'], '→', ['Na⁺(aq)'], '+', ['OH⁻(aq)']],
+      intro:`<p><b>Arrhenius:</b> a base is a substance that <b>dissociates in water to release OH⁻ ions</b>.</p><p>NaOH is an ionic compound. Press Play.</p>`,
+      explain:`<p>No covalent bonds break. The Na⁺ and OH⁻ ions that were already in the solid just separate: this is <b>dissociation</b>, not ionization.</p><p>The OH⁻ makes the solution basic. Na⁺ does nothing; it is a <b>spectator ion</b>.</p>`,
+      nocj: NO_CJ_ARR },
+    { id:'b2', short:'NH₃?', theory:'arr', scene:'arrNH3', reveal:true, title:'Arrhenius and ammonia',
+      eq:[['NH₃(aq)'], '→', ['?', 'note']],
+      intro:`<p>Ammonia solution is clearly basic: pH about 11, and it turns red litmus blue.</p><p>By Arrhenius's definition it must release OH⁻ ions. Look at the molecule. Where is the OH⁻?</p>`,
+      explain:`<p><b>There isn't one.</b> NH₃ contains no OH⁻ to release, so Arrhenius theory can't explain why ammonia is basic.</p><p>This limitation is one reason the Brønsted–Lowry theory replaced it. Go to the next example to see where the OH⁻ comes from.</p>`,
+      nocj:'Arrhenius theory has no explanation here, so there is nothing to pair up yet.' },
+    { id:'b3', short:'NH₃ + H₂O', theory:'bl', scene:'blNH3', rev:true, title:'Brønsted–Lowry view of ammonia', openHow:true,
+      eq:[['NH₃(aq)'], '+', ['H₂O(l)'], '⇌', ['NH₄⁺(aq)'], '+', ['OH⁻(aq)']],
+      intro:`<p>In Brønsted–Lowry terms a base is a <b>proton acceptor</b>. NH₃ has a lone pair on nitrogen.</p><p>Play it forward, then press Reverse.</p>`,
+      explain:`<p>A water molecule donates H⁺ to NH₃. The nitrogen lone pair forms a <b>coordinate covalent bond</b>, making the ammonium ion NH₄⁺, and the water that lost its H⁺ becomes OH⁻.</p><p>So the OH⁻ comes from <b>water</b>, not from ammonia. NH₃ is the base and H₂O is the acid. In reverse, NH₄⁺ gives the H⁺ back to OH⁻. NH₃ is a weak base, so ⇌.</p>`,
+      cj:{ sp:['NH₃','H₂O','NH₄⁺','OH⁻'], arrow:'⇌', pairs:[[0,2],[1,3]], lab:['B','A','CA','CB'] } },
+    { id:'b4', short:'NaOH + HF', theory:'bl', scene:'blNaOH', practice:true, title:'Brønsted–Lowry view of NaOH',
+      eq:[['HF(aq)'], '+', ['OH⁻(aq)'], '→', ['H₂O(l)'], '+', ['F⁻(aq)']],
+      intro:`<p>NaOH dissociates first: NaOH(s) → Na⁺(aq) + OH⁻(aq). Here that solution reacts with HF.</p><p>In Brønsted–Lowry terms, which particle is the base? Watch what Na⁺ does, then identify the conjugate pairs.</p>`,
+      explain:`<p>The proton acceptor is the <b>OH⁻ ion</b>, not "NaOH": a lone pair on the oxygen of OH⁻ bonds to the H⁺ from HF, making H₂O.</p><p>Na⁺ never touches a proton. It is a spectator, so it is left out of the equation. OH⁻ is a strong base, so this reaction goes essentially to completion (→) even though HF is a weak acid.</p>`,
+      cj:{ sp:['HF','OH⁻','H₂O','F⁻'], arrow:'→', pairs:[[0,3],[1,2]], lab:['A','B','CA','CB'] } },
+    { id:'b5', short:'HCO₃⁻ (1)', theory:'amp', scene:'blHCO3b', rev:true, practice:true, title:'Hydrogen carbonate: reaction 1',
+      eq:[['HCO₃⁻(aq)'], '+', ['H₂O(l)'], '⇌', ['H₂CO₃(aq)'], '+', ['OH⁻(aq)']],
+      intro:`<p>The hydrogen carbonate ion, HCO₃⁻ (from baking soda), can react with water in <b>two</b> different ways. This is the first.</p><p>Play it, then identify the conjugate pairs.</p>`,
+      explain:`<p>Here water donated H⁺ and <b>HCO₃⁻ accepted it</b>, so HCO₃⁻ acted as a <b>base</b>. Its conjugate acid is carbonic acid, H₂CO₃.</p><p>Go to reaction 2.</p>`,
+      cj:{ sp:['HCO₃⁻','H₂O','H₂CO₃','OH⁻'], arrow:'⇌', pairs:[[0,2],[1,3]], lab:['B','A','CA','CB'] } },
+    { id:'b6', short:'HCO₃⁻ (2)', theory:'amp', scene:'blHCO3a', rev:true, practice:true, title:'Hydrogen carbonate: reaction 2',
+      eq:[['HCO₃⁻(aq)'], '+', ['H₂O(l)'], '⇌', ['CO₃²⁻(aq)'], '+', ['H₃O⁺(aq)']],
+      intro:`<p>The same ion, the same partner, a different reaction. What does HCO₃⁻ do this time?</p><p>Play it, then identify the conjugate pairs.</p>`,
+      explain:`<p>This time <b>HCO₃⁻ donated</b> its H⁺ to water, so it acted as an <b>acid</b>, and its conjugate base is the carbonate ion, CO₃²⁻.</p><p>A species that can either donate or accept a proton is <b>amphiprotic</b>. Water is amphiprotic too: it was the base with HF and the acid with NH₃.</p><p><b>Amphiprotic vs amphoteric:</b> amphoteric means a substance can act as an acid <i>or</i> a base by any definition. Amphiprotic is narrower: it must be able to donate <i>and</i> accept a proton. Every amphiprotic substance is amphoteric, but not the reverse: Al₂O₃ and ZnO react with both acids and bases, yet have no H⁺ to donate.</p><p>In water, the base reaction of HCO₃⁻ wins slightly, so baking soda solution is mildly basic (pH ≈ 8.3).</p>`,
+      cj:{ sp:['HCO₃⁻','H₂O','CO₃²⁻','H₃O⁺'], arrow:'⇌', pairs:[[0,2],[1,3]], lab:['A','B','CB','CA'] } },
+  ]
+};
+const LABELS = { A:'acid', B:'base', CA:'conjugate acid', CB:'conjugate base' };
+const HOW = `<p>Every Brønsted–Lowry reaction has <b>two conjugate acid–base pairs</b>.</p>
+<p>A conjugate pair is two species that <b>differ by exactly one H⁺</b>, one on each side of the arrow:</p>
+<ul><li>the acid and what's left after it donates H⁺ (its <b>conjugate base</b>)</li><li>the base and what it becomes after accepting H⁺ (its <b>conjugate acid</b>)</li></ul>`;
+
+/* ---------- state ---------- */
+const st = { view:'acids', tab:'acids', idx:{ acids:0, bases:0 }, t:0, dir:0, played:false, shown:false, done:{}, cj:{} };
+const step = () => STEPS[st.tab][st.idx[st.tab]];
+let scene, atoms, groupsB, groupsA, bondsB, bondsA, solvent = [];
+
+/* ---------- build a scene into atom records ---------- */
+function rot(p, a){ const c = Math.cos(a), s = Math.sin(a); return [p[0]*c - p[1]*s, p[0]*s + p[1]*c]; }
+function build(key){
+  scene = SC[key]; atoms = {}; groupsB = []; groupsA = []; bondsB = new Map(); bondsA = new Map();
+  const place = (list, which, groups, bonds) => (list || []).forEach((g, gi) => {
+    const tp = T[g.t]; const grp = { ...g, charge: tp.charge, ids: g.ids };
+    groups.push(grp);
+    tp.atoms.forEach(([el, p], i) => {
+      const id = g.ids[i]; const a = atoms[id] || (atoms[id] = { id, el });
+      a['p' + which] = add(g.at, p); a['g' + which] = gi;
+      if (which === 'E'){ a.pB = a.pA = a.pE; a.gB = a.gA = -1 - gi; }
+    });
+    tp.bonds.forEach(([i, j, o]) => { const k = [g.ids[i], g.ids[j]].sort().join('|'); bonds.set(k, { a:g.ids[i], b:g.ids[j], o:o || 1 }); });
+  });
+  place(scene.before, 'B', groupsB, bondsB);
+  place(scene.after, 'A', groupsA, bondsA);
+  scene.extraG = []; place(scene.extra, 'E', scene.extraG, bondsB);
+  (scene.extra || []).forEach(g => g.ids.forEach(id => {}));
+  for (const k of bondsB.keys()) if ((scene.extra || []).length && !bondsA.has(k) && k.split('|').some(id => atoms[id].gB < 0)) bondsA.set(k, bondsB.get(k));
+  for (const a of Object.values(atoms)){ if (!a.pA){ a.pA = a.pB; a.gA = a.gB; } if (!a.pB){ a.pB = a.pA; a.gB = a.gA; } }
+  // faint solvent molecules
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  solvent = scene.solvent ? Array.from({ length: 11 }, () => ({ x: rnd()*W, y: 40 + rnd()*(H-80), vx:(rnd()-.5)*14, vy:(rnd()-.5)*10, a: rnd()*6.28, va:(rnd()-.5)*.5 })) : [];
+}
+
+/* ---------- timeline ---------- */
+const clamp = x => Math.max(0, Math.min(1, x));
+const ease = x => x < .5 ? 2*x*x : 1 - Math.pow(-2*x + 2, 2) / 2;
+function phases(t){
+  if (scene.kind === 'dissoc') return { a:1, x:ease(clamp(t/.55)), s:ease(clamp((t-.5)/.5)) };
+  if (scene.kind === 'static') return { a:1, x:0, s:0 };
+  return { a:ease(clamp(t/.28)), x:ease(clamp((t-.28)/.44)), s:ease(clamp((t-.72)/.28)) };
+}
+const DUR = { xfer: 6500, dissoc: 4800, static: 1 };
+
+function positions(now){
+  const ph = phases(st.t), out = {};
+  const offA = scene.offA || [], offS = scene.offS || [];
+  for (const a of Object.values(atoms)){
+    let x = a.pB[0] + (a.pA[0] - a.pB[0]) * ph.x, y = a.pB[1] + (a.pA[1] - a.pB[1]) * ph.x;
+    if (a.gB >= 0 && offA[a.gB] && !(scene.xfer && a.id === scene.xfer.h && ph.x > 0)){ x += (1 - ph.a) * offA[a.gB][0]; y += (1 - ph.a) * offA[a.gB][1]; }
+    if (scene.xfer && a.id === scene.xfer.h){
+      const ga = offA[a.gB]; if (ga){ x += (1 - ph.a) * ga[0]; y += (1 - ph.a) * ga[1]; }
+      y -= Math.sin(Math.PI * ph.x) * 28;
+    }
+    if (a.gA >= 0 && offS[a.gA]){ x += ph.s * offS[a.gA][0]; y += ph.s * offS[a.gA][1]; }
+    out[a.id] = [x, y];
+  }
+  // gentle wobble: whole groups rock and bob so the molecules feel alive
+  const wob = {}, tt = now / 1000;
+  const groupWob = (key, gi, ids, w) => {
+    if (w <= 0.001) return;
+    const pts = ids.map(id => out[id]); const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+    const th = 0.07 * Math.sin(tt * 0.8 + gi * 2.1) * w, by = 5 * Math.sin(tt * 0.65 + gi * 1.3) * w, bx = 4 * Math.sin(tt * 0.5 + gi) * w;
+    ids.forEach(id => { const p = out[id]; const r = rot([p[0]-cx, p[1]-cy], th); const d = [cx + r[0] + bx - p[0], cy + r[1] + by - p[1]]; wob[id] = wob[id] ? [wob[id][0] + d[0], wob[id][1] + d[1]] : d; });
+  };
+  const inX = scene.kind === 'static' ? 1 : 1 - Math.sin(Math.PI * ph.x);
+  groupsB.forEach((g, gi) => groupWob('B', gi, g.ids, (1 - ph.x) * inX));
+  groupsA.forEach((g, gi) => groupWob('A', gi + 5, g.ids, ph.x * inX));
+  scene.extraG.forEach((g, gi) => { groupWob('E', gi + 9, g.ids, 1); if (g.drift) g.ids.forEach(id => { out[id] = [out[id][0] + 40*Math.sin(tt*.31), out[id][1] + 25*Math.sin(tt*.43)]; }); });
+  for (const id in wob){ out[id][0] += wob[id][0]; out[id][1] += wob[id][1]; }
+  if (scene.mirror) for (const id in out) out[id][0] = W - out[id][0];
+  return { pos: out, ph };
+}
+
+/* ---------- drawing ---------- */
+const cv = $('#stage'), ctx = cv.getContext('2d');
+let C = {};
+function readColors(){
+  const cs = getComputedStyle(document.documentElement), g = n => cs.getPropertyValue(n).trim();
+  C = { accentSoft:g('--accent-soft'), lineSoft:g('--line'), glass:g('--glass'), liquid:g('--liquid'), metal:g('--metal'), stage:g('--stagebg'), ink:g('--ink'), muted:g('--muted'), accent:g('--accent'), rev:g('--rev'), fwd:g('--fwd'), bond:g('--bond'), line:g('--atomline'), solv:g('--solv'), bg:g('--stagebg'), surface:g('--surface'),
+    el:{ H:g('--h'), O:g('--o'), C:g('--c'), N:g('--n'), F:g('--f'), Cl:g('--cl'), Na:g('--na') } };
+}
+const R = { H:17, C:25, N:27, O:27, F:26, Cl:33, Na:31 };
+const DARKTXT = { H:1, F:1 };
+function fitCanvas(){
+  const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = Math.max(300, Math.round(r.width * dpr)), h = Math.round(w * H / W);
+  if (cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
+}
+function atom(x, y, el, alpha = 1){
+  const r = R[el]; ctx.globalAlpha = alpha;
+  const gr = ctx.createRadialGradient(x - r*.35, y - r*.4, r*.15, x, y, r);
+  gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(.28, C.el[el]); gr.addColorStop(1, C.el[el]);
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = gr; ctx.fill();
+  ctx.lineWidth = 1.6; ctx.strokeStyle = C.line; ctx.stroke();
+  ctx.fillStyle = DARKTXT[el] ? '#1B2A30' : '#FFFFFF';
+  ctx.font = `700 ${el.length > 1 ? 19 : 21}px ${getComputedStyle(document.body).fontFamily}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(el, x, y + 1); ctx.globalAlpha = 1;
+}
+function bond(p, q, o, alpha, color, width = 9){
+  ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineCap = 'round';
+  if (o === 2){
+    const dx = q[0]-p[0], dy = q[1]-p[1], d = Math.hypot(dx, dy) || 1, nx = -dy/d*7, ny = dx/d*7;
+    ctx.lineWidth = width*.7; [[nx,ny],[-nx,-ny]].forEach(([a,b]) => { ctx.beginPath(); ctx.moveTo(p[0]+a, p[1]+b); ctx.lineTo(q[0]+a, q[1]+b); ctx.stroke(); });
+  } else { ctx.lineWidth = width; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+}
+function lonePair(p, toward, el, alpha, color){
+  if (alpha <= 0.02) return;
+  const dx = toward[0]-p[0], dy = toward[1]-p[1], d = Math.hypot(dx, dy) || 1, ux = dx/d, uy = dy/d;
+  const r = R[el] + 11, cx = p[0] + ux*r, cy = p[1] + uy*r;
+  ctx.globalAlpha = alpha; ctx.fillStyle = color;
+  [-1, 1].forEach(s => { ctx.beginPath(); ctx.arc(cx - uy*6*s, cy + ux*6*s, 4.6, 0, 7); ctx.fill(); });
+  ctx.globalAlpha = 1;
+  return [cx + ux*14, cy + uy*14];
+}
+function text(s, x, y, { size = 22, color = C.ink, weight = 700, alpha = 1, align = 'center', mono = true } = {}){
+  if (alpha <= 0.02 || !s) return;
+  ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.font = `${weight} ${size}px ${mono ? "'JetBrains Mono',ui-monospace,monospace" : getComputedStyle(document.body).fontFamily}`;
+  ctx.fillText(s, x, y); ctx.globalAlpha = 1;
+}
+function chargeBadge(g, pos, alpha){
+  if (!g.charge || alpha <= 0.02) return;
+  let mx = -1e9, my = 1e9; g.ids.forEach(id => { const p = pos[id]; mx = Math.max(mx, p[0] + R[atoms[id].el]); my = Math.min(my, p[1] - R[atoms[id].el]); });
+  const x = mx + 6, y = my - 2, neg = g.charge.includes('−');
+  ctx.globalAlpha = alpha; ctx.beginPath(); ctx.arc(x, y, 14, 0, 7); ctx.fillStyle = neg ? C.rev : C.fwd; ctx.fill(); ctx.globalAlpha = 1;
+  text(g.charge, x, y + 1, { size: g.charge.length > 1 ? 14 : 20, color: '#fff', alpha });
+}
+function groupLabel(g, pos, alpha){
+  if (alpha <= 0.02) return;
+  let sx = 0, my = -1e9; g.ids.forEach(id => { sx += pos[id][0]; my = Math.max(my, pos[id][1] + R[atoms[id].el]); });
+  const x = sx / g.ids.length + (scene.mirror ? -(g.labDx || 0) : (g.labDx || 0));
+  text(g.lab, x, Math.max(my + 30, 372), { size: 21, alpha });
+}
+function drawSolvent(dt){
+  for (const s of solvent){
+    s.x += s.vx * dt; s.y += s.vy * dt; s.a += s.va * dt;
+    if (s.x < -30) s.x = W + 30; if (s.x > W + 30) s.x = -30; if (s.y < 20 || s.y > H - 20) s.vy *= -1;
+    const h1 = add([s.x, s.y], rot(P(52, 34), s.a)), h2 = add([s.x, s.y], rot(P(128, 34), s.a));
+    ctx.strokeStyle = C.solv; ctx.fillStyle = C.solv; ctx.lineWidth = 4;
+    [h1, h2].forEach(h => { ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(h[0], h[1]); ctx.stroke(); ctx.beginPath(); ctx.arc(h[0], h[1], 8, 0, 7); ctx.fill(); });
+    ctx.beginPath(); ctx.arc(s.x, s.y, 13, 0, 7); ctx.fill();
+  }
+}
+let lastNow = performance.now();
+function draw(now){
+  fitCanvas();
+  const k = cv.width / W; ctx.setTransform(k, 0, 0, k, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const dt = Math.min(.05, (now - lastNow) / 1000); lastNow = now;
+  drawSolvent(dt);
+  if (scene.solvent) text('faint molecules: H₂O, just the solvent', W - 16, H - 18, { size: 15, color: C.muted, align:'right', mono:false, weight:700 });
+  const { pos, ph } = positions(now);
+  const xf = scene.xfer, formedCol = step().theory !== 'arr' ? C.accent : C.bond;
+  ctx.save(); ctx.translate(500, 285); ctx.scale(ZOOM, ZOOM); ctx.translate(-500, -285);
+  // bonds
+  for (const [k, b] of bondsB) if (!bondsA.has(k)) bond(pos[b.a], pos[b.b], b.o, 1 - ph.x, C.bond);
+  for (const [k, b] of bondsA){ const both = bondsB.has(k); bond(pos[b.a], pos[b.b], b.o, both ? 1 : ph.x, both ? C.bond : formedCol); }
+  // ionic attraction (NaOH solid)
+  (scene.ionic || []).forEach(([a, b]) => { ctx.setLineDash([5, 7]); bond(pos[a], pos[b], 1, (1 - ph.x) * .8, C.muted, 2.5); ctx.setLineDash([]); });
+  // lone pairs that take part
+  let lpTag = null;
+  if (xf){
+    const hB = scene.xfer && atoms[xf.h];
+    const hp = pos[xf.h];
+    if (xf.to){ const pt = lonePair(pos[xf.to], hp, atoms[xf.to].el, 1 - ph.x, C.accent); if (ph.x < .05 && st.t > 0 && st.t < .3) lpTag = pt && [pos[xf.to], pt]; }
+    // electrons the donor keeps after the bond breaks
+    const away = scene.mirror ? [W - hB.pB[0], hB.pB[1]] : hB.pB;
+    const fp = pos[xf.from], dir = [fp[0] + (away[0] - atoms[xf.from].pB[0]) * (scene.mirror ? -1 : 1), fp[1] + (away[1] - atoms[xf.from].pB[1])];
+    lonePair(fp, dir, atoms[xf.from].el, ph.x, scene.kind === 'dissoc' ? C.rev : C.rev);
+  }
+  // atoms: H first, heavy atoms on top
+  const list = Object.values(atoms).sort((a, b) => (a.el === 'H' ? 0 : 1) - (b.el === 'H' ? 0 : 1));
+  for (const a of list) atom(pos[a.id][0], pos[a.id][1], a.el);
+  // charges and labels
+  groupsB.forEach(g => { chargeBadge(g, pos, 1 - ph.x); groupLabel(g, pos, clamp(1 - ph.x*2.2)); });
+  groupsA.forEach(g => { chargeBadge(g, pos, ph.x); groupLabel(g, pos, clamp(ph.x*2.2 - 1.2)); });
+  scene.extraG.forEach(g => { chargeBadge(g, pos, 1); groupLabel(g, pos, 1); });
+  if (scene.solidLabel) text(scene.solidLabel, W/2, 455, { size: 22, color: C.muted, alpha: ph.s, mono:false });
+  // moving proton tag
+  if (xf && ph.x > .04 && ph.x < .96){ const hp = pos[xf.h]; text('H⁺', hp[0], hp[1] - 36, { size: 22, color: C.fwd, alpha: Math.sin(Math.PI * ph.x) }); }
+  if (xf && scene.kind === 'dissoc' && ph.x >= .96 && step().theory === 'arr'){ const hp = pos[xf.h]; text('bare proton', hp[0], hp[1] - 36, { size: 16, color: C.muted, mono:false, alpha: 1 - ph.s*.0 }); }
+  if (lpTag) text('lone pair', lpTag[1][0] + (scene.mirror ? 34 : -34), lpTag[0][1] - 56, { size: 17, color: C.accent, mono:false });
+  // coordinate covalent bond tag
+  if (scene.cc && xf && xf.to && ph.x > .9){
+    const p = pos[xf.to], h = pos[xf.h], mx = (p[0] + h[0]) / 2, my = (p[1] + h[1]) / 2;
+    const a = clamp((ph.x - .9) / .1) * (st.dir === -1 ? 1 - clamp((1 - st.t) * 6) : 1);
+    const lx = mx + (scene.mirror ? 50 : -50);
+    text('coordinate covalent bond', lx, my - 112, { size: 16, color: C.accent, mono:false, alpha: a });
+    ctx.globalAlpha = a; ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(lx, my - 100); ctx.lineTo(mx, my - 14); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  if (scene.kind === 'static'){
+    const p = pos.n; ctx.setLineDash([8, 8]); ctx.strokeStyle = C.muted; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(p[0] + 190, p[1] - 20, 52, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    text(st.shown ? '✕' : '?', p[0] + 190, p[1] - 20, { size: 46, color: st.shown ? C.rev : C.muted });
+    text('OH⁻ ?', p[0] + 190, p[1] + 58, { size: 20, color: C.muted });
+  }
+  ctx.restore();
+  // phase caption
+  let cap = '';
+  if (scene.kind === 'static') cap = st.shown ? 'no OH⁻ anywhere in NH₃' : '';
+  else if (st.dir === 1 || (st.t > 0 && st.t < 1 && st.dir !== -1)) cap = scene.kind === 'dissoc' ? (ph.x < 1 ? 'bond breaking' : 'ions separate') : (ph.a < 1 ? 'particles collide' : ph.x < 1 ? 'proton (H⁺) transfer' : 'products');
+  else if (st.dir === -1) cap = 'reverse reaction';
+  else if (st.t >= 1) cap = step().rev ? 'products: try Reverse' : 'products';
+  else cap = 'reactants';
+  text(cap, 18, 26, { size: 18, color: st.dir === -1 ? C.rev : C.muted, align:'left', mono:false });
+}
+
+/* ---------- animation loop ---------- */
+function frame(now){
+  if (st.dir){
+    const d = DUR[scene.kind];
+    st.t = clamp(st.t + st.dir * (now - (st.lastT || now)) / d);
+    if ((st.dir === 1 && st.t >= 1) || (st.dir === -1 && st.t <= 0)){ const was = st.dir; st.dir = 0; onFinish(was); }
+  }
+  st.lastT = now;
+  if (st.view === 'dis') disDraw(now); else if (st.view === 'str') strDraw(now); else draw(now);
+  requestAnimationFrame(frame);
+}
+function onFinish(dir){
+  if (dir === 1){ st.played = true; if (!step().practice) st.shown = true; }
+  renderSide(); syncBtns();
+}
+
+/* ---------- UI ---------- */
+function eqHTML(s){
+  return s.eq.map(x => Array.isArray(x)
+    ? `<span class="sp ${x[1] || ''}">${toHTML(x[0])}</span>`
+    : (x === '→' || x === '⇌') ? `<span class="arrow">${x}</span>` : x === ' ' ? ' ' : ` ${x} `).join('');
+}
+function renderSteps(){
+  const list = STEPS[st.tab];
+  $('#steps').innerHTML = list.map((s, i) => `<button class="${s.theory === 'arr' ? 'arr-t' : 'bl-t'}" data-i="${i}" ${i === st.idx[st.tab] ? 'aria-current="true"' : ''} title="${s.title}"><span class="n">${i+1}</span><span>${toHTML(s.short)}</span>${st.done[s.id] ? ' <span class="tick">✓</span>' : ''}</button>`).join('');
+  $('#steps').querySelectorAll('button').forEach(b => b.onclick = () => go(+b.dataset.i));
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === st.view));
+}
+function renderSide(){
+  const s = step();
+  const badge = s.theory === 'arr' ? '<span class="badge arr">Arrhenius theory</span>' : s.theory === 'amp' ? '<span class="badge amp">Amphiprotic</span>' : '<span class="badge bl">Brønsted–Lowry theory</span>';
+  const showExp = st.shown || (s.practice && st.done[s.id]);
+  let html = `${badge}<h2>${s.title}</h2>${s.intro}`;
+  if (showExp) html += `<div class="explain ${s.theory === 'arr' ? 'arr' : ''}">${s.explain}</div>`;
+  else if (s.practice) html += `<p class="wait">The explanation appears after you check your conjugate pairs.</p>`;
+  else if (s.reveal) html += `<p><button class="btn primary" id="revealBtn">Reveal</button></p>`;
+  else html += `<p class="wait">Press Play to see the explanation.</p>`;
+  $('#info').innerHTML = html;
+  const rb = $('#revealBtn'); if (rb) rb.onclick = () => { st.shown = true; st.played = true; renderSide(); };
+  renderCj();
+}
+
+/* ---------- conjugate builder ---------- */
+function cjState(s){ return st.cj[s.id] || (st.cj[s.id] = { pairs:[], lab:s.cj.sp.map(() => ''), sel:null, fb:null, checked:{} }); }
+function renderCj(){
+  const s = step(), box = $('#cj');
+  if (!s.cj){ box.innerHTML = `<h3>Conjugate pairs</h3><p class="nocj">${s.nocj}</p>`; return; }
+  const c = cjState(s), ready = st.played, solved = st.done[s.id];
+  const chips = s.cj.sp.map((f, i) => {
+    const pi = c.pairs.findIndex(p => p.includes(i));
+    const cls = (c.sel === i ? ' sel' : '') + (pi >= 0 ? ' p' + (pi + 1) : '');
+    const opts = ['', 'A', 'B', 'CA', 'CB'].map(v => `<option value="${v}" ${c.lab[i] === v ? 'selected' : ''}>${v ? LABELS[v] : 'label…'}</option>`).join('');
+    const mark = c.checked[i] === true ? 'okk' : c.checked[i] === false ? 'badd' : '';
+    return `<div class="cjsp"><button class="chip${cls}" data-i="${i}" ${ready && !solved ? '' : 'disabled'}>${toHTML(f)}</button><select data-i="${i}" class="${mark}" aria-label="label for ${f}" ${ready && !solved ? '' : 'disabled'}>${opts}</select></div>`;
+  });
+  const row = `${chips[0]}<span class="cjop">+</span>${chips[1]}<span class="cjop arrow">${s.cj.arrow}</span>${chips[2]}<span class="cjop">+</span>${chips[3]}`;
+  box.innerHTML = `<h3>Identify the conjugate pairs</h3>
+    <p class="lead">${ready ? (solved ? 'Done.' : '1. Click a reactant, then the product it turns into, to join a pair. Make both pairs.<br>2. Label each species.') : 'Play the reaction first.'}</p>
+    <div class="cjrow" id="cjRow">${row}<svg id="cjSvg" aria-hidden="true"></svg></div>
+    <div class="bar" style="justify-content:flex-start;margin-top:0">
+      <button class="btn primary" id="cjCheck" ${ready && !solved ? '' : 'disabled'}>Check</button>
+      <button class="btn" id="cjClear" ${ready && !solved ? '' : 'disabled'}>Clear</button>
+      <button class="btn" id="cjAns" ${ready && !solved ? '' : 'disabled'}>Show answer</button>
+    </div>
+    ${c.fb ? `<div class="fb ${c.fb[0]}">${c.fb[1]}</div>` : ''}
+    <details class="how" ${s.openHow ? 'open' : ''}><summary>How to find conjugate pairs</summary>${HOW}</details>`;
+  box.querySelectorAll('.chip').forEach(b => b.onclick = () => pick(+b.dataset.i));
+  box.querySelectorAll('select').forEach(sel => sel.onchange = () => { c.lab[+sel.dataset.i] = sel.value; c.checked = {}; c.fb = null; renderCj(); });
+  $('#cjCheck').onclick = check; $('#cjClear').onclick = () => { st.cj[s.id] = null; renderCj(); };
+  $('#cjAns').onclick = () => { c.pairs = s.cj.pairs.map(p => p.slice()); c.lab = s.cj.lab.slice(); c.sel = null; c.checked = {}; s.cj.sp.forEach((_, i) => c.checked[i] = true);
+    c.fb = ['info', answerText(s)]; st.done[s.id] = true; st.shown = true; renderSteps(); renderSide(); };
+  requestAnimationFrame(drawPairs);
+}
+function answerText(s){
+  const sp = s.cj.sp.map(toHTML), pr = s.cj.pairs.map(([a, b]) => { const acid = s.cj.lab[a] === 'A' || s.cj.lab[a] === 'CA' ? a : b; const base = acid === a ? b : a; return `<span class="f">${sp[acid]}</span> / <span class="f">${sp[base]}</span>`; });
+  return `Pairs (acid / base): ${pr.join(' and ')}. Each pair differs by exactly one H⁺.`;
+}
+function pick(i){
+  const s = step(), c = cjState(s); c.fb = null; c.checked = {};
+  const existing = c.pairs.findIndex(p => p.includes(i));
+  if (c.sel === null){
+    if (existing >= 0){ c.pairs.splice(existing, 1); }
+    c.sel = i;
+  } else if (c.sel === i){ c.sel = null; }
+  else {
+    const side = x => x < 2 ? 0 : 1;
+    if (side(c.sel) === side(i)){ c.fb = ['bad', 'A conjugate pair has one member on each side of the arrow: a reactant and the product it turns into.']; c.sel = i; if (existing >= 0) c.pairs.splice(existing, 1); }
+    else { c.pairs = c.pairs.filter(p => !p.includes(i) && !p.includes(c.sel)); c.pairs.push(side(c.sel) === 0 ? [c.sel, i] : [i, c.sel]); c.sel = null; }
+  }
+  renderCj();
+}
+function check(){
+  const s = step(), c = cjState(s), sp = s.cj.sp;
+  const key = p => p.slice().sort().join();
+  const right = new Set(s.cj.pairs.map(key));
+  c.checked = {};
+  if (c.pairs.length < 2){ c.fb = ['bad', 'Every Brønsted–Lowry reaction has <b>two</b> conjugate pairs. Join both before checking.']; return renderCj(); }
+  const wrong = c.pairs.filter(p => !right.has(key(p)));
+  if (wrong.length){
+    const [a, b] = wrong[0];
+    c.fb = ['bad', `<span class="f">${toHTML(sp[a])}</span> and <span class="f">${toHTML(sp[b])}</span> aren't a conjugate pair. Watch the moving H⁺: each reactant's partner is the species it becomes after gaining or losing exactly one H⁺.`];
+    return renderCj();
+  }
+  let allOk = true, empty = false;
+  sp.forEach((_, i) => { if (!c.lab[i]) empty = true; c.checked[i] = c.lab[i] === s.cj.lab[i]; if (!c.checked[i]) allOk = false; });
+  if (allOk){
+    c.fb = ['ok', '✓ Correct! ' + answerText(s)]; st.done[s.id] = true; st.shown = true; renderSteps(); renderSide(); return;
+  }
+  if (empty) c.fb = ['bad', 'Pairs are right. Now label every species: acid, base, conjugate acid or conjugate base.'];
+  else {
+    const i = sp.findIndex((_, k) => !c.checked[k]);
+    c.fb = ['bad', i < 2
+      ? 'Pairs are right, but check the reactant labels. Which reactant gave away the H⁺ (acid) and which took it (base)?'
+      : 'Pairs are right, but check the product labels. The acid becomes its <b>conjugate base</b>; the base becomes its <b>conjugate acid</b>.'];
+  }
+  renderCj();
+}
+function drawPairs(){
+  const svg = $('#cjSvg'), row = $('#cjRow'); if (!svg || !row) return;
+  const s = step(); if (!s.cj) return; const c = cjState(s);
+  const rr = row.getBoundingClientRect();
+  const chip = i => row.querySelector(`.chip[data-i="${i}"]`).getBoundingClientRect();
+  const sel = i => row.querySelector(`select[data-i="${i}"]`).getBoundingClientRect();
+  let out = '';
+  c.pairs.forEach((p, k) => {
+    const col = k === 0 ? 'var(--pair1)' : 'var(--pair2)';
+    const xa = chip(p[0]).left + chip(p[0]).width/2 - rr.left + (k ? 6 : -6), xb = chip(p[1]).left + chip(p[1]).width/2 - rr.left + (k ? 6 : -6);
+    const y0 = Math.max(sel(p[0]).bottom, sel(p[1]).bottom) - rr.top + 4, y = y0 + 16 + k * 22;
+    out += `<path d="M${xa} ${y0} V${y} H${xb} V${y0}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round"/>`;
+    out += `<text x="${(xa+xb)/2}" y="${y + 15}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${col}">pair ${k+1}</text>`;
+  });
+  svg.innerHTML = out;
+}
+
+/* ---------- navigation and controls ---------- */
+function go(i){
+  st.idx[st.tab] = i; const s = step();
+  build(s.scene);
+  st.t = s.reveal ? 1 : 0; st.dir = 0; st.played = !!st.done[s.id]; st.shown = !!st.done[s.id] && !s.practice ? true : (s.practice ? !!st.done[s.id] : false);
+  if (s.reveal) st.played = true;
+  $('#eqn').innerHTML = eqHTML(s);
+  renderSteps(); renderSide(); syncBtns();
+}
+function syncBtns(){
+  const s = step(), list = STEPS[st.tab], i = st.idx[st.tab], stat = scene.kind === 'static';
+  $('#playBtn').hidden = stat; $('#resetBtn').hidden = stat; $('#revBtn').hidden = !s.rev;
+  $('#playBtn').textContent = st.dir === 1 ? '⏸ Pause' : st.t >= 1 ? '↻ Replay' : st.t > 0 ? '▶ Resume' : '▶ Play';
+  $('#revBtn').disabled = !(st.t > 0) || st.dir === 1;
+  $('#revBtn').textContent = st.dir === -1 ? '⏸ Pause' : '◀ Reverse';
+  $('#backBtn').disabled = i === 0 && st.tab === 'acids';
+  $('#nextBtn').textContent = i === list.length - 1 ? (st.tab === 'acids' ? 'Bases ▶' : 'Dissolving vs Ionizing ▶') : 'Next ▶';
+}
+function play(){
+  if (scene.kind === 'static') return;
+  if (st.dir === 1){ st.dir = 0; }
+  else { if (st.t >= 1) st.t = 0; st.dir = 1; st.lastT = performance.now(); }
+  syncBtns();
+}
+$('#playBtn').onclick = play;
+$('#revBtn').onclick = () => { if (st.dir === -1) st.dir = 0; else if (st.t > 0){ st.dir = -1; st.lastT = performance.now(); } syncBtns(); };
+$('#resetBtn').onclick = () => { st.t = 0; st.dir = 0; syncBtns(); };
+$('#backBtn').onclick = () => { const i = st.idx[st.tab]; if (i > 0) go(i - 1); else if (st.tab === 'bases'){ showView('acids'); go(STEPS.acids.length - 1); } };
+$('#nextBtn').onclick = () => { const i = st.idx[st.tab]; if (i < STEPS[st.tab].length - 1) go(i + 1); else if (st.tab === 'acids'){ showView('bases'); go(0); } else showView('dis'); };
+function setTab(t){ st.tab = t; }
+function showView(v){
+  st.view = v; const bl = v === 'acids' || v === 'bases';
+  $('#viewBL').hidden = !bl; $('#steps').hidden = !bl; $('#viewDis').hidden = v !== 'dis'; $('#viewStr').hidden = v !== 'str';
+  if (bl){ setTab(v); go(st.idx[st.tab]); } else renderSteps();
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showView(b.dataset.tab));
+
+/* ---------- full screen ---------- */
+const fsBtn = $('#fsBtn');
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+function syncFs(){ fsBtn.textContent = fsEl() ? '✕ Exit full screen' : '⛶ Full screen'; setTimeout(drawPairs, 80); }
+function toggleFs(){
+  if (fsEl()){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+  const el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!req){ fsBtn.textContent = 'Full screen blocked: press F11'; return; }
+  try { const p = req.call(el); if (p && p.catch) p.catch(() => { fsBtn.textContent = 'Full screen blocked: press F11'; }); } catch (e) { fsBtn.textContent = 'Full screen blocked: press F11'; }
+}
+fsBtn.onclick = toggleFs;
+document.addEventListener('fullscreenchange', syncFs); document.addEventListener('webkitfullscreenchange', syncFs);
+document.addEventListener('keydown', e => {
+  if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.key === 'f' || e.key === 'F') toggleFs();
+  if (e.key === ' ' && e.target.tagName !== 'BUTTON' && (st.view === 'acids' || st.view === 'bases')){ e.preventDefault(); play(); }
+});
+
+/* ================= shared: small molecule drawing ================= */
+{
+  const N = add(P(210), [0,0]);
+  tpl('HNO3', '', [['O',[0,0]],['H',P(0)],['N',N],['O',add(N, P(270))],['O',add(N, P(150))]], [[0,1],[0,2],[2,3,2],[2,4]]);
+  tpl('NO3-', '−', [['O',[0,0]],['N',N],['O',add(N, P(270))],['O',add(N, P(150))]], [[0,1],[1,2,2],[1,3]]);
+  // sucrose skeleton (H atoms left out): a six-ring and a five-ring joined by an O bridge
+  const at = [], bd = [];
+  const ring = (cx, cy, r, n, a0, oIdx) => { const s = at.length; for (let k = 0; k < n; k++){ const a = a0 + k*360/n; at.push([k === oIdx ? 'O' : 'C', [cx + r*Math.cos(a*Math.PI/180), cy + r*Math.sin(a*Math.PI/180)]]); bd.push([s + k, s + (k+1) % n]); } return s; };
+  const r1 = ring(-84, 0, 46, 6, 0, 5), r2 = ring(80, 6, 40, 5, 180, 2);
+  at.push(['O', [-2, 6]]); const ob = at.length - 1; bd.push([r1, ob], [r2, ob]);
+  [[r1+1, 90], [r1+2, 150], [r1+3, 210], [r2+1, 250], [r2+3, 20], [r2+4, 80]].forEach(([i, a]) => { at.push(['O', add(at[i][1], P(a, 46))]); bd.push([i, at.length - 1]); });
+  tpl('sugar', '', at, bd);
+}
+const EXT = {};
+for (const k in T) EXT[k] = Math.max(...T[k].atoms.map(([el, p]) => Math.hypot(p[0], p[1]) + R[el]));
+function molAt(g, name, x, y, s, ang, alpha = 1, opt = {}){
+  if (alpha <= 0.01) return;
+  const tp = T[name], a = ang * Math.PI / 180;
+  const pts = tp.atoms.map(([el, p]) => { const q = rot(p, a); return [x + q[0]*s, y + q[1]*s]; });
+  g.globalAlpha = alpha; g.lineCap = 'round';
+  tp.bonds.forEach(([i, j, o]) => {
+    const p = pts[i], q = pts[j]; g.strokeStyle = opt.ghost ? C.solv : C.bond;
+    if (o === 2){ const dx = q[0]-p[0], dy = q[1]-p[1], d = Math.hypot(dx, dy) || 1, nx = -dy/d*6*s, ny = dx/d*6*s; g.lineWidth = 6*s;
+      [[nx,ny],[-nx,-ny]].forEach(([u,v]) => { g.beginPath(); g.moveTo(p[0]+u, p[1]+v); g.lineTo(q[0]+u, q[1]+v); g.stroke(); }); }
+    else { g.lineWidth = 9*s; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); }
+  });
+  tp.atoms.map((x, i) => i).sort((i, j) => (tp.atoms[i][0] === 'H' ? 0 : 1) - (tp.atoms[j][0] === 'H' ? 0 : 1)).forEach(i => {
+    const el = tp.atoms[i][0], r = R[el]*s, [px, py] = pts[i];
+    if (opt.ghost){ g.fillStyle = C.solv; g.beginPath(); g.arc(px, py, r, 0, 7); g.fill(); return; }
+    const gr = g.createRadialGradient(px - r*.35, py - r*.4, r*.15, px, py, r);
+    gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(.3, C.el[el]); gr.addColorStop(1, C.el[el]);
+    g.fillStyle = gr; g.beginPath(); g.arc(px, py, r, 0, 7); g.fill(); g.lineWidth = 1.2; g.strokeStyle = C.line; g.stroke();
+    if (s >= .5){ g.fillStyle = DARKTXT[el] ? '#1B2A30' : '#fff'; g.font = `700 ${Math.round((el.length > 1 ? 18 : 20)*s)}px ${getComputedStyle(document.body).fontFamily}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(el, px, py + 1); }
+  });
+  if (tp.charge && opt.badge !== false){
+    const e = EXT[name]*s*.72, br = Math.max(8, 13*s);
+    g.beginPath(); g.arc(x + e, y - e, br, 0, 7); g.fillStyle = tp.charge.includes('−') ? C.rev : C.fwd; g.fill();
+    g.fillStyle = '#fff'; g.font = `700 ${Math.round(br*(tp.charge.length > 1 ? 1.05 : 1.45))}px 'JetBrains Mono',monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(tp.charge, x + e, y - e + 1);
+  }
+  g.globalAlpha = 1;
+}
+function gtext(g, s, x, y, size, color, align = 'center', alpha = 1, mono = false, weight = 700){
+  g.globalAlpha = alpha; g.fillStyle = color; g.textAlign = align; g.textBaseline = 'middle';
+  g.font = `${weight} ${size}px ${mono ? "'JetBrains Mono',monospace" : getComputedStyle(document.body).fontFamily}`; g.fillText(s, x, y); g.globalAlpha = 1;
+}
+function fitTo(c, w0, h0){
+  const r = c.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = Math.max(200, Math.round(r.width * dpr)), h = Math.round(w * h0 / w0);
+  if (c.width !== w || c.height !== h){ c.width = w; c.height = h; }
+  const g = c.getContext('2d'); g.setTransform(w / w0, 0, 0, w / w0, 0, 0); g.clearRect(0, 0, w0, h0); return g;
+}
+const lerp = (a, b, k) => a + (b - a) * k;
+
+/* ================= Dissolving vs ionizing ================= */
+const DW = 520, DH = 300, SURF = 62;
+const DIS = { t0:null, revealed:false, panels:[] };
+const DPAN = [
+  { id:'sugar', title:'Sugar (sucrose)', note:'H atoms not drawn', kind:'molecular',
+    ans:['Yes', 'No: the molecules stay whole', 'No'], eq:['C₁₂H₂₂O₁₁(s) → C₁₂H₂₂O₁₁(aq)'] },
+  { id:'nacl', title:'Table salt (NaCl)', kind:'ionic',
+    ans:['Yes', 'It was already ions: they separate (dissociation)', 'Yes'], eq:['NaCl(s) → Na⁺(aq) + Cl⁻(aq)'] },
+  { id:'hcl', title:'Hydrogen chloride gas (HCl)', kind:'strong',
+    ans:['Yes', 'Yes: after dissolving, all of it ionizes', 'Yes'], eq:['HCl(g) → HCl(aq)', 'HCl(aq) + H₂O(l) → H₃O⁺(aq) + Cl⁻(aq)'] },
+  { id:'acetic', title:'Acetic acid (CH₃COOH)', kind:'weak',
+    ans:['Yes', 'Only a small fraction, the rest stays as molecules', 'Weakly'], eq:['CH₃COOH(l) → CH₃COOH(aq)', 'CH₃COOH(aq) + H₂O(l) ⇌ H₃O⁺(aq) + CH₃COO⁻(aq)'] },
+];
+function disBuild(){
+  $('#dgrid').innerHTML = DPAN.map((p, i) => `<div class="dcard"><h3>${toHTML(p.title)}${p.note ? ` <span class="reads">(${p.note})</span>` : ''}</h3><canvas id="dc${i}" width="520" height="300"></canvas>
+    <div class="dq"><span class="k">Dissolves?</span><span class="v" data-a="0"></span><span class="k">Ionized?</span><span class="v" data-a="1"></span><span class="k">Conducts?</span><span class="v" data-a="2"></span><div class="eq"></div></div></div>`).join('');
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  DIS.panels = DPAN.map((p, i) => {
+    const parts = [];
+    const spread = (n, k) => { const cols = n > 4 ? 4 : 2, rows = Math.ceil(n / cols), c = k % cols, r = Math.floor(k / cols);
+      return [70 + (c + .5) * (DW - 110) / cols + (rnd() - .5) * 30, SURF + 30 + (r + .5) * (DH - SURF - 50) / rows + (rnd() - .5) * 20]; };
+    if (p.kind === 'molecular') for (let k = 0; k < 3; k++) parts.push({ tpl:'sugar', s:.3, ang: -10 + k*8, start:[95 + (k%2)*18, 130 + k*58], target:[[130,160],[390,160],[262,240]][k], type:'n', delay: k*.5 });
+    if (p.kind === 'ionic') for (let k = 0; k < 8; k++){ const c = k % 4, r = Math.floor(k / 4), na = (c + r) % 2 === 0;
+      parts.push({ tpl: na ? 'Na+' : 'Cl-', s:.55, ang:0, start:[60 + c*36, 200 + r*36], target: spread(8, k), type: na ? 'c' : 'a', delay: (3 - c) * .35 + r*.15 }); }
+    if (p.kind === 'strong') for (let k = 0; k < 4; k++) parts.push({ tpl:'HCl', ion:'Cl-', s:.5, ang: 20 + k*70, start:[80 + k*110, 30], target: spread(4, k), type:'n', delay: k*.35, ionAt: 4.2 + k*.6 });
+    if (p.kind === 'weak') for (let k = 0; k < 4; k++) parts.push({ tpl:'CH3COOH', ion:'CH3COO-', s:.38, ang: [200, 20, 160, 340][k], start:[85 + (k%2)*38, 150 + Math.floor(k/2)*45], target:[[170,150],[345,145],[200,245],[385,240]][k], type:'n', delay: k*.4, next: 7 + k*5 + rnd()*4 });
+    parts.forEach(q => { q.ph = rnd() * 6.28; q.sh = rnd() * 60; });
+    return { p, parts, cv: $('#dc' + i) };
+  });
+  disLabels();
+}
+function disLabels(){
+  DIS.panels.forEach(({ p }, i) => {
+    const card = $('#dc' + i).parentElement;
+    card.querySelectorAll('.v').forEach(v => { const a = +v.dataset.a; v.textContent = DIS.revealed ? p.ans[a] : '?'; v.classList.toggle('hid', !DIS.revealed); });
+    card.querySelector('.eq').innerHTML = DIS.revealed ? p.eq.map(toHTML).join('<br>') : '';
+  });
+  $('#disExplain').hidden = !DIS.revealed;
+  $('#disReveal').disabled = DIS.revealed;
+}
+function shell(g, x, y, rad, type, alpha, ph, n = 6, skip = null){
+  if (alpha <= .01) return;
+  for (let k = 0; k < n; k++){
+    const th = ph + k * 360 / n; if (skip !== null && Math.abs(((th - skip + 540) % 360) - 180) < 32) continue;
+    const [dx, dy] = P(th, rad), ang = type === 'c' ? th : type === 'a' ? th + 180 + 52 : th + 90 + k*47;
+    molAt(g, 'H2O_b', x + dx, y + dy, .3, ang, alpha * .8);
+  }
+}
+function disDraw(now){
+  const t = DIS.t0 === null ? -1 : (now - DIS.t0) / 1000;
+  DIS.panels.forEach(({ p, parts, cv }) => {
+    const g = fitTo(cv, DW, DH);
+    // air and water
+    g.fillStyle = C.accentSoft; g.fillRect(0, SURF, DW, DH - SURF);
+    g.strokeStyle = C.accent; g.lineWidth = 2; g.beginPath(); for (let x = 0; x <= DW; x += 8) g.lineTo(x, SURF + 3*Math.sin(x/22 + now/700)); g.stroke();
+    gtext(g, p.kind === 'strong' ? 'air' : '', 10, 16, 14, C.muted, 'left');
+    gtext(g, 'water', 10, SURF + 18, 14, C.accent, 'left');
+    const tt = now / 1000;
+    parts.forEach((q, k) => {
+      const m = t < 0 ? 0 : ease(clamp((t - q.delay) / 2.4));
+      const wig = m * 5;
+      let x = lerp(q.start[0], q.target[0], m) + wig * Math.sin(tt*.7 + q.ph), y = lerp(q.start[1], q.target[1], m) + wig * Math.cos(tt*.6 + q.ph);
+      const shA = t < 0 ? 0 : clamp((t - q.delay - 1.6) / 1.2);
+      const rad = EXT[q.tpl] * q.s + 13;
+      // ionization progress
+      let ion = 0;
+      if (q.ionAt !== undefined && t >= 0) ion = clamp((t - q.ionAt) / 1.4);
+      if (q.next !== undefined && t >= 0){
+        if (t > q.next + 4.2) q.next += 4.2 + 22 + Math.random() * 18;
+        const e = t - q.next; ion = e < 0 ? 0 : e < 1 ? e : e < 3.2 ? 1 : clamp(4.2 - e);
+      }
+      if (q.ion && ion > 0){
+        const dir = q.ang, hp = rot(T[q.tpl].atoms[1][1], dir * Math.PI / 180);
+        const away = q.ionAt !== undefined ? clamp((t - q.ionAt - 1.4) / 2.5) * 22 : 0;
+        const d = Math.hypot(hp[0], hp[1]), ux = hp[0]/d, uy = hp[1]/d, reach = d * q.s + 40 + away;
+        const wx = x + ux * reach, wy = y + uy * reach;
+        shell(g, x, y, rad, 'n', shA * (1 - ion), q.sh);
+        shell(g, x, y, EXT[q.ion] * q.s + 13, 'a', shA * ion, q.sh, 6, dir);
+        shell(g, wx, wy, EXT['H3O+'] * .4 + 12, 'c', shA * ion, q.sh + 30, 5, dir + 180);
+        molAt(g, q.ion, x, y, q.s, q.ang, 1, { badge: ion > .6 });
+        molAt(g, 'H2O_b', wx, wy, .4, dir + 180, 1 - ion);
+        molAt(g, 'H3O+', wx, wy, .4, dir, ion, { badge: ion > .6 });
+        if (ion < 1){ const k2 = ease(ion); const hx = lerp(x + hp[0]*q.s, wx - ux*L*.4, k2), hy = lerp(y + hp[1]*q.s, wy - uy*L*.4, k2) - Math.sin(Math.PI*ion)*8;
+          g.globalAlpha = 1 - ion*.98; molAt(g, 'H+', hx, hy, .4, 0, 1 - ion*.98, { badge:false }); g.globalAlpha = 1; }
+      } else {
+        shell(g, x, y, rad, q.type, shA, q.sh);
+        molAt(g, q.tpl, x, y, q.s, q.ang + (m > 0 ? Math.sin(tt*.5 + q.ph) * 6 * m : 0), 1);
+      }
+    });
+    if (t < 0) gtext(g, p.kind === 'strong' ? 'gas' : p.kind === 'weak' ? 'liquid' : 'solid', p.kind === 'strong' ? DW - 12 : 150, p.kind === 'strong' ? 16 : DH - 18, 15, C.muted, p.kind === 'strong' ? 'right' : 'center');
+  });
+}
+$('#disGo').onclick = () => { DIS.t0 = performance.now(); DIS.panels.forEach(({ parts }) => parts.forEach((q, k) => { if (q.next !== undefined) q.next = 7 + k*5 + Math.random()*4; })); $('#disGo').disabled = true; };
+$('#disReset').onclick = () => { DIS.t0 = null; $('#disGo').disabled = false; };
+$('#disReveal').onclick = () => { DIS.revealed = true; disLabels(); };
+
+/* ================= Strength: light bulb conductivity ================= */
+const SUB = {
+  water:   { name:'Distilled water', f:'H₂O(l)', type:'water' },
+  sugar:   { name:'Sugar', f:'C₁₂H₂₂O₁₁(aq)', type:'sugar', word:'not ionized' },
+  NaCl:    { name:'NaCl', f:'NaCl(aq)', type:'SB', word:'ionic salt', a:'Na+', b:'Cl-', lam:[50,76] },
+  HCl:     { name:'HCl', f:'HCl(aq)', type:'SA', word:'strong acid', mol:'HCl', a:'H3O+', b:'Cl-', lam:[350,76] },
+  HNO3:    { name:'HNO₃', f:'HNO₃(aq)', type:'SA', word:'strong acid', mol:'HNO3', a:'H3O+', b:'NO3-', lam:[350,71] },
+  CH3COOH: { name:'CH₃COOH', f:'CH₃COOH(aq)', type:'WA', word:'weak acid', K:1.8e-5, mol:'CH3COOH', a:'H3O+', b:'CH3COO-', lam:[350,41] },
+  HF:      { name:'HF', f:'HF(aq)', type:'WA', word:'weak acid', K:6.6e-4, mol:'HF', a:'H3O+', b:'F-', lam:[350,55] },
+  NaOH:    { name:'NaOH', f:'NaOH(aq)', type:'SB', word:'strong base', a:'Na+', b:'OH-', lam:[50,199] },
+  NH3:     { name:'NH₃', f:'NH₃(aq)', type:'WB', word:'weak base', K:1.8e-5, mol:'NH3', a:'NH4+', b:'OH-', lam:[73,199] },
+};
+const concOpts = k => k === 'CH3COOH' ? ['1.0', '0.83', '0.10', '0.010'] : ['1.0', '0.10', '0.010'];
+const concLabel = (k, c) => k === 'CH3COOH' && c === '0.83' ? '0.83 (vinegar)' : c;
+const PRESETS = [
+  { lab:'Diluted vinegar vs HCl (0.10 M each)', a:['HCl','0.10'], b:['CH3COOH','0.10'] },
+  { lab:'Store vinegar vs 0.010 M HCl', a:['HCl','0.010'], b:['CH3COOH','0.83'] },
+  { lab:'Sugar vs NaCl', a:['sugar','0.10'], b:['NaCl','0.10'] },
+];
+const STR = { on:false, seen:false, side:[{ k:'HCl', c:'0.10' }, { k:'CH3COOH', c:'0.10' }], parts:[[], []] };
+function alphaOf(sb, c){
+  if (sb.type === 'water') return 1.8e-9;
+  if (sb.type === 'sugar') return 0;
+  if (!sb.K) return 1;
+  const x = (-sb.K + Math.sqrt(sb.K*sb.K + 4*sb.K*c)) / 2; return x / c;
+}
+function bulbOf(sb, c){
+  const al = alphaOf(sb, c);
+  const kappa = sb.type === 'water' || sb.type === 'sugar' ? 5.5e-8 : al * c * (sb.lam[0] + sb.lam[1]) / 1000 + 5.5e-8;  // S/cm
+  const Rs = 0.25 / kappa, V = 120, Rhot = 144;  // 100 W bulb
+  let Rf = Rhot, P = 0;
+  for (let i = 0; i < 40; i++){ const I = V / (Rs + Rf); P = I*I*Rf; Rf = Rhot * Math.max(1/12, Math.min(1, Math.pow(P/100, .4))); }
+  return { al, kappa, P: Math.min(100, P) };
+}
+function strOptions(){
+  ['A', 'B'].forEach((L2, i) => {
+    $('#sel' + L2).innerHTML = Object.entries(SUB).map(([k, v]) => `<option value="${k}" ${STR.side[i].k === k ? 'selected' : ''}>${v.name}${v.word ? ' (' + v.word + ')' : ''}</option>`).join('');
+    $('#c' + L2).innerHTML = concOpts(STR.side[i].k).map(c => `<option value="${c}" ${STR.side[i].c === c ? 'selected' : ''}>${concLabel(STR.side[i].k, c)} M</option>`).join('');
+    $('#sel' + L2).onchange = e => { STR.side[i].k = e.target.value; if (!concOpts(e.target.value).includes(STR.side[i].c)) STR.side[i].c = '0.10'; if (!STR.on) STR.seen = false; strParts(i); strOptions(); strSide(); };
+    $('#c' + L2).onchange = e => { STR.side[i].c = e.target.value; if (!STR.on) STR.seen = false; strParts(i); strSide(); };
+  });
+  $('#presets').innerHTML = 'Try: ' + PRESETS.map((p, i) => `<button class="btn" data-i="${i}">${p.lab}</button>`).join('');
+  $('#presets').querySelectorAll('button').forEach(b => b.onclick = () => { const p = PRESETS[+b.dataset.i];
+    STR.side = [{ k:p.a[0], c:p.a[1] }, { k:p.b[0], c:p.b[1] }]; STR.on = false; STR.seen = false; strParts(0); strParts(1); strOptions(); strSide(); });
+  $('#pwrBtn').onclick = () => { STR.on = !STR.on; if (STR.on) STR.seen = true; strSide(); };
+}
+function strParts(i){
+  const sb = SUB[STR.side[i].k], c = +STR.side[i].c, list = [];
+  const r = () => { const a = Math.random()*6.28, d = Math.sqrt(Math.random()) * 88; return [Math.cos(a)*d, Math.sin(a)*d]; };
+  const mk = (tpl, ex = {}) => { const [x, y] = r(); return { tpl, x, y, vx:(Math.random()-.5)*16, vy:(Math.random()-.5)*16, ang: Math.random()*360, va:(Math.random()-.5)*30, ...ex }; };
+  if (sb.type === 'water') for (let k = 0; k < 7; k++) list.push(mk('H2O_b'));
+  else if (sb.type === 'sugar') for (let k = 0; k < 3; k++) list.push(mk('sugar', { s:.24 }));
+  else if (sb.type === 'SA' || sb.type === 'SB') for (let k = 0; k < 8; k++){ list.push(mk(sb.a)); list.push(mk(sb.b)); }
+  else { const al = alphaOf(sb, c); for (let k = 0; k < 6; k++) list.push(mk(sb.mol, { weak:true, al, next: performance.now()/1000 + 1 + Math.random() * Math.min(20, 3*(1-al)/al) })); }
+  STR.parts[i] = list;
+}
+function strSide(){
+  $('#pwrBtn').textContent = STR.on ? '⏻ Turn power off' : '⏻ Turn power on';
+  $('#pwrBtn').classList.toggle('primary', !STR.on);
+  const same = STR.side[0].c === STR.side[1].c;
+  $('#strPredict').innerHTML = `<b>Predict:</b> ${same ? 'both beakers hold the same concentration.' : 'the beakers hold different concentrations.'} Which bulb will be brighter, and why? Then turn the power on.`;
+  const fmt = al => al > .995 ? '≈100%' : al < 1e-6 ? '≈0%' : (al*100 < 1 ? (al*100).toFixed(2) : (al*100).toPrecision(2)) + '%';
+  if (!STR.seen){ $('#bars').innerHTML = '<p class="nocj">Turn the power on to see the graph.</p>'; $('#strExplain').hidden = true; return; }
+  $('#bars').innerHTML = STR.side.map((s, i) => {
+    const sb = SUB[s.k], c = +s.c, b = bulbOf(sb, c), w = sb.type === 'water' || sb.type === 'sugar' ? 0 : Math.max(.6, b.al * 100);
+    const lbl = sb.type === 'water' ? 'Distilled water' : `${s.c} M ${toHTML(sb.f)}`;
+    if (sb.type === 'sugar') return `<div class="brow"><div class="bl"><span>${'AB'[i]}: ${lbl}</span><span class="pct">0% ionized</span></div><div class="btrack"><div class="bfill" style="width:0"></div></div><div class="reads">Dissolved, but no ions at all · bulb dark</div></div>`;
+    return `<div class="brow"><div class="bl"><span>${'AB'[i]}: ${lbl}</span><span class="pct">${fmt(b.al)} ionized</span></div>
+      <div class="btrack"><div class="bfill" style="width:${w}%"></div></div>
+      <div class="reads">${sb.type === 'water' ? 'Only about 2 in every billion water molecules are ionized.' : `Ions: ${toHTML(fmtM(b.al*c))} each of ${toHTML(T[sb.a] ? fmtIon(sb.a) : '')} and ${toHTML(fmtIon(sb.b))} · bulb at ${Math.round(b.P)}% power`}</div></div>`;
+  }).join('') + `<div class="bkey"><span><i style="background:var(--accent)"></i>ionized</span><span><i style="background:repeating-linear-gradient(135deg,var(--surface-2) 0 4px,transparent 4px 7px);border:1px solid var(--line)"></i>still intact molecules (aq)</span></div>`;
+  $('#strExplain').hidden = false;
+  $('#strExplain').innerHTML = STR.side.map((s, i) => `<p><b>${'AB'[i]}:</b> ${describe(SUB[s.k], +s.c)}</p>`).join('') +
+    (same ? `<p>Both beakers are fully aqueous and hold the same concentration. The difference is <b>strength</b>: the fraction that ionizes. Strength is not the same as concentration. Try 1.0 M CH₃COOH against 0.010 M HCl.</p>`
+          : `<p>The concentrations differ, so compare carefully: a concentrated weak acid can conduct about as well as a dilute strong one. Strength is the <b>fraction</b> that ionizes, not how much acid is in the beaker.</p>`);
+}
+function fmtM(x){ if (x >= .095) return x.toFixed(2) + ' M'; const e = Math.floor(Math.log10(x)), m = x / Math.pow(10, e); return m.toFixed(1) + '×10' + String(e).replace('-', '⁻').replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]) + ' M'; }
+function fmtIon(k){ return { 'H3O+':'H₃O⁺', 'Cl-':'Cl⁻', 'NO3-':'NO₃⁻', 'CH3COO-':'CH₃COO⁻', 'F-':'F⁻', 'Na+':'Na⁺', 'OH-':'OH⁻', 'NH4+':'NH₄⁺' }[k] || k; }
+function describe(sb, c){
+  const al = alphaOf(sb, c), pct = (al*100).toPrecision(2);
+  if (sb.type === 'water') return 'Pure water has almost no ions, so the bulb stays dark.';
+  if (sb.type === 'SA') return `${toHTML(sb.name)} is a strong acid. Every molecule ionizes: ${toHTML(sb.name)} + H₂O → H₃O⁺ + ${toHTML(fmtIon(sb.b))}. Lots of ions, so the bulb is bright.`;
+  if (sb.type === 'sugar') return 'Sugar dissolves, but its molecules never ionize. Dissolved is not the same as ionized, so the bulb stays dark.';
+  if (sb.name === 'NaCl') return 'NaCl is an ionic compound, not an acid or base. It dissociates completely into Na⁺ and Cl⁻, so the bulb is bright. Ions conduct, whatever they come from.';
+  if (sb.type === 'SB') return `NaOH is a strong base. It dissociates completely into Na⁺ and OH⁻, so the bulb is bright.`;
+  if (sb.type === 'WA') return `${toHTML(sb.name)} is a weak acid. Only about ${pct}% of the molecules ionize at this concentration; the rest stay as dissolved ${toHTML(sb.name)}(aq) molecules. Few ions, so the bulb is ${al*c > .002 ? 'dimmer' : 'dim or dark'}.`;
+  return `NH₃ is a weak base. Only about ${pct}% reacts with water to form NH₄⁺ and OH⁻; the rest stays as NH₃(aq) molecules. Few ions, so the bulb is dim.`;
+}
+const SW = 1000, SH = 600;
+function strDraw(now){
+  const g = fitTo($('#str'), SW, SH), tt = now / 1000;
+  g.strokeStyle = C.lineSoft; g.lineWidth = 1.5; g.beginPath(); g.moveTo(500, 20); g.lineTo(500, SH - 20); g.stroke();
+  STR.side.forEach((s, i) => {
+    const ox = i * 500, sb = SUB[s.k], c = +s.c, b = STR.on ? bulbOf(sb, c) : { P:0 };
+    const pw = b.P / 100, fil = Math.pow(pw, .55), halo = Math.pow(pw, 1.6);
+    const bx = ox + 130, by = 112;
+    gtext(g, 'AB'[i], ox + 18, 26, 26, C.ink, 'left', 1, false);
+    // cord
+    g.strokeStyle = C.ink; g.lineWidth = 3; g.beginPath(); g.moveTo(bx - 58, 246); g.bezierCurveTo(bx - 110, 250, bx - 110, 160, ox + 10, 150); g.stroke();
+    // halo
+    if (halo > .01){ const hg = g.createRadialGradient(bx, by, 10, bx, by, 60 + 110*halo); hg.addColorStop(0, `rgba(255,214,110,${.85*halo})`); hg.addColorStop(1, 'rgba(255,214,110,0)'); g.fillStyle = hg; g.beginPath(); g.arc(bx, by, 60 + 110*halo, 0, 7); g.fill(); }
+    // glass
+    g.beginPath(); g.arc(bx, by, 58, Math.PI*.78, Math.PI*2.22); g.lineTo(bx + 25, 190); g.lineTo(bx - 25, 190); g.closePath();
+    const gl = g.createRadialGradient(bx - 18, by - 22, 6, bx, by, 64);
+    gl.addColorStop(0, `rgba(255,255,255,${.9})`); gl.addColorStop(1, halo > .06 ? `rgba(255,${Math.round(200 + 40*halo)},${Math.round(90 + 60*halo)},${.35 + .6*halo})` : C.glass);
+    g.fillStyle = gl; g.fill(); g.strokeStyle = C.muted; g.lineWidth = 2; g.stroke();
+    // filament
+    const fr = Math.round(lerp(120, 255, Math.min(1, fil*1.6))), fg = Math.round(lerp(40, 230, fil)), fb = Math.round(lerp(30, 170, Math.pow(fil, 2)));
+    g.strokeStyle = fil > .03 ? `rgb(${fr},${fg},${fb})` : C.muted; g.lineWidth = fil > .03 ? 3 + 2*fil : 2;
+    g.beginPath(); g.moveTo(bx - 14, 188); g.lineTo(bx - 14, by + 6); for (let k = 0; k <= 8; k++) g.lineTo(bx - 14 + k*3.5, by + 6 + (k % 2 ? -8 : 0)); g.lineTo(bx + 14, 188); g.stroke();
+    // socket and holder
+    g.fillStyle = '#25292C'; g.fillRect(bx - 30, 190, 60, 34);
+    g.fillStyle = C.metal; g.fillRect(bx - 62, 224, 124, 38); g.strokeStyle = C.muted; g.lineWidth = 1.5; g.strokeRect(bx - 62, 224, 124, 38);
+    // beaker and liquid
+    const x0 = ox + 40, x1 = ox + 220, y0 = 300, y1 = 520, ly = 345;
+    g.fillStyle = C.liquid; g.fillRect(x0 + 3, ly, x1 - x0 - 6, y1 - ly - 3);
+    g.strokeStyle = C.muted; g.lineWidth = 3; g.beginPath(); g.moveTo(x0 - 8, y0); g.lineTo(x0, y0 + 6); g.lineTo(x0, y1 - 10); g.quadraticCurveTo(x0, y1, x0 + 10, y1); g.lineTo(x1 - 10, y1); g.quadraticCurveTo(x1, y1, x1, y1 - 10); g.lineTo(x1, y0); g.stroke();
+    // electrodes
+    g.fillStyle = '#7C878C'; g.fillRect(bx - 32, 262, 14, 214); g.fillRect(bx + 18, 262, 14, 214);
+    // bubbles? no. zoom connector
+    const zx = ox + 368, zy = 330, zr = 122, sx = bx, sy = 440;
+    g.strokeStyle = C.accent; g.lineWidth = 2; g.beginPath(); g.arc(sx, sy, 16, 0, 7); g.stroke();
+    g.beginPath(); g.moveTo(sx + 11, sy - 12); g.lineTo(zx - zr*.72, zy - zr*.69); g.moveTo(sx + 11, sy + 12); g.lineTo(zx - zr*.72, zy + zr*.69); g.stroke();
+    g.save(); g.beginPath(); g.arc(zx, zy, zr, 0, 7); g.fillStyle = C.stage; g.fill(); g.clip();
+    g.fillStyle = C.liquid; g.fillRect(zx - zr, zy - zr, zr*2, zr*2);
+    strMol(g, i, zx, zy, tt);
+    g.restore();
+    g.strokeStyle = C.accent; g.lineWidth = 3; g.beginPath(); g.arc(zx, zy, zr, 0, 7); g.stroke();
+    // labels
+    const lbl = sb.type === 'water' ? 'distilled water' : `${s.c} M ${sb.f}${s.k === 'CH3COOH' && s.c === '0.83' ? ' (vinegar)' : ''}`;
+    gtext(g, lbl, (x0 + x1) / 2, 548, 21, C.ink, 'center', 1, true, 600);
+    gtext(g, 'molecular view', zx, zy - zr - 14, 15, C.muted);
+    gtext(g, legendOf(sb), zx, zy + zr + 22, 15, C.muted);
+    if (!STR.on) gtext(g, 'power off', bx + 70, 40, 15, C.muted, 'left');
+  });
+}
+function legendOf(sb){
+  if (sb.type === 'water') return 'H₂O molecules only';
+  if (sb.type === 'SA') return `H₃O⁺ and ${fmtIon(sb.b)} ions, no ${sb.name} molecules`;
+  if (sb.type === 'sugar') return 'whole sugar molecules, no ions';
+  if (sb.type === 'SB') return `Na⁺ and ${fmtIon(sb.b)} ions`;
+  if (sb.type === 'WA') return `mostly ${sb.name} molecules`;
+  return 'mostly NH₃ molecules';
+}
+function strMol(g, i, zx, zy, tt){
+  const list = STR.parts[i], dt = 1/60, sb = SUB[STR.side[i].k];
+  for (const q of list){
+    q.x += q.vx * dt; q.y += q.vy * dt; q.ang += q.va * dt;
+    const d = Math.hypot(q.x, q.y); if (d > 92){ q.vx = -q.vx; q.vy = -q.vy; q.x *= 92/d; q.y *= 92/d; }
+    if (Math.random() < .01){ q.vx += (Math.random()-.5)*6; q.vy += (Math.random()-.5)*6; q.vx = Math.max(-12, Math.min(12, q.vx)); q.vy = Math.max(-12, Math.min(12, q.vy)); }
+    if (!q.weak){ molAt(g, q.tpl, zx + q.x, zy + q.y, q.s || .36, q.ang); continue; }
+    // weak: occasional ionization, lasting ~3 s, with a time-average equal to the real fraction
+    if (tt > q.next + 3.4){ const gap = 3 * (1 - q.al) / q.al; q.next = tt + Math.min(40, -Math.log(Math.random() + 1e-9) * gap); }
+    const e = tt - q.next, k = e < 0 ? 0 : e < .6 ? e/.6 : e < 2.8 ? 1 : clamp((3.4 - e)/.6);
+    if (k <= 0){ molAt(g, q.tpl, zx + q.x, zy + q.y, .36, q.ang); continue; }
+    const acid = sb.type === 'WA', main = acid ? sb.b : 'NH4+', other = acid ? 'H3O+' : 'OH-';
+    const [ux, uy] = P(q.ang, 1), dd = 26 + 26*k;
+    molAt(g, main, zx + q.x, zy + q.y, .36, q.ang, 1, { badge: k > .5 });
+    molAt(g, other, zx + q.x + ux*dd, zy + q.y + uy*dd, .36, q.ang, k, { badge: k > .5 });
+  }
+}
+
+/* ---------- boot ---------- */
+readColors();
+const mq = matchMedia('(prefers-color-scheme: dark)');
+mq.addEventListener ? mq.addEventListener('change', readColors) : mq.addListener(readColors);
+new MutationObserver(readColors).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme'] });
+new ResizeObserver(() => drawPairs()).observe(document.body);
+disBuild(); strOptions(); strParts(0); strParts(1); strSide();
+showView('acids');
+window.__ab = { st, STEPS, go, setTab, play, showView, DIS, STR, bulbOf, SUB, get scene(){ return scene; } };
+requestAnimationFrame(frame);
+}
+</script>
+
+</body></html>
