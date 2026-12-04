@@ -1000,6 +1000,7 @@ function strOptions(){
     STR.side = [{ k:p.a[0], c:p.a[1] }, { k:p.b[0], c:p.b[1] }]; STR.on = false; STR.seen = false; strParts(0); strParts(1); strOptions(); strSide(); });
   $('#pwrBtn').onclick = () => { STR.on = !STR.on; if (STR.on) STR.seen = true; strSide(); };
 }
+const STR_ION = 6;   // seconds each weak-electrolyte ionization lasts
 function strParts(i){
   const sb = SUB[STR.side[i].k], c = +STR.side[i].c, list = [];
   const ring = (n, r, a0 = -90) => Array.from({ length: n }, (_, k) => P(a0 + k * 360 / n, r));
@@ -1009,7 +1010,9 @@ function strParts(i){
   else if (sb.type === 'sugar') [[-48, -22], [46, 30]].forEach(p => list.push(mk('sugar', p, { s:.24 })));
   else if (sb.type === 'SA' || sb.type === 'SB') ring(6, 70).forEach((p, k) => list.push(mk(k % 2 ? sb.b : sb.a, p)));
   else { const al = alphaOf(sb, c), now = performance.now()/1000;
-    [[-30, -68], [-30, 2], [-30, 72]].forEach((p, k) => list.push(mk(sb.mol, p, { weak:true, al, ang: 0, next: now + 2 + k * 5 }))); }
+    const gap = Math.min(2, Math.max(.3, .015 / al));   // weaker → slightly longer pause between ionizations
+    const order = [0, 1, 2].sort(() => Math.random() - .5);
+    [[-30, -68], [-30, 2], [-30, 72]].forEach((p, k) => list.push(mk(sb.mol, p, { weak:true, al, gap, ang: 0, next: now + 1 + order[k] * (STR_ION + gap) }))); }
   STR.parts[i] = list;
 }
 function strSide(){
@@ -1104,10 +1107,9 @@ function strMol(g, i, zx, zy, tt){
     const x = zx + q.x + 3*Math.sin(tt*.5 + q.ph), y = zy + q.y + 3*Math.cos(tt*.45 + q.ph), ang = q.ang + 6*Math.sin(tt*.3 + q.ph);
     if (!q.weak){ molAt(g, q.tpl, x, y, q.s, ang); continue; }
     // weak: now and then one molecule ionizes for a few seconds, then the ions recombine
-    if (tt > q.next + 4){ const gap = Math.min(40, Math.max(4, .3 / q.al)); q.next = tt + gap * (.6 + .8*Math.random());
-      // only one molecule ionized at a time, so the event is easy to follow
-      list.forEach(o => { if (o !== q && Math.abs(o.next - q.next) < 5) q.next = o.next + 5; }); }
-    const e = tt - q.next, k = e < 0 ? 0 : e < .8 ? e/.8 : e < 3.2 ? 1 : clamp((4 - e)/.8);
+    // the molecules take turns: one ionized at a time, so there is almost always an ion pair to follow
+    if (tt > q.next + STR_ION) q.next += Math.max(1, Math.ceil((tt - q.next) / (3 * (STR_ION + q.gap)))) * 3 * (STR_ION + q.gap);
+    const e = tt - q.next, k = e < 0 ? 0 : e < .8 ? e/.8 : e < STR_ION - .8 ? 1 : clamp((STR_ION - e)/.8);
     if (k <= 0){ molAt(g, q.tpl, x, y, q.s, ang); continue; }
     const acid = sb.type === 'WA', main = acid ? sb.b : 'NH4+', other = acid ? 'H3O+' : 'OH-';
     const [ux, uy] = P(q.ang, 1), dd = 26 + 18*k;
