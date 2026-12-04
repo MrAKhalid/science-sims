@@ -9,7 +9,7 @@
 <style>
 /* VOICE everyday: a classroom lab bench, clear and exact
    IDEA a scientific plate from an old natural-philosophy text, brought to life
-   PICTURE tab 1 Coulomb's glass torsion balance; tab 2 two charges on a ruler
+   PICTURE tab 1 Coulomb's glass torsion balance; tab 2 three charges on a line
    COLOUR white plate, ink, carmine for forces and charge, prussian for apparatus, brass for the scale
    TYPE Literata display + Literata text */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--muted:light-dark(#555c6b,#a0a7b5);--rule:light-dark(#d9dce3,#2b303b);--panel:light-dark(#f4f5f8,#171b23);--red:light-dark(#c1121f,#ff5c66);--blue:light-dark(#0b4f8a,#72b4f2);--lead:light-dark(#9aa1ad,#6b7280);--glass:light-dark(#e9f4fb,#1b2733);--glassl:light-dark(#9fc3dc,#4a6a85);--lid:light-dark(#2d3138,#4a505b);--brass:light-dark(#f2d25c,#9c8430);--brassd:light-dark(#b8961f,#d9bb4a);--shellac:light-dark(#6b3d1f,#a0673c);--neg:light-dark(#0b4f8a,#72b4f2)}
@@ -104,11 +104,8 @@ header.band{padding-top:12px}
 .stage .status{padding:6px 12px;font-size:15px}
 .stage2{height:calc(100svh - var(--hdr,80px) - 24px);min-height:500px;grid-template-columns:minmax(0,1.5fr) minmax(340px,1fr)}
 .stage2>.left{display:flex;flex-direction:column;gap:12px;min-height:0}
-.stage2>.left>.card{display:flex;flex-direction:column;min-height:0}
-.stage2>.left>.card:first-child{flex:1.2 1 0}
-.stage2>.left>.card:last-child{flex:1 1 0}
+.stage2>.left>.card{display:flex;flex-direction:column;min-height:0;flex:1 1 0}
 .stage2 #track{flex:1 1 0;min-height:0;height:100%}
-.stage2 .fig{flex:1 1 0;height:auto;min-height:120px}
 .stage2>.tint{overflow:auto}
 .stage2 .btn{min-height:38px;padding:6px 11px;font-size:14px}
 }
@@ -123,7 +120,7 @@ header.band{padding-top:12px}
   <p class="lede">In 1785 Charles-Augustin de Coulomb hung a thin rod from a silver wire inside a glass jar. Two small charged spheres pushed each other apart and twisted the wire. How far it twisted told him the size of the electric force.</p>
   <div class="tabs" role="tablist">
     <button role="tab" aria-selected="true" data-t="balance">1. Coulomb's torsion balance</button>
-    <button role="tab" aria-selected="false" data-t="explore">2. Explore F = kq₁q₂/r²</button>
+    <button role="tab" aria-selected="false" data-t="example1">2. Example 1: Charges in a line</button>
   </div>
 </header>
 
@@ -231,36 +228,50 @@ header.band{padding-top:12px}
 </section>
 
 <!-- ===================== TAB 2 ===================== -->
-<section id="explore" class="band" hidden>
+<section id="example1" class="band" hidden>
   <div class="grid stage2">
     <div class="left">
       <div class="card">
-        <h3 style="margin:0 0 4px">Drag the charges</h3>
-        <svg id="track" viewBox="0 0 900 260" role="img" aria-label="Two charges on a metre stick with force arrows"></svg>
+        <h3 style="margin:0 0 4px">Drag q₃ along the line. Where does it stay at rest?</h3>
+        <svg id="track" viewBox="0 0 900 320" role="img" aria-label="Charges q1 and q2 four metres apart with q3 between them and the forces on q3"></svg>
+        <div class="controls" style="margin-top:6px">
+          <span style="font-size:15px">Nudge q₃:</span>
+          <div class="seg" role="group" aria-label="Nudge q3">
+            <button class="btn" data-n="-0.1">−0.10 m</button><button class="btn" data-n="-0.01">−0.01 m</button><button class="btn" data-n="0.01">+0.01 m</button><button class="btn" data-n="0.1">+0.10 m</button>
+          </div>
+          <label style="display:flex;gap:6px;align-items:center;font-size:15px"><input type="checkbox" id="hideX"> Hide the position (for class)</label>
+        </div>
       </div>
-      <div class="card">
-        <h3 style="margin:0">Force F against distance r</h3>
-        <div class="fig"><svg id="graph"></svg></div>
+      <div class="readouts">
+        <div class="ro"><b id="lx"></b><span>Position x from q₁</span></div>
+        <div class="ro"><b id="lF1" class="f"></b><span>F<sub>1 on 3</sub> (toward q₁)</span></div>
+        <div class="ro"><b id="lF2" class="f"></b><span>F<sub>2 on 3</sub> (toward q₂)</span></div>
+        <div class="ro"><b id="lFn"></b><span>Net force on q₃</span></div>
       </div>
+      <div class="status" id="lStatus"></div>
     </div>
     <div class="card tint">
-      <div class="form">
-        <label class="f" for="q1">Charge q₁: <b id="q1Out"></b><input type="range" id="q1" min="-10" max="10" step="0.5" value="4"></label>
-        <label class="f" for="q2">Charge q₂: <b id="q2Out"></b><input type="range" id="q2" min="-10" max="10" step="0.5" value="2"></label>
+      <h2 style="margin-bottom:6px">Example 1: Charges in a line</h2>
+      <p class="math" style="line-height:1.7;margin-bottom:8px">q₁ = −2.00 × 10⁻⁶ C<br>q₂ = −1.80 × 10⁻⁵ C, a distance L = 4.00 m from q₁<br>q₃ = +1.50 × 10⁻⁶ C</p>
+      <p>Where should q₃ be placed so that it stays at rest (electrostatic equilibrium)?</p>
+      <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin:10px 0">
+        <label class="f" for="ans" style="flex:1 1 10em">Your answer: x from q₁ (m)<input id="ans" type="number" step="0.01" placeholder="e.g. 2.50" style="font:16px Literata,serif;padding:8px 10px;border:1.5px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:100%"></label>
+        <button class="btn go" id="check">Check</button>
       </div>
-      <div class="controls" style="margin-bottom:12px">
-        <button class="btn" id="dblR">Double r</button>
-        <button class="btn" id="halfR">Halve r</button>
-        <button class="btn" id="dblQ">Double q₁</button>
-        <button class="btn" id="flip">Flip q₂'s sign</button>
+      <div class="status" id="ansOut" hidden></div>
+      <div class="controls" style="margin-top:10px"><button class="btn" id="solBtn">Show the solution</button></div>
+      <div id="sol" class="math" hidden style="margin-top:10px">
+        <p style="margin:0 0 6px">q₃ is positive and both other charges are negative, so both pull on q₃. Between them the pulls point opposite ways, so they can cancel. Since q₂ is bigger, q₃ must be closer to q₁.</p>
+        F<sub>1 on 3</sub> = F<sub>2 on 3</sub><br>
+        k|q₁||q₃| / x² = k|q₂||q₃| / (4.00 − x)²<br>
+        k and q₃ cancel:<br>
+        (2.00 × 10⁻⁶) / x² = (1.80 × 10⁻⁵) / (4.00 − x)²<br>
+        (4.00 − x)² / x² = 9.00<br>
+        Square root: (4.00 − x) / x = 3.00<br>
+        4.00 − x = 3.00x &nbsp;→&nbsp; 4.00 = 4.00x<br>
+        <span class="big">x = 1.00 m</span> from q₁ (3.00 m from q₂)
+        <p class="cap">The size of q₃ doesn't matter: it cancels. Any charge placed there, positive or negative, feels zero net force.</p>
       </div>
-      <div class="readouts" style="margin-bottom:12px">
-        <div class="ro"><b id="eR"></b><span>Distance r</span></div>
-        <div class="ro"><b id="eF" class="f"></b><span>Force on each</span></div>
-        <div class="ro"><b id="eT"></b><span>Type</span></div>
-      </div>
-      <div class="math" id="eMath"></div>
-      <p class="cap" id="eNote"></p>
     </div>
   </div>
 </section>
@@ -276,9 +287,9 @@ const sci=(x,d=2)=>{if(!isFinite(x)||x===0)return '0';let e=Math.floor(Math.log1
 
 /* ---------- tabs ---------- */
 const tabs=[...document.querySelectorAll('.tabs button')];
-function show(t){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$('balance').hidden=t!=='balance';$('explore').hidden=t!=='explore';if(t==='explore')drawExplore()}
+function show(t){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$('balance').hidden=t!=='balance';$('example1').hidden=t!=='example1';if(t==='example1')drawLine()}
 tabs.forEach(b=>b.onclick=()=>{location.hash=b.dataset.t});
-function route(){show(location.hash==='#explore'?'explore':'balance')}
+function route(){show(location.hash==='#example1'?'example1':'balance')}
 addEventListener('hashchange',route);
 
 /* ---------- balance physics ----------
@@ -456,60 +467,59 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 
-/* ===================== TAB 2: explore ===================== */
-const E={x1:0.2,x2:0.6};
-const TX0=60,TX1=840,TY=150,m2px=x=>TX0+(TX1-TX0)*x,px2m=p=>(p-TX0)/(TX1-TX0);
-const q1=()=>+$('q1').value*1e-6,q2=()=>+$('q2').value*1e-6;
-const rE=()=>Math.abs(E.x2-E.x1);
-const muC=v=>`${v>0?'+':v<0?'−':''}${fmt(Math.abs(v),1)} μC`;
-function drawExplore(){
-  const a=q1(),b=q2(),r=rE(),F=K*Math.abs(a*b)/r**2;
-  $('q1Out').textContent=muC(+$('q1').value);$('q2Out').textContent=muC(+$('q2').value);
-  let s=`<rect x="${TX0-10}" y="${TY+34}" width="${TX1-TX0+20}" height="34" fill="var(--brass)" opacity=".5" stroke="var(--brassd)"/>`;
-  for(let i=0;i<=100;i++){const x=m2px(i/100),l=i%10===0?16:i%5===0?10:6;s+=`<line x1="${x}" y1="${TY+34}" x2="${x}" y2="${TY+34+l}" stroke="var(--ink)" stroke-width="${i%10?0.8:1.4}"/>`;if(i%10===0)s+=`<text x="${x}" y="${TY+90}" text-anchor="middle" font-size="15">${fmt(i/100,1)}</text>`}
-  s+=`<text x="${TX1+10}" y="${TY+90}" font-size="15">m</text>`;
-  const p1=m2px(E.x1),p2=m2px(E.x2),lo=Math.min(p1,p2),hi=Math.max(p1,p2);
-  s+=`<line x1="${lo}" y1="${TY+24}" x2="${hi}" y2="${TY+24}" stroke="var(--blue)" stroke-width="1.5"/><line x1="${lo}" y1="${TY+16}" x2="${lo}" y2="${TY+32}" stroke="var(--blue)" stroke-width="1.5"/><line x1="${hi}" y1="${TY+16}" x2="${hi}" y2="${TY+32}" stroke="var(--blue)" stroke-width="1.5"/>`;
-  if(hi-lo>70)s+=`<text x="${(lo+hi)/2}" y="${TY+20}" text-anchor="middle" font-size="16" style="fill:var(--blue)"><tspan font-style="italic">r</tspan> = ${fmt(r,2)} m</text>`;
-  if(F>0){const len=Math.min(170,20+40*Math.log10(1+F/0.01)),rep=a*b>0,d1=(p1<p2?-1:1)*(rep?1:-1);
-    s+=arrow(p1+d1*26,TY-50,p1+d1*(26+len),TY-50)+arrow(p2-d1*26,TY-50,p2-d1*(26+len),TY-50);
-    s+=`<text x="${p1+d1*(26+len/2)}" y="${TY-62}" text-anchor="middle" font-size="15" style="fill:var(--red)">${sci(F,2)} N</text><text x="${p2-d1*(26+len/2)}" y="${TY-62}" text-anchor="middle" font-size="15" style="fill:var(--red)">${sci(F,2)} N</text>`}
-  const ch=(p,q,l)=>{const col=q>0?'var(--red)':q<0?'var(--neg)':'var(--lead)';return `<g data-c="${l}" style="cursor:grab"><circle cx="${p}" cy="${TY-10}" r="24" fill="${col}" stroke="var(--ink)" stroke-width="1.5"/><text class="ns" x="${p}" y="${TY-2}" text-anchor="middle" font-size="24" font-weight="700" style="fill:#fff">${q>0?'+':q<0?'−':''}</text><text x="${p}" y="${TY+12-60-20}" text-anchor="middle" font-size="16" font-weight="700" ${F>0?'opacity="0"':''}>q${l==='1'?'₁':'₂'}</text></g><line x1="${p}" y1="${TY+14}" x2="${p}" y2="${TY+34}" stroke="var(--ink)" stroke-width="1.5"/>`};
-  s+=ch(p1,a,'1')+ch(p2,b,'2');
-  s+=`<text x="${p1}" y="${TY+130}" text-anchor="middle" font-size="16" font-weight="700">q₁</text><text x="${p2}" y="${TY+130}" text-anchor="middle" font-size="16" font-weight="700">q₂</text>`;
+/* ===================== TAB 2: Example 1 ===================== */
+const Q1=-2.00e-6,Q2=-1.80e-5,Q3=1.50e-6,LL=4.00,XMIN=-1.5,XMAX=5.5,GAP=0.15;
+const X={x3:2.50};
+const TX0=40,TX1=860,TY=136,m2px=x=>TX0+(TX1-TX0)*(x-XMIN)/(XMAX-XMIN),px2m=p=>XMIN+(p-TX0)*(XMAX-XMIN)/(TX1-TX0);
+function forces(x){const f=(q,xi)=>{const d=x-xi;return K*q*Q3/(d*d)*Math.sign(d)};const F1=f(Q1,0),F2=f(Q2,LL);return{F1,F2,net:F1+F2}} // + is to the right
+function clampX(x){x=Math.round(Math.max(XMIN,Math.min(XMAX,x))*100)/100;for(const c of [0,LL])if(Math.abs(x-c)<GAP)x=x>=c?c+GAP:c-GAP;return Math.round(x*100)/100}
+const isEq=x=>{const{F1,F2,net}=forces(x);return Math.abs(net)<0.005*(Math.abs(F1)+Math.abs(F2))};
+const dirTxt=v=>v>0?'right':'left';
+function drawLine(){
+  const x=X.x3,{F1,F2,net}=forces(x),hide=$('hideX').checked,eq=isEq(x);
+  const p1=m2px(0),p2=m2px(LL),p3=m2px(x);
+  let s=`<line x1="${TX0}" y1="${TY}" x2="${TX1}" y2="${TY}" stroke="var(--ink)" stroke-width="2"/>`;
+  for(let v=Math.ceil(XMIN*10);v<=XMAX*10;v++){const px=m2px(v/10),big=v%10===0,mid=v%5===0;s+=`<line x1="${px}" y1="${TY+24}" x2="${px}" y2="${TY+24+(big?14:mid?9:5)}" stroke="var(--muted)" stroke-width="${big?1.4:.8}"/>`;if(big&&!hide)s+=`<text x="${px}" y="${TY+60}" text-anchor="middle" font-size="16" style="fill:var(--muted)">${v/10} m</text>`}
+  s+=`<line x1="${TX0}" y1="${TY+24}" x2="${TX1}" y2="${TY+24}" stroke="var(--muted)" stroke-width="1"/>`;
+  // L dimension
+  const dim=(a,b,y,col)=>`<line x1="${a}" y1="${y}" x2="${b}" y2="${y}" stroke="${col}" stroke-width="1.4"/><line x1="${a}" y1="${y-8}" x2="${a}" y2="${y+8}" stroke="${col}" stroke-width="1.4"/><line x1="${b}" y1="${y-8}" x2="${b}" y2="${y+8}" stroke="${col}" stroke-width="1.4"/>`;
+  s+=dim(p1,p2,TY+150,'var(--ink)')+`<text x="${(p1+p2)/2}" y="${TY+178}" text-anchor="middle" font-size="19">L = 4.00 m</text>`;
+  // x and 4 - x dimensions (only between)
+  if(x>0&&x<LL){s+=dim(p1,p3,TY+90,'var(--blue)')+dim(p3,p2,TY+90,'var(--blue)')+`<text x="${(p1+p3)/2}" y="${TY+114}" text-anchor="middle" font-size="19" style="fill:var(--blue)"><tspan font-style="italic">x</tspan>${hide?'':' = '+fmt(x,2)+' m'}</text><text x="${(p3+p2)/2}" y="${TY+114}" text-anchor="middle" font-size="19" style="fill:var(--blue)"><tspan font-style="italic">4.00 − x</tspan>${hide?'':' = '+fmt(LL-x,2)+' m'}</text>`}
+  else if(!hide)s+=dim(p1,p3,TY+90,'var(--blue)')+`<text x="${(p1+p3)/2}" y="${TY+114}" text-anchor="middle" font-size="19" style="fill:var(--blue)"><tspan font-style="italic">x</tspan> = ${fmt(x,2)} m</text>`;
+  // force arrows on q3
+  const len=F=>Math.min(260,22+70*Math.log10(1+Math.abs(F)/0.003));
+  const ar=(F,lab,y)=>{const d=Math.sign(F),l=len(F);return arrow(p3+d*20,y,p3+d*(20+l),y)+`<text x="${p3+d*(28+l)}" y="${y+5}" text-anchor="${d>0?'start':'end'}" font-size="19" style="fill:var(--red)">${lab}</text>`};
+  s+=ar(F1,'F₁ on 3',TY-62)+ar(F2,'F₂ on 3',TY-96);
+  const neg=(p,l)=>`<circle cx="${p}" cy="${TY}" r="20" fill="var(--neg)" stroke="var(--ink)" stroke-width="1.5"/><text class="ns" x="${p}" y="${TY+8}" text-anchor="middle" font-size="24" font-weight="700" style="fill:#fff">−</text><text x="${p}" y="${TY-30}" text-anchor="middle" font-size="20" font-weight="700">${l}</text>`;
+  s+=neg(p1,'q₁')+neg(p2,'q₂');
+  s+=`<g style="cursor:grab">${eq?`<circle cx="${p3}" cy="${TY}" r="30" fill="none" stroke="var(--blue)" stroke-width="3"/>`:''}<circle cx="${p3}" cy="${TY}" r="20" fill="var(--red)" stroke="var(--ink)" stroke-width="1.5"/><text class="ns" x="${p3}" y="${TY+8}" text-anchor="middle" font-size="24" font-weight="700" style="fill:#fff">+</text><text x="${p3}" y="${TY-34}" text-anchor="middle" font-size="20" font-weight="700">q₃</text></g>`;
+  s+=`<text x="${TX1}" y="22" text-anchor="end" font-size="15" style="fill:var(--muted)">Arrow lengths not to scale. Right is +.</text>`;
   $('track').innerHTML=s;
-  $('eR').textContent=fmt(r,2)+' m';$('eF').textContent=F?sci(F,2)+' N':'0 N';
-  $('eT').textContent=!F?'None':a*b>0?'Repel':'Attract';
-  const q=v=>`(${sci(Math.abs(v),1)})`;
-  $('eMath').innerHTML=F?`F = k|q₁q₂| / r²<br>F = (8.99 × 10⁹)${q(a)}${q(b)} / (${fmt(r,2)})²<br>F = <span class="big">${sci(F,2)} N</span>`:'One charge is zero, so there is no force.';
-  $('eNote').textContent=F?(a*b>0?'Like charges repel: the arrows point away from each other. ':'Unlike charges attract: the arrows point toward each other. ')+'The two forces are always equal in size and opposite in direction (Newton\'s third law), even when the charges are different.':'';
-  drawGraph(a,b,r);
+  $('lx').textContent=hide?'hidden':fmt(x,2)+' m';
+  $('lF1').textContent=sci(Math.abs(F1),2)+' N';$('lF2').textContent=sci(Math.abs(F2),2)+' N';
+  $('lFn').textContent=eq?'0 N':sci(Math.abs(net),2)+' N '+(net>0?'→':'←');
+  const st=$('lStatus');
+  if(eq)st.innerHTML='<b>Equilibrium.</b> The two pulls are equal and opposite, so the net force on q₃ is zero and it stays at rest.';
+  else if(x<0||x>LL)st.innerHTML=`Outside the two charges, both pull q₃ the same way (${dirTxt(net)}). The forces can never cancel here.`;
+  else st.innerHTML=`The pull toward ${Math.abs(F1)>Math.abs(F2)?'q₁':'q₂'} is bigger, so q₃ would accelerate to the ${dirTxt(net)}. Move it ${net>0?'left':'right'}.`;
+  st.classList.toggle('wait',!eq);
 }
-function drawGraph(a,b,r){
-  const svg=$('graph'),w=svg.clientWidth||600,h=svg.clientHeight||240;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
-  const L0=58,R0=w-14,T0=12,B0=h-36,rmin=0.05,rmax=1,F=x=>K*Math.abs(a*b)/x**2,Fmax=F(0.1)||1;const clip=`<clipPath id="gc"><rect x="${L0}" y="${T0}" width="${R0-L0}" height="${B0-T0}"/></clipPath>`;
-  const X=x=>L0+(R0-L0)*(x-rmin)/(rmax-rmin),Y=f=>B0-(B0-T0)*Math.min(1.5,f/Fmax);
-  let s=`<line x1="${L0}" y1="${B0}" x2="${R0}" y2="${B0}" stroke="var(--ink)"/><line x1="${L0}" y1="${T0}" x2="${L0}" y2="${B0}" stroke="var(--ink)"/>`;
-  for(let x=0.1;x<=1.001;x+=0.1)s+=`<line x1="${X(x)}" y1="${B0}" x2="${X(x)}" y2="${B0+5}" stroke="var(--ink)"/><text x="${X(x)}" y="${B0+20}" text-anchor="middle" font-size="13">${fmt(x,1)}</text>`;
-  s+=`<text x="${R0}" y="${h-2}" text-anchor="end" font-size="13" font-style="italic">r (m)</text><text x="${L0-8}" y="${T0+10}" text-anchor="end" font-size="13" font-style="italic">F (N)</text><text x="${L0-8}" y="${T0+26}" text-anchor="end" font-size="11">${Fmax?sci(Fmax,1):''}</text><text x="${L0-8}" y="${B0}" text-anchor="end" font-size="12">0</text>`;
-  if(a*b){let d='';for(let i=0;i<=200;i++){const x=rmin+(rmax-rmin)*i/200;d+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(F(x)).toFixed(1)}
-    s+=clip+`<path d="${d}" fill="none" stroke="var(--red)" stroke-width="2.5" clip-path="url(#gc)"/>`;
-    if(r>=rmin){const fy=F(r);if(fy<=Fmax)s+=`<line x1="${X(r)}" y1="${B0}" x2="${X(r)}" y2="${Y(fy)}" stroke="var(--blue)" stroke-dasharray="4 3"/><circle cx="${X(r)}" cy="${Y(fy)}" r="6" fill="var(--blue)" stroke="var(--bg)" stroke-width="2"/>`;else s+=`<text x="${X(r)+10}" y="${T0+14}" font-size="13">off the top</text>`}}
-  else s+=`<text x="${(L0+R0)/2}" y="${(T0+B0)/2}" text-anchor="middle" font-size="15" style="fill:var(--muted)">No force: one charge is zero</text>`;
-  svg.innerHTML=s;
-}
-['q1','q2'].forEach(i=>$(i).addEventListener('input',drawExplore));
-const clampX=()=>{E.x1=Math.max(0,Math.min(1,E.x1));E.x2=Math.max(0,Math.min(1,E.x2));if(Math.abs(E.x2-E.x1)<0.05){if(E.x2>=E.x1)E.x2=Math.min(1,E.x1+0.05),E.x1=E.x2-0.05;else E.x1=Math.min(1,E.x2+0.05),E.x2=E.x1-0.05}};
-const setR=r=>{r=Math.max(0.05,Math.min(1,r));const dir=E.x2>=E.x1?1:-1;let mid=(E.x1+E.x2)/2;mid=Math.max(r/2,Math.min(1-r/2,mid));E.x1=mid-dir*r/2;E.x2=mid+dir*r/2;E.x1=Math.round(E.x1*1000)/1000;E.x2=Math.round(E.x2*1000)/1000;drawExplore()};
-$('dblR').onclick=()=>setR(rE()*2);$('halfR').onclick=()=>setR(rE()/2);
-$('dblQ').onclick=()=>{const v=Math.max(-10,Math.min(10,+$('q1').value*2));$('q1').value=v;drawExplore()};
-$('flip').onclick=()=>{$('q2').value=-$('q2').value;drawExplore()};
-{const tr=$('track');let drag=null;
+const setX3=x=>{X.x3=clampX(x);drawLine()};
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>setX3(X.x3+ +b.dataset.n));
+$('hideX').onchange=drawLine;
+$('check').onclick=()=>{const v=parseFloat($('ans').value),o=$('ansOut');o.hidden=false;
+  if(!isFinite(v)){o.textContent='Type a number first, in metres from q₁.';o.classList.add('wait');return}
+  const ok=Math.abs(v-1.00)<=0.02;o.classList.toggle('wait',!ok);
+  if(ok){o.innerHTML=`<b>Correct!</b> At x = ${fmt(v,2)} m the forces balance. q₃ has been moved there.`;$('hideX').checked=false;setX3(1.00)}
+  else{const {net}=forces(v),out=v<=0||v>=LL;o.innerHTML=`Not quite. ${out?'At that spot q₃ is not between the charges, so both forces point the same way.':`At x = ${fmt(v,2)} m the net force on q₃ is ${sci(Math.abs(net),2)} N to the ${dirTxt(net)}.`} Try again.`}};
+$('ans').addEventListener('keydown',e=>{if(e.key==='Enter')$('check').click()});
+$('solBtn').onclick=()=>{const s=$('sol');s.hidden=!s.hidden;$('solBtn').textContent=s.hidden?'Show the solution':'Hide the solution'};
+{const tr=$('track');let drag=false;
  const toX=e=>{const p=tr.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(tr.getScreenCTM().inverse()).x};
- tr.addEventListener('pointerdown',e=>{const x=px2m(toX(e));drag=Math.abs(x-E.x1)<Math.abs(x-E.x2)?'x1':'x2';tr.setPointerCapture(e.pointerId);tr.style.cursor='grabbing'});
- tr.addEventListener('pointermove',e=>{if(!drag)return;E[drag]=Math.round(px2m(toX(e))*100)/100;const o=drag==='x1'?'x2':'x1';if(Math.abs(E[drag]-E[o])<0.05)E[drag]=E[o]+(E[drag]>=E[o]?0.05:-0.05);E[drag]=Math.max(0,Math.min(1,E[drag]));if(Math.abs(E[drag]-E[o])<0.05)E[drag]=E[o]+(E[o]<0.5?0.05:-0.05);drawExplore()});
- const up=()=>{drag=null;tr.style.cursor=''};tr.addEventListener('pointerup',up);tr.addEventListener('pointercancel',up);}
-addEventListener('resize',()=>{if(!$('explore').hidden)drawExplore()});
+ tr.addEventListener('pointerdown',e=>{drag=true;tr.setPointerCapture(e.pointerId);tr.style.cursor='grabbing';setX3(px2m(toX(e)))});
+ tr.addEventListener('pointermove',e=>{if(drag)setX3(px2m(toX(e)))});
+ const up=()=>{drag=false;tr.style.cursor=''};tr.addEventListener('pointerup',up);tr.addEventListener('pointercancel',up);}
 
 /* ---------- landscape + fullscreen ---------- */
 const hdr=$('hdr');const setH=()=>document.documentElement.style.setProperty('--hdr',hdr.offsetHeight+'px');

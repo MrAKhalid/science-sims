@@ -21,7 +21,7 @@ window.COURSES = {
       { id: "fields", name: "Gravitational, Electric, and Magnetic Fields", sims: [
         { title: "Weighing the Earth: Cavendish and Eratosthenes", file: "weighing-the-earth.html", blurb: "Use Cavendish's torsion balance to find G, then Eratosthenes' shadows to find Earth's radius and calculate Earth's mass." },
         { title: "Satellite Orbits: Geostationary vs Geosynchronous", file: "satellite-orbits.html", blurb: "Launch satellites at different speeds, compare geostationary and geosynchronous orbits, and solve orbit problems. Ends with drag and Kessler syndrome." },
-        { title: "Coulomb's Law: The Torsion Balance", file: "coulombs-law.html", blurb: "Charge the spheres in Coulomb's torsion balance and twist the wire to measure the electric force, then explore F = kq₁q₂/r² with two charges." }
+        { title: "Coulomb's Law: The Torsion Balance", file: "coulombs-law.html", blurb: "Charge the spheres in Coulomb's torsion balance and twist the wire to measure the electric force, then drag a third charge to find where it sits in equilibrium." }
       ]},
       { id: "light", name: "The Wave Nature of Light", sims: [] },
       { id: "modern-physics", name: "Revolutions in Modern Physics", sims: [] }
