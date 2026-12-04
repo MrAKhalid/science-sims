@@ -76,6 +76,9 @@ th:first-child,td:first-child{text-align:left}
 label.f{display:flex;flex-direction:column;gap:2px;font-size:15px;color:var(--muted)}
 label.f b{color:var(--ink);font-size:18px}
 #track{touch-action:none;cursor:grab}
+.chk{display:flex;gap:6px;align-items:center;font-size:16px;font-weight:600;min-height:40px}
+.chk input{width:20px;height:20px;accent-color:var(--red)}
+.inp{font:16px Literata,serif;padding:8px 10px;border:1.5px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:100%;min-height:44px}
 #fs{display:none}
 #hdr #fs:not([hidden]){display:inline-block}
 #hdr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:start}
@@ -105,7 +108,7 @@ header.band{padding-top:12px}
 .stage2{height:calc(100svh - var(--hdr,80px) - 24px);min-height:500px;grid-template-columns:minmax(0,1.5fr) minmax(340px,1fr)}
 .stage2>.left{display:flex;flex-direction:column;gap:12px;min-height:0}
 .stage2>.left>.card{display:flex;flex-direction:column;min-height:0;flex:1 1 0}
-.stage2 #track{flex:1 1 0;min-height:0;height:100%}
+.stage2 #track,.stage2 #tri{flex:1 1 0;min-height:0;height:100%}
 .stage2>.tint{overflow:auto}
 .stage2 .btn{min-height:38px;padding:6px 11px;font-size:14px}
 }
@@ -121,6 +124,7 @@ header.band{padding-top:12px}
   <div class="tabs" role="tablist">
     <button role="tab" aria-selected="true" data-t="balance">1. Coulomb's torsion balance</button>
     <button role="tab" aria-selected="false" data-t="example1">2. Example 1: Charges in a line</button>
+    <button role="tab" aria-selected="false" data-t="twod">3. Coulomb's Law in Two Dimensions</button>
   </div>
 </header>
 
@@ -275,6 +279,53 @@ header.band{padding-top:12px}
     </div>
   </div>
 </section>
+<!-- ===================== TAB 3 ===================== -->
+<section id="twod" class="band" hidden>
+  <div class="grid stage2">
+    <div class="left">
+      <div class="card">
+        <div class="controls" style="margin:0 0 4px;gap:14px">
+          <label class="chk"><input type="checkbox" id="c1"> Show F<sub>1 on 2</sub></label>
+          <label class="chk"><input type="checkbox" id="c2"> Show F<sub>−1 on 2</sub></label>
+          <label class="chk"><input type="checkbox" id="cN"> Show net force</label>
+          <label class="chk"><input type="checkbox" id="cR"> Release q₂</label>
+        </div>
+        <svg id="tri" viewBox="0 0 760 520" role="img" aria-label="Charge q1 above and charge negative q1 below on the left, 8 metres apart, with q2 3 metres to the right of their midpoint"></svg>
+      </div>
+      <div class="readouts">
+        <div class="ro"><b id="tF1" class="f"></b><span>F<sub>1 on 2</sub></span></div>
+        <div class="ro"><b id="tF2" style="color:var(--blue)"></b><span>F<sub>−1 on 2</sub></span></div>
+        <div class="ro"><b id="tFn"></b><span>Net force on q₂</span></div>
+        <div class="ro"><b id="tT"></b><span id="tTl">q₂ is held at rest</span></div>
+      </div>
+      <div class="status" id="tStatus"></div>
+    </div>
+    <div class="card tint">
+      <h2 style="margin-bottom:6px">Coulomb's Law in Two Dimensions</h2>
+      <p class="math" style="line-height:1.7;margin-bottom:8px">q₁ = +5.0 × 10⁻⁶ C<br>−q₁ = −5.0 × 10⁻⁶ C, 8.0 m below q₁<br>q₂ = +1.0 × 10⁻⁶ C, 3.0 m from the midpoint</p>
+      <p>Determine the net force on q₂.</p>
+      <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin:10px 0">
+        <label class="f" for="ans3" style="flex:1 1 10em">Your answer: net force (N)<input id="ans3" type="text" inputmode="decimal" placeholder="e.g. 1.5e-3" class="inp"></label>
+        <label class="f" for="dir3" style="flex:0 1 9em">Direction<select id="dir3" class="inp"><option value="">choose</option><option value="up">up</option><option value="down">down</option><option value="left">left</option><option value="right">right</option></select></label>
+        <button class="btn go" id="check3">Check</button>
+      </div>
+      <p class="cap" style="margin:-4px 0 8px">Type 2.9e-3 or 0.0029 for 2.9 × 10⁻³.</p>
+      <div class="status" id="ans3Out" hidden></div>
+      <div class="controls" style="margin-top:10px"><button class="btn" id="sol3Btn">Show the solution</button></div>
+      <div id="sol3" class="math" hidden style="margin-top:10px">
+        <p style="margin:0 0 6px">Each side of the triangle is r = √(3.0² + 4.0²) = 5.0 m, and the charges are the same size, so the two forces are the same size:</p>
+        F = kq₁q₂ / r² = (8.99 × 10⁹)(5.0 × 10⁻⁶)(1.0 × 10⁻⁶) / 5.0²<br>F = 1.8 × 10⁻³ N<br>
+        <p style="margin:6px 0">F<sub>1 on 2</sub> pushes away from q₁ (down and right). F<sub>−1 on 2</sub> pulls toward −q₁ (down and left). Taking down as +:</p>
+        θ = tan⁻¹(4/3) = 53°<br>
+        ΣF<sub>x</sub> = 0 (the sideways parts cancel)<br>
+        ΣF = ΣF<sub>y</sub> = 2F sin θ = 2kq₁q₂ sin θ / r²<br>
+        ΣF = 2(8.99 × 10⁹)(5.0 × 10⁻⁶)(1.0 × 10⁻⁶) sin 53° / 5.0²<br>
+        <span class="big">ΣF = 2.9 × 10⁻³ N down</span>
+      </div>
+      <p class="cap" style="margin-top:12px">For the release, q₂ is given a mass of 10 g. The other two charges are held fixed. Gravity is left out.</p>
+    </div>
+  </div>
+</section>
 </main>
 
 <script>
@@ -287,9 +338,9 @@ const sci=(x,d=2)=>{if(!isFinite(x)||x===0)return '0';let e=Math.floor(Math.log1
 
 /* ---------- tabs ---------- */
 const tabs=[...document.querySelectorAll('.tabs button')];
-function show(t){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$('balance').hidden=t!=='balance';$('example1').hidden=t!=='example1';if(t==='example1')drawLine()}
+function show(t){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$('balance').hidden=t!=='balance';$('example1').hidden=t!=='example1';$('twod').hidden=t!=='twod';if(t==='example1')drawLine();if(t==='twod')drawTri()}
 tabs.forEach(b=>b.onclick=()=>{location.hash=b.dataset.t});
-function route(){show(location.hash==='#example1'?'example1':'balance')}
+function route(){show(['#example1','#twod'].includes(location.hash)?location.hash.slice(1):'balance')}
 addEventListener('hashchange',route);
 
 /* ---------- balance physics ----------
@@ -464,6 +515,7 @@ function frame(now){
   if(Math.abs(S.v)<1&&Math.abs(S.phi-eq)<0.3)S.still+=dt;else S.still=0;
   S.flash.A=Math.max(0,S.flash.A-dt*1.2);S.flash.B=Math.max(0,S.flash.B-dt*1.2);
   if(!$('balance').hidden){drawApp();drawTop();readouts()}
+  if(!$('twod').hidden&&$('cR').checked&&!T.done){tStep(dt);drawTri()}
   requestAnimationFrame(frame);
 }
 
@@ -520,6 +572,60 @@ $('solBtn').onclick=()=>{const s=$('sol');s.hidden=!s.hidden;$('solBtn').textCon
  tr.addEventListener('pointerdown',e=>{drag=true;tr.setPointerCapture(e.pointerId);tr.style.cursor='grabbing';setX3(px2m(toX(e)))});
  tr.addEventListener('pointermove',e=>{if(drag)setX3(px2m(toX(e)))});
  const up=()=>{drag=false;tr.style.cursor=''};tr.addEventListener('pointerup',up);tr.addEventListener('pointercancel',up);}
+
+/* ===================== TAB 3: two dimensions ===================== */
+const TQ1=5.0e-6,TQ2=1.0e-6,TM=0.010,HIT=0.3;
+const T={x:3,y:0,vx:0,vy:0,t:0,trail:[],done:false,hit:false};
+const TS=44,TOX=330,TOY=236,tp=(x,y)=>[TOX+x*TS,TOY-y*TS];
+function tForces(x,y){const f=(q,cx,cy)=>{const dx=x-cx,dy=y-cy,r2=dx*dx+dy*dy,r=Math.sqrt(r2),F=K*q*TQ2/r2;return{fx:F*dx/r,fy:F*dy/r,F:Math.abs(F)}};const a=f(TQ1,0,4),b=f(-TQ1,0,-4);return{a,b,nx:a.fx+b.fx,ny:a.fy+b.fy}}
+function tReset(){Object.assign(T,{x:3,y:0,vx:0,vy:0,t:0,trail:[],done:false,hit:false})}
+function tStep(dt){const h=1e-4,n=Math.round(dt/h);for(let i=0;i<n&&!T.done;i++){let f=tForces(T.x,T.y);T.vx+=f.nx/TM*h/2;T.vy+=f.ny/TM*h/2;T.x+=T.vx*h;T.y+=T.vy*h;f=tForces(T.x,T.y);T.vx+=f.nx/TM*h/2;T.vy+=f.ny/TM*h/2;T.t+=h;
+  if(Math.hypot(T.x,T.y+4)<HIT||Math.hypot(T.x,T.y-4)<HIT)T.done=T.hit=true;else if(T.x<-6.3||T.x>8||Math.abs(T.y)>5.6)T.done=true}
+  T.trail.push([T.x,T.y]);if(T.trail.length>2000)T.trail.shift()}
+const TSC=3.2e4,TMAX=150; // px per N
+function vec(x0,y0,fx,fy,col,lab,dash){const F=Math.hypot(fx,fy);let l=F*TSC;const cap=l>TMAX;if(cap)l=TMAX;const ux=fx/F,uy=fy/F;const x1=x0+ux*l,y1=y0-uy*l;
+  return arrow(x0+ux*22,y0-uy*22,x1+ux*22,y1-uy*22,col)+`<text x="${x1+ux*22+(ux>=0?8:-8)}" y="${y1-uy*22+(uy<0?20:-6)}" text-anchor="${ux>=0?'start':'end'}" font-size="18" style="fill:${col}">${lab}${cap?' (longer)':''}</text>`}
+function drawTri(){
+  const s1=$('c1').checked,s2=$('c2').checked,sN=$('cN').checked,rel=$('cR').checked;
+  const g='var(--lead)';const [ax,ay]=tp(0,4),[bx,by]=tp(0,-4),[mx,my]=tp(0,0),[hx,hy]=tp(3,0),[px,py]=tp(T.x,T.y);
+  let s='';
+  // setup lines (low contrast)
+  s+=`<g stroke="${g}" stroke-width="2" opacity=".7"><line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}"/><line x1="${ax}" y1="${ay}" x2="${hx}" y2="${hy}"/><line x1="${bx}" y1="${by}" x2="${hx}" y2="${hy}"/><line x1="${mx}" y1="${my}" x2="${hx}" y2="${hy}" stroke-dasharray="6 5"/></g>`;
+  const gt=(x,y,t,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="17" style="fill:var(--muted)">${t}</text>`;
+  s+=gt(mx-10,(ay+my)/2+6,'4.0 m','end')+gt(mx-10,(by+my)/2+6,'4.0 m','end')+gt((mx+hx)/2,my-10,'3.0 m')+gt((ax+hx)/2+14,(ay+hy)/2-6,'r = 5.0 m','start')+gt((bx+hx)/2+14,(by+hy)/2+18,'r = 5.0 m','start');
+  // axes key
+  s+=`<g transform="translate(680,40)">${arrow(0,0,50,0,'var(--muted)')}${arrow(0,0,0,40,'var(--muted)')}<text x="56" y="6" font-size="15" style="fill:var(--muted)">+</text><text x="-4" y="58" font-size="15" style="fill:var(--muted)">+</text></g>`;
+  // trail
+  if(T.trail.length>1)s+=`<path d="${T.trail.map((p,i)=>{const[q,r]=tp(p[0],p[1]);return (i?'L':'M')+q.toFixed(1)+' '+r.toFixed(1)}).join('')}" fill="none" stroke="var(--red)" stroke-width="2" stroke-dasharray="3 4" opacity=".7"/>`;
+  if(T.x!==3||T.y!==0){s+=`<circle cx="${hx}" cy="${hy}" r="18" fill="none" stroke="${g}" stroke-width="1.5" stroke-dasharray="4 4"/>`}
+  // charges
+  const ch=(x,y,col,sg,lab,dx,dy,a='middle')=>`<circle cx="${x}" cy="${y}" r="18" fill="${col}" stroke="var(--ink)" stroke-width="1.5"/><text class="ns" x="${x}" y="${y+8}" text-anchor="middle" font-size="24" font-weight="700" style="fill:#fff">${sg}</text><text x="${x+dx}" y="${y+dy}" text-anchor="${a}" font-size="18" font-weight="600">${lab}</text>`;
+  s+=ch(ax,ay,'var(--red)','+','q₁ = +5.0 × 10⁻⁶ C',0,-28)+ch(bx,by,'var(--neg)','−','−q₁ = −5.0 × 10⁻⁶ C',0,42);
+  // forces on q2
+  const{a,b,nx,ny}=tForces(T.x,T.y);
+  if(!T.done){
+    // theta arc at start position
+    if((s1||s2)&&T.t===0){const r=48;s+=`<path d="M${hx+r} ${hy}A${r} ${r} 0 0 1 ${hx+r*0.6} ${hy+r*0.8}" fill="none" stroke="var(--muted)" stroke-width="1.5"/><text x="${hx+r+6}" y="${hy+r*0.55}" font-size="17" style="fill:var(--muted)">θ</text><line x1="${hx}" y1="${hy}" x2="${hx+80}" y2="${hy}" stroke="${g}" stroke-dasharray="3 4"/>`}
+    if(s1)s+=vec(px,py,a.fx,a.fy,'var(--red)','F₁ on 2');
+    if(s2)s+=vec(px,py,b.fx,b.fy,'var(--blue)','F₋₁ on 2');
+    if(sN)s+=vec(px,py,nx,ny,'var(--ink)','ΣF');
+  }
+  s+=ch(px,py,'var(--red)','+','q₂',26,-22,'start');
+  $('tri').innerHTML=s;
+  $('tF1').textContent=sci(a.F,2)+' N';$('tF2').textContent=sci(b.F,2)+' N';$('tFn').textContent=sci(Math.hypot(nx,ny),2)+' N';
+  if(rel){$('tT').textContent=`t = ${fmt(T.t,1)} s`;$('tTl').textContent=`speed ${fmt(Math.hypot(T.vx,T.vy),2)} m/s`}else{$('tT').textContent='0 m/s';$('tTl').textContent='q₂ is held at rest'}
+  const st=$('tStatus');
+  st.innerHTML=T.done?(T.hit?`q₂ crashed into −q₁ after ${fmt(T.t,1)} s.`:`q₂ swung past −q₁ and left the picture after ${fmt(T.t,1)} s.`)+' Untick "Release q₂" to put it back.':rel?'As q₂ moves, its distances to q₁ and −q₁ change, so both forces change size and direction every instant. The net force is only straight down at the start. Watch q₂ swing under −q₁ and back, like a pendulum.':'q₂ is held at rest. Tick the boxes to see each force, then release it.';
+  st.classList.toggle('wait',rel&&!T.done);
+}
+['c1','c2','cN'].forEach(i=>$(i).onchange=drawTri);
+$('cR').onchange=()=>{tReset();drawTri()};
+$('check3').onclick=()=>{const raw=$('ans3').value.replace(/[×x]\s*10\^?/i,'e').replace(/\s/g,''),v=Math.abs(parseFloat(raw)),d=$('dir3').value,o=$('ans3Out');o.hidden=false;
+  const good=2*K*TQ1*TQ2*0.8/25;
+  if(!isFinite(v)){o.textContent='Type a number first, for example 1.5e-3.';o.classList.add('wait');return}
+  const okM=Math.abs(v-good)/good<=0.03,okD=d==='down';o.classList.toggle('wait',!(okM&&okD));
+  o.innerHTML=okM&&okD?`<b>Correct!</b> ΣF = ${sci(good,1)} N down.`:okM?'The size is right. Check the direction: which way do the sideways parts cancel, and which way do the other parts add?':d==='down'?'The direction is right, but not the size. Did you add only the vertical parts (2F sin θ)?':'Not quite. Find each force first, then add the x parts and the y parts separately.'};
+$('sol3Btn').onclick=()=>{const s=$('sol3');s.hidden=!s.hidden;$('sol3Btn').textContent=s.hidden?'Show the solution':'Hide the solution'};
 
 /* ---------- landscape + fullscreen ---------- */
 const hdr=$('hdr');const setH=()=>document.documentElement.style.setProperty('--hdr',hdr.offsetHeight+'px');
