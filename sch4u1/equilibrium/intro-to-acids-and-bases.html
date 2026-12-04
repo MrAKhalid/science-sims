@@ -127,6 +127,7 @@ details.how p{margin:5px 0}
 .lab2{display:grid;gap:14px;grid-template-columns:minmax(0,1.6fr) minmax(330px,1fr);align-items:start}
 @media (max-width:980px){.lab2{grid-template-columns:minmax(0,1fr)}}
 .dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:1200px){.dgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:640px){.dgrid{grid-template-columns:minmax(0,1fr)}}
 .dcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
 .dcard h3{margin:0 0 6px}
@@ -194,7 +195,7 @@ details.how p{margin:5px 0}
   </div>
 </div>
 
-<div class="lab2" id="viewDis" hidden>
+<div id="viewDis" hidden>
   <section>
     <div class="bar" style="justify-content:flex-start;margin:0 0 10px">
       <button class="btn primary" id="disGo">▶ Add sugar to water</button>
@@ -203,22 +204,6 @@ details.how p{margin:5px 0}
     </div>
     <div class="dgrid" id="dgrid"></div>
   </section>
-  <aside class="card txt">
-    <span class="badge bl">Dissolving vs ionizing</span>
-    <h2>What does (aq) mean?</h2>
-    <p>We write a weak acid as <span class="f">HA(aq) ⇌ H⁺(aq) + A⁻(aq)</span>. If the HA on the left hasn't ionized, why is it labelled (aq)?</p>
-    <p>Predict for each substance: does it <b>dissolve</b>? Does it <b>ionize</b> (form ions)? Then add them to water one at a time.</p>
-    <div class="explain" id="disExplain" hidden>
-      <p><b>(aq) means dissolved:</b> each particle is surrounded by water molecules. It says nothing about whether the particle is an ion.</p>
-      <ul>
-        <li><b>Sugar</b> dissolves but never ionizes. C₁₂H₂₂O₁₁(aq) is an intact molecule in water.</li>
-        <li><b>NaCl</b> is already made of ions. They separate as it dissolves (<b>dissociation</b>).</li>
-        <li><b>HCl</b> is a molecule. It dissolves first, then reacts with water and <b>ionizes</b> completely.</li>
-        <li><b>Acetic acid</b> dissolves first too, but only a small fraction ionizes. The rest stays as intact, dissolved CH₃COOH(aq) molecules.</li>
-      </ul>
-      <p>So in <span class="f">HA(aq) ⇌ H⁺(aq) + A⁻(aq)</span>, the left side is the dissolved, un-ionized molecules. How much of the HA ionizes is what makes an acid <b>strong</b> or <b>weak</b>. The Strength tab shows how that changes conductivity.</p>
-    </div>
-  </aside>
 </div>
 
 <div class="lab2" id="viewStr" hidden>
@@ -896,7 +881,6 @@ function disLabels(){
     card.querySelector('[data-rev]').disabled = rev;
   });
   const all = DIS.panels.every(x => x.rev);
-  $('#disExplain').hidden = !all;
   $('#disReveal').disabled = all;
   const nx = DIS.panels.find(x => x.t0 === null);
   $('#disGo').disabled = !nx;
