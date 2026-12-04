@@ -15,7 +15,7 @@
   --fwd:#C96A17; --rev:#5B46BD; --ok:#22744A; --ok-soft:rgba(34,116,74,.12); --tab-on:#FFFFFF;
   --bad:#B3261E; --bad-soft:rgba(179,38,30,.10);
   --arr:#B85C00; --arr-soft:rgba(184,92,0,.12); --bl:#0A6A86; --bl-soft:rgba(10,106,134,.12);
-  --pair1:#0A7F6F; --pair2:#B0421F;
+  --pair1:#0A7F6F; --pair2:#2563B0; --shell:rgba(70,120,145,.38);
   --o:#D8453A; --c:#3B4148; --h:#F4F6F7; --n:#3E6FD8; --f:#8CBF3F; --cl:#2E9E57; --na:#8E5BD0;
   --atomline:rgba(0,0,0,.42); --bond:#6B7A80; --stagebg:#F7FAFB; --solv:rgba(40,90,110,.16); --glass:rgba(220,228,232,.7); --liquid:rgba(120,180,210,.18); --metal:#C9D2D6;
   --font-display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
@@ -28,7 +28,7 @@
   --fwd:#F0A24E; --rev:#A595F2; --ok:#5DCB8E; --ok-soft:rgba(93,203,142,.14); --tab-on:#06180E;
   --bad:#F28B82; --bad-soft:rgba(242,139,130,.14);
   --arr:#F0A24E; --arr-soft:rgba(240,162,78,.14); --bl:#4DB6D3; --bl-soft:rgba(77,182,211,.16);
-  --pair1:#4FD1BE; --pair2:#F59A76;
+  --pair1:#4FD1BE; --pair2:#7FB0F5; --shell:rgba(150,195,215,.32);
   --o:#EE6A5E; --c:#8A949C; --h:#F1F5F7; --n:#78A0F5; --f:#A7D660; --cl:#4FC27E; --na:#B48CF0;
   --atomline:rgba(0,0,0,.6); --bond:#90A2A9; --stagebg:#111D22; --solv:rgba(150,200,220,.14); --glass:rgba(90,110,120,.5); --liquid:rgba(80,150,190,.16); --metal:#5B676C; color-scheme:dark;
 }}
@@ -38,7 +38,7 @@
   --fwd:#F0A24E; --rev:#A595F2; --ok:#5DCB8E; --ok-soft:rgba(93,203,142,.14); --tab-on:#06180E;
   --bad:#F28B82; --bad-soft:rgba(242,139,130,.14);
   --arr:#F0A24E; --arr-soft:rgba(240,162,78,.14); --bl:#4DB6D3; --bl-soft:rgba(77,182,211,.16);
-  --pair1:#4FD1BE; --pair2:#F59A76;
+  --pair1:#4FD1BE; --pair2:#7FB0F5; --shell:rgba(150,195,215,.32);
   --o:#EE6A5E; --c:#8A949C; --h:#F1F5F7; --n:#78A0F5; --f:#A7D660; --cl:#4FC27E; --na:#B48CF0;
   --atomline:rgba(0,0,0,.6); --bond:#90A2A9; --stagebg:#111D22; --solv:rgba(150,200,220,.14); --glass:rgba(90,110,120,.5); --liquid:rgba(80,150,190,.16); --metal:#5B676C; color-scheme:dark;
 }
@@ -502,7 +502,7 @@ const cv = $('#stage'), ctx = cv.getContext('2d');
 let C = {};
 function readColors(){
   const cs = getComputedStyle(document.documentElement), g = n => cs.getPropertyValue(n).trim();
-  C = { accentSoft:g('--accent-soft'), lineSoft:g('--line'), glass:g('--glass'), liquid:g('--liquid'), metal:g('--metal'), stage:g('--stagebg'), ink:g('--ink'), muted:g('--muted'), accent:g('--accent'), rev:g('--rev'), fwd:g('--fwd'), bond:g('--bond'), line:g('--atomline'), solv:g('--solv'), bg:g('--stagebg'), surface:g('--surface'),
+  C = { shell:g('--shell'), accentSoft:g('--accent-soft'), lineSoft:g('--line'), glass:g('--glass'), liquid:g('--liquid'), metal:g('--metal'), stage:g('--stagebg'), ink:g('--ink'), muted:g('--muted'), accent:g('--accent'), rev:g('--rev'), fwd:g('--fwd'), bond:g('--bond'), line:g('--atomline'), solv:g('--solv'), bg:g('--stagebg'), surface:g('--surface'),
     el:{ H:g('--h'), O:g('--o'), C:g('--c'), N:g('--n'), F:g('--f'), Cl:g('--cl'), Na:g('--na') } };
 }
 const R = { H:17, C:25, N:27, O:27, F:26, Cl:33, Na:31 };
@@ -842,14 +842,14 @@ function molAt(g, name, x, y, s, ang, alpha = 1, opt = {}){
   const pts = tp.atoms.map(([el, p]) => { const q = rot(p, a); return [x + q[0]*s, y + q[1]*s]; });
   g.globalAlpha = alpha; g.lineCap = 'round';
   tp.bonds.forEach(([i, j, o]) => {
-    const p = pts[i], q = pts[j]; g.strokeStyle = opt.ghost ? C.solv : C.bond;
+    const p = pts[i], q = pts[j]; g.strokeStyle = opt.ghost ? C.shell : C.bond;
     if (o === 2){ const dx = q[0]-p[0], dy = q[1]-p[1], d = Math.hypot(dx, dy) || 1, nx = -dy/d*6*s, ny = dx/d*6*s; g.lineWidth = 6*s;
       [[nx,ny],[-nx,-ny]].forEach(([u,v]) => { g.beginPath(); g.moveTo(p[0]+u, p[1]+v); g.lineTo(q[0]+u, q[1]+v); g.stroke(); }); }
     else { g.lineWidth = 9*s; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); }
   });
   tp.atoms.map((x, i) => i).sort((i, j) => (tp.atoms[i][0] === 'H' ? 0 : 1) - (tp.atoms[j][0] === 'H' ? 0 : 1)).forEach(i => {
     const el = tp.atoms[i][0], r = R[el]*s, [px, py] = pts[i];
-    if (opt.ghost){ g.fillStyle = C.solv; g.beginPath(); g.arc(px, py, r, 0, 7); g.fill(); return; }
+    if (opt.ghost){ g.fillStyle = C.shell; g.beginPath(); g.arc(px, py, r, 0, 7); g.fill(); return; }
     const gr = g.createRadialGradient(px - r*.35, py - r*.4, r*.15, px, py, r);
     gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(.3, C.el[el]); gr.addColorStop(1, C.el[el]);
     g.fillStyle = gr; g.beginPath(); g.arc(px, py, r, 0, 7); g.fill(); g.lineWidth = 1.2; g.strokeStyle = C.line; g.stroke();
@@ -928,7 +928,7 @@ function shell(g, x, y, rad, type, alpha, ph, n = 6, skip = null){
   for (let k = 0; k < n; k++){
     const th = ph + k * 360 / n; if (skip !== null && Math.abs(((th - skip + 540) % 360) - 180) < 32) continue;
     const [dx, dy] = P(th, rad), ang = type === 'c' ? th : type === 'a' ? th + 180 + 52 : th + 90 + k*47;
-    molAt(g, 'H2O_b', x + dx, y + dy, .3, ang, alpha * .8);
+    molAt(g, 'H2O_b', x + dx, y + dy, .3, ang, alpha, { ghost:true });
   }
 }
 function disDraw(now){
