@@ -299,12 +299,6 @@ header.band{padding-top:12px}
         </div>
         <svg id="tri" viewBox="0 0 760 520" role="img" aria-label="Charge q1 above and charge negative q1 below on the left, 8 metres apart, with q2 3 metres to the right of their midpoint"></svg>
       </div>
-      <div class="readouts">
-        <div class="ro"><b id="tF1" class="f"></b><span>F<sub>1 on 2</sub></span></div>
-        <div class="ro"><b id="tF2" style="color:var(--blue)"></b><span>F<sub>−1 on 2</sub></span></div>
-        <div class="ro"><b id="tFn"></b><span>Net force on q₂</span></div>
-        <div class="ro"><b id="tT"></b><span id="tTl">q₂ is held at rest</span></div>
-      </div>
       <div class="status" id="tStatus"></div>
     </div>
     <div class="card tint">
@@ -674,8 +668,7 @@ function drawTri(){
   }
   s+=ch(px,py,'var(--red)','+','q₂',26,-22,'start');
   $('tri').innerHTML=s;
-  $('tF1').textContent=sci(a.F,2)+' N';$('tF2').textContent=sci(b.F,2)+' N';$('tFn').textContent=sci(Math.hypot(nx,ny),2)+' N';
-  if(rel){$('tT').textContent=`t = ${fmt(T.t,1)} s`;$('tTl').textContent=`speed ${fmt(Math.hypot(T.vx,T.vy),2)} m/s`}else{$('tT').textContent='0 m/s';$('tTl').textContent='q₂ is held at rest'}
+  
   const st=$('tStatus');
   st.innerHTML=T.done?(T.hit?`q₂ crashed into −q₁ after ${fmt(T.t,1)} s.`:`q₂ swung past −q₁ and left the picture after ${fmt(T.t,1)} s.`)+' Untick "Release q₂" to put it back.':rel?'As q₂ moves, its distances to q₁ and −q₁ change, so both forces change size and direction every instant. The net force is only straight down at the start. Watch q₂ swing under −q₁ and back, like a pendulum.':'q₂ is held at rest. Tick the boxes to see each force, then release it.';
   st.classList.toggle('wait',rel&&!T.done);
