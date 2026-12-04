@@ -303,7 +303,7 @@ header.band{padding-top:12px}
     </div>
     <div class="card tint">
       <h2 style="margin-bottom:6px">Coulomb's Law in Two Dimensions</h2>
-      <p class="math" style="line-height:1.7;margin-bottom:8px">q₁ = +5.0 × 10⁻⁶ C<br>−q₁ = −5.0 × 10⁻⁶ C, 8.0 m below q₁<br>q₂ = +1.0 × 10⁻⁶ C, 3.0 m from the midpoint</p>
+      <p class="math" style="line-height:1.7;margin-bottom:8px">q₁ = +5.0 μC<br>−q₁ = −5.0 μC, 8.0 m below q₁<br>q₂ = +1.0 μC, 3.0 m from the midpoint</p>
       <p>Determine the net force on q₂.</p>
       <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin:10px 0">
         <label class="f" for="ans3" style="flex:1 1 10em">Your answer: net force (N)<input id="ans3" type="text" inputmode="decimal" placeholder="e.g. 1.5e-3" class="inp"></label>
@@ -656,7 +656,7 @@ function drawTri(){
   if(T.x!==3||T.y!==0){s+=`<circle cx="${hx}" cy="${hy}" r="18" fill="none" stroke="${g}" stroke-width="1.5" stroke-dasharray="4 4"/>`}
   // charges
   const ch=(x,y,col,sg,lab,dx,dy,a='middle')=>`<circle cx="${x}" cy="${y}" r="18" fill="${col}" stroke="var(--ink)" stroke-width="1.5"/><text class="ns" x="${x}" y="${y+8}" text-anchor="middle" font-size="24" font-weight="700" style="fill:#fff">${sg}</text><text x="${x+dx}" y="${y+dy}" text-anchor="${a}" font-size="18" font-weight="600">${lab}</text>`;
-  s+=ch(ax,ay,'var(--red)','+','q₁ = +5.0 × 10⁻⁶ C',0,-28)+ch(bx,by,'var(--neg)','−','−q₁ = −5.0 × 10⁻⁶ C',0,42);
+  s+=ch(ax,ay,'var(--red)','+','q₁ = +5.0 μC',0,-28)+ch(bx,by,'var(--neg)','−','−q₁ = −5.0 μC',0,42);
   // forces on q2
   const{a,b,nx,ny}=tForces(T.x,T.y);
   if(!T.done){
