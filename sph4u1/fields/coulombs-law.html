@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coulomb's Law</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a classroom lab bench, clear and exact
+   IDEA a scientific plate from an old natural-philosophy text, brought to life
+   PICTURE tab 1 Coulomb's glass torsion balance; tab 2 two charges on a ruler
+   COLOUR white plate, ink, carmine for forces and charge, prussian for apparatus, brass for the scale
+   TYPE Literata display + Literata text */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--muted:light-dark(#555c6b,#a0a7b5);--rule:light-dark(#d9dce3,#2b303b);--panel:light-dark(#f4f5f8,#171b23);--red:light-dark(#c1121f,#ff5c66);--blue:light-dark(#0b4f8a,#72b4f2);--lead:light-dark(#9aa1ad,#6b7280);--glass:light-dark(#e9f4fb,#1b2733);--glassl:light-dark(#9fc3dc,#4a6a85);--lid:light-dark(#2d3138,#4a505b);--brass:light-dark(#f2d25c,#9c8430);--brassd:light-dark(#b8961f,#d9bb4a);--shellac:light-dark(#6b3d1f,#a0673c);--neg:light-dark(#0b4f8a,#72b4f2)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1340px;margin:0 auto}
+header.band{padding-bottom:0}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;font-weight:700}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.15;letter-spacing:-.01em;margin:0 0 10px;font-weight:600}
+h3{font-size:18px;margin:0 0 6px;font-weight:600}
+p{margin:0 0 10px}
+.lede{color:var(--muted);max-width:70ch}
+.tabs{display:flex;gap:4px;margin-top:18px;border-bottom:2px solid var(--ink);flex-wrap:wrap}
+.tabs button{font:600 16px Literata,serif;padding:10px 16px;border:2px solid transparent;border-bottom:none;background:none;color:var(--muted);cursor:pointer;border-radius:6px 6px 0 0;margin-bottom:-2px;min-height:44px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink);background:var(--bg)}
+.tabs button:hover{color:var(--ink)}
+.card{border:1px solid var(--rule);border-radius:8px;padding:14px;background:var(--bg)}
+.card.tint{background:var(--panel)}
+.cap{font-size:14px;color:var(--muted);margin:6px 0 0}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.scene svg{width:100%;height:auto;display:block}
+.side{display:flex;flex-direction:column;gap:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl{display:flex;flex-direction:column;gap:8px}
+.ctl .lbl{font-size:14px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.btn{font:600 15px Literata,serif;min-height:44px;padding:8px 14px;border-radius:6px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--panel)}
+.btn.on{background:var(--ink);color:var(--bg)}
+.btn.go{border-color:var(--red);color:var(--red)}
+.btn.go:hover{background:var(--red);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:focus-visible,.tabs button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}
+.seg .btn{border:none;border-radius:0;min-width:48px}
+.seg .btn+.btn{border-left:1.5px solid var(--ink)}
+.status{padding:10px 14px;border-left:4px solid var(--blue);background:var(--panel);border-radius:0 6px 6px 0}
+.status.wait{border-left-color:var(--red)}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;fill:var(--ink);font-family:Literata,serif}
+svg text.ns{stroke:none}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;margin-right:8px;vertical-align:middle}
+.math{font-size:17px;line-height:1.9;overflow-x:auto}
+.big{font-size:clamp(24px,3.5vw,32px);font-weight:700;color:var(--red);white-space:nowrap}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:10px}
+.ro{border:1px solid var(--rule);border-radius:6px;padding:6px 10px;background:var(--bg)}
+.ro b{display:block;font-size:22px;white-space:nowrap}
+.ro b.f{color:var(--red)}
+.ro span{font-size:13px;color:var(--muted);line-height:1.3;display:block}
+input[type=range]{width:100%;accent-color:var(--red);height:40px}
+.twist{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.twist output{font-weight:700;font-size:20px;min-width:4.5em;text-align:right}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th{font-weight:600;color:var(--muted);font-size:14px}
+th:first-child,td:first-child{text-align:left}
+.tblwrap{overflow-x:auto}
+.kbox{display:inline-block;border:2px solid var(--ink);border-radius:8px;padding:8px 16px;font-size:20px;margin:4px 0 10px;background:var(--bg)}
+.fig{position:relative;height:240px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:14px;margin:6px 0 12px}
+label.f{display:flex;flex-direction:column;gap:2px;font-size:15px;color:var(--muted)}
+label.f b{color:var(--ink);font-size:18px}
+#track{touch-action:none;cursor:grab}
+#fs{display:none}
+#hdr #fs:not([hidden]){display:inline-block}
+#hdr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:start}
+#hdr>.lede,#hdr>.tabs{grid-column:1/-1}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media (orientation:landscape) and (min-width:900px){
+.band{padding-block:12px;max-width:1800px}
+header.band{padding-top:12px}
+#hdr{grid-template-columns:auto minmax(0,1fr) auto;align-items:end;border-bottom:2px solid var(--ink)}
+#hdr h1{font-size:30px;margin:0 0 8px;white-space:nowrap}
+#hdr>.lede{display:none}
+#hdr>.tabs{grid-column:2;grid-row:1;margin:0;border-bottom:none;justify-content:center}
+#hdr #fs{grid-column:3;grid-row:1;margin-bottom:6px}
+.tabs button[aria-selected=true]{border-bottom:2px solid var(--bg);margin-bottom:-2px}
+.stage{height:calc(100svh - var(--hdr,80px) - 24px);min-height:540px}
+.stage>.grid{height:100%;grid-template-columns:minmax(0,1fr) minmax(380px,1fr);gap:12px}
+.stage .card{padding:10px 12px}
+.stage .scene{display:flex;min-height:0}
+.stage .scene svg{flex:1 1 0;min-height:0;height:100%}
+.stage .side{min-height:0;gap:8px}
+.stage .side .topcard{flex:1 1 0;min-height:150px;display:flex;flex-direction:column}
+.stage .side .topcard svg{flex:1 1 0;min-height:0;width:100%;height:100%}
+.stage .btn{min-height:38px;padding:6px 11px;font-size:14px}
+.stage .ctl{gap:4px}
+.stage .ro b{font-size:19px}
+.stage .status{padding:6px 12px;font-size:15px}
+.stage2{height:calc(100svh - var(--hdr,80px) - 24px);min-height:500px;grid-template-columns:minmax(0,1.5fr) minmax(340px,1fr)}
+.stage2>.left{display:flex;flex-direction:column;gap:12px;min-height:0}
+.stage2>.left>.card{display:flex;flex-direction:column;min-height:0}
+.stage2>.left>.card:first-child{flex:1.2 1 0}
+.stage2>.left>.card:last-child{flex:1 1 0}
+.stage2 #track{flex:1 1 0;min-height:0;height:100%}
+.stage2 .fig{flex:1 1 0;height:auto;min-height:120px}
+.stage2>.tint{overflow:auto}
+.stage2 .btn{min-height:38px;padding:6px 11px;font-size:14px}
+}
+@media(max-width:600px){.tabs button{font-size:15px;padding:8px 10px}}
+</style>
+</head>
+<body>
+
+<header class="band" id="hdr">
+  <h1>Coulomb's Law</h1>
+  <button class="btn" id="fs" hidden>Full screen</button>
+  <p class="lede">In 1785 Charles-Augustin de Coulomb hung a thin rod from a silver wire inside a glass jar. Two small charged spheres pushed each other apart and twisted the wire. How far it twisted told him the size of the electric force.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-t="balance">1. Coulomb's torsion balance</button>
+    <button role="tab" aria-selected="false" data-t="explore">2. Explore F = kq₁q₂/r²</button>
+  </div>
+</header>
+
+<main>
+<!-- ===================== TAB 1 ===================== -->
+<section id="balance" class="band">
+ <div class="stage">
+  <div class="grid">
+    <div class="card scene">
+      <svg id="app" viewBox="0 0 660 660" role="img" aria-label="Coulomb's torsion balance: a suspension head on a glass tube, a fibre holding a rod with sphere A, a fixed sphere B, and an angle scale on the glass jar"></svg>
+    </div>
+    <div class="side">
+      <div class="card topcard">
+        <h3 style="margin:0">From above</h3>
+        <svg id="top" viewBox="0 0 400 300" role="img" aria-label="Top view of the balance showing spheres A and B, the distance r between them and the forces"></svg>
+      </div>
+      <div class="ctl">
+        <span class="lbl">1. Charge the spheres</span>
+        <div class="controls">
+          <button class="btn go" id="charge">Charge A and B</button>
+          <button class="btn" id="halfA">Halve A's charge</button>
+          <button class="btn" id="halfB">Halve B's charge</button>
+          <button class="btn" id="ground">Discharge</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <span class="lbl">2. Twist the suspension head</span>
+        <div class="twist">
+          <input type="range" id="psi" min="0" max="720" step="1" value="0" aria-label="Suspension head twist in degrees">
+          <output id="psiOut">0°</output>
+        </div>
+        <div class="controls">
+          <div class="seg" role="group" aria-label="Fine twist">
+            <button class="btn" data-d="-10">−10°</button><button class="btn" data-d="-1">−1°</button><button class="btn" data-d="1">+1°</button><button class="btn" data-d="10">+10°</button>
+          </div>
+          <button class="btn" id="psi0">Untwist</button>
+          <button class="btn go" id="record">Record trial</button>
+        </div>
+      </div>
+      <div class="readouts">
+        <div class="ro"><b id="roQ">0 nC</b><span>Charges q<sub>A</sub>, q<sub>B</sub></span></div>
+        <div class="ro"><b id="roPhi">0°</b><span>Scale: A from B</span></div>
+        <div class="ro"><b id="roTw">0°</b><span>Total twist of fibre</span></div>
+        <div class="ro"><b id="roR">0 cm</b><span>Distance r</span></div>
+        <div class="ro"><b id="roF" class="f">0 N</b><span>Force F = c × twist</span></div>
+      </div>
+      <div class="status" id="status"></div>
+    </div>
+  </div>
+ </div>
+
+  <div class="card" style="margin-top:20px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <h2 style="margin:0">Your data</h2>
+      <div class="controls"><label style="display:flex;gap:6px;align-items:center;font-size:15px"><input type="checkbox" id="showK"> Show the Coulomb's law column</label><button class="btn" id="clear">Clear table</button></div>
+    </div>
+    <p class="cap">The wire's twist constant is c = 1.5 × 10⁻⁵ N per degree. Every degree of twist pushes sphere A with 1.5 × 10⁻⁵ N.</p>
+    <div class="tblwrap"><table>
+      <thead><tr><th>Trial</th><th>q<sub>A</sub> (C)</th><th>q<sub>B</sub> (C)</th><th>Head twist (°)</th><th>Scale (°)</th><th>Total twist (°)</th><th>r (m)</th><th>F = c × twist (N)</th><th class="kc">k q<sub>A</sub>q<sub>B</sub> / r² (N)</th></tr></thead>
+      <tbody id="tbody"><tr><td colspan="9" style="text-align:left;color:var(--muted)">No trials yet. Charge the spheres, wait for A to settle, then press Record trial.</td></tr></tbody>
+    </table></div>
+  </div>
+
+  <h2 style="margin-top:32px">How the balance works</h2>
+  <div class="steps">
+    <div class="card tint">
+      <h3><span class="num">1</span>The wire is a spring</h3>
+      <p>Twist a thin wire and it twists back, like a stretched spring pulling back. The force on sphere A grows in step with the angle of twist:</p>
+      <p class="math">F = c × (twist)</p>
+      <p>This is just like F = kx for a spring. Coulomb found c by letting the rod swing back and forth (simple harmonic motion) and timing it, just as Cavendish later did.</p>
+    </div>
+    <div class="card tint">
+      <h3><span class="num">2</span>Charge, then measure</h3>
+      <p>A charged pin touches A and B while they touch. Identical spheres share the charge equally, so they repel and A swings away from B.</p>
+      <p>A comes to rest where the electric push equals the wire's pull back. Read the angle on the scale, add the head twist, and you have the total twist, so you have F.</p>
+      <p>Twisting the head pushes A closer to B. That lets you measure F at many distances r.</p>
+    </div>
+    <div class="card tint">
+      <h3><span class="num">3</span>Coulomb's 1785 results</h3>
+      <p>Coulomb's own three readings, with the same charges each time:</p>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Head twist</th><th>Scale</th><th>Total twist</th></tr></thead>
+        <tbody><tr><td>0°</td><td>36°</td><td>36°</td></tr><tr><td>126°</td><td>18°</td><td>144°</td></tr><tr><td>567°</td><td>8.5°</td><td>575.5°</td></tr></tbody>
+      </table></div>
+      <p style="margin-top:8px">Halving the distance (36° → 18°) made the twist about 4 times bigger (36° → 144°). Halving again made it about 16 times bigger. The force goes as 1/r².</p>
+    </div>
+    <div class="card tint">
+      <h3><span class="num">4</span>Coulomb's law</h3>
+      <p>The force also doubles when either charge doubles. Put it all together:</p>
+      <p class="math" style="font-size:22px">F = k q₁q₂ / r²</p>
+      <div class="kbox">k = 8.99 × 10⁹ N·m²/C²</div>
+      <p>q₁, q₂: charges in coulombs (C). r: distance between the centres of the charges in metres.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3>Try it</h3>
+    <ol style="margin:0;padding-left:22px">
+      <li>Charge A and B. Record a trial with the head untwisted.</li>
+      <li>Twist the head until the scale reads about half of your first reading. Record. How many times bigger is the total twist?</li>
+      <li>Halve A's charge. Twist the head until A is back at the same scale reading as step 2. Record. What happened to the force?</li>
+      <li>Tick "Show the Coulomb's law column" and compare it with the F column.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ===================== TAB 2 ===================== -->
+<section id="explore" class="band" hidden>
+  <div class="grid stage2">
+    <div class="left">
+      <div class="card">
+        <h3 style="margin:0 0 4px">Drag the charges</h3>
+        <svg id="track" viewBox="0 0 900 260" role="img" aria-label="Two charges on a metre stick with force arrows"></svg>
+      </div>
+      <div class="card">
+        <h3 style="margin:0">Force F against distance r</h3>
+        <div class="fig"><svg id="graph"></svg></div>
+      </div>
+    </div>
+    <div class="card tint">
+      <div class="form">
+        <label class="f" for="q1">Charge q₁: <b id="q1Out"></b><input type="range" id="q1" min="-10" max="10" step="0.5" value="4"></label>
+        <label class="f" for="q2">Charge q₂: <b id="q2Out"></b><input type="range" id="q2" min="-10" max="10" step="0.5" value="2"></label>
+      </div>
+      <div class="controls" style="margin-bottom:12px">
+        <button class="btn" id="dblR">Double r</button>
+        <button class="btn" id="halfR">Halve r</button>
+        <button class="btn" id="dblQ">Double q₁</button>
+        <button class="btn" id="flip">Flip q₂'s sign</button>
+      </div>
+      <div class="readouts" style="margin-bottom:12px">
+        <div class="ro"><b id="eR"></b><span>Distance r</span></div>
+        <div class="ro"><b id="eF" class="f"></b><span>Force on each</span></div>
+        <div class="ro"><b id="eT"></b><span>Type</span></div>
+      </div>
+      <div class="math" id="eMath"></div>
+      <p class="cap" id="eNote"></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const D=Math.PI/180;
+const fmt=(x,d=1)=>Number(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sup=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
+const sci=(x,d=2)=>{if(!isFinite(x)||x===0)return '0';let e=Math.floor(Math.log10(Math.abs(x)));let m=x/10**e;if(Math.abs(+m.toFixed(d))>=10){m/=10;e++}if(e===0)return m.toFixed(d);return `${m.toFixed(d)} × 10${sup(e)}`};
+
+/* ---------- tabs ---------- */
+const tabs=[...document.querySelectorAll('.tabs button')];
+function show(t){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$('balance').hidden=t!=='balance';$('explore').hidden=t!=='explore';if(t==='explore')drawExplore()}
+tabs.forEach(b=>b.onclick=()=>{location.hash=b.dataset.t});
+function route(){show(location.hash==='#explore'?'explore':'balance')}
+addEventListener('hashchange',route);
+
+/* ---------- balance physics ----------
+   Sphere A sits L from the fibre. B is fixed on the same circle.
+   phi = angle between A and B (scale reading), psi = head twist.
+   Wire force on A: c(phi+psi). Electric force: k qA qB / r^2, r = 2L sin(phi/2). */
+const K=8.99e9,L=0.12,C=1.5e-5,RAD=0.005,Q0=20e-9;
+const PMIN=2*Math.asin(RAD/L)/D;
+const rOf=p=>2*L*Math.sin(p*D/2);
+const S={qA:0,qB:0,psi:0,phi:PMIN,v:0,still:0,flash:{A:0,B:0}};
+const Fe=p=>K*S.qA*S.qB/rOf(p)**2;
+function phiEq(){const f=p=>C*(p+S.psi)-Fe(p);if(f(PMIN)>=0)return PMIN;let lo=PMIN,hi=175;for(let i=0;i<60;i++){const m=(lo+hi)/2;f(m)>0?hi=m:lo=m}return lo}
+const W=2*Math.PI/3,Z=0.5;
+function step(dt){
+  let a=-W*W*(C*(S.phi+S.psi)-Fe(S.phi))/C-2*Z*W*S.v;
+  a=Math.max(-4e4,Math.min(4e4,a));
+  S.v+=a*dt;S.phi+=S.v*dt;
+  if(S.phi<PMIN){S.phi=PMIN;S.v=S.v<0?-0.25*S.v:S.v}
+  if(S.phi>175){S.phi=175;S.v=0}
+}
+const settled=()=>S.still>0.6;
+
+/* ---------- drawing: apparatus ---------- */
+const CX=290,YR=478,YL=318,YB=580,RJ=232,RA=162,TILT=0.26,THB=162*D;
+const P=(rho,th,y)=>[CX+rho*Math.cos(th),y+rho*Math.sin(th)*TILT];
+const thA=()=>THB-S.phi*D;
+const ns='http://www.w3.org/2000/svg';
+const app=$('app');
+function ell(cx,cy,rx,ry,a0,a1){/* arc of ellipse from angle a0 to a1 (radians, increasing) as path */const n=48;let d='';for(let i=0;i<=n;i++){const t=a0+(a1-a0)*i/n;d+=(i?'L':'M')+(cx+rx*Math.cos(t)).toFixed(1)+' '+(cy+ry*Math.sin(t)).toFixed(1)}return d}
+function sphere(x,y,r,q,label,flash,lx){
+  const ch=q>0;const fill=ch?'var(--red)':'var(--lead)';
+  const glow=ch?`<circle cx="${x}" cy="${y}" r="${r+6+5*flash}" fill="var(--red)" opacity="${0.15+0.35*flash}"/>`:'';
+  return `${glow}<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="var(--ink)" stroke-width="1.5"/><circle cx="${x-r*.35}" cy="${y-r*.35}" r="${r*.3}" fill="#fff" opacity=".45"/>${ch?`<text class="ns" x="${x}" y="${y+5}" text-anchor="middle" font-size="16" font-weight="700" style="fill:#fff">+</text>`:''}`;
+}
+function drawApp(){
+  const ta=thA(),tc=ta+Math.PI;
+  const [ax,ay]=P(RA,ta,YR),[bx,by]=P(RA,THB,YR),[cx2,cy2]=P(RA*0.92,tc,YR);
+  let s='';
+  // jar back half + bottom
+  s+=`<path d="M${CX-RJ} ${YL}L${CX-RJ} ${YB}${ell(CX,YB,RJ,RJ*TILT,Math.PI,0).replace('M','L')}L${CX+RJ} ${YL}Z" fill="var(--glass)" opacity=".55"/>`;
+  s+=`<path d="${ell(CX,YB,RJ,RJ*TILT,Math.PI,2*Math.PI)}" fill="none" stroke="var(--glassl)" stroke-width="1.5"/>`;
+  s+=`<path d="${ell(CX,YB,RJ,RJ*TILT,0,Math.PI)}" fill="var(--glass)" stroke="var(--glassl)" stroke-width="2"/>`;
+  // scale band, back half
+  const band=(a0,a1,op)=>`<path d="${ell(CX,YR-9,RJ,RJ*TILT,a0,a1)}${ell(CX,YR+9,RJ,RJ*TILT,a1,a0).replace('M','L')}Z" fill="var(--brass)" opacity="${op}" stroke="var(--brassd)" stroke-width="1"/>`;
+  s+=band(Math.PI,2*Math.PI,0.45);
+  const ticks=(front)=>{let t='';for(let v=-180;v<180;v+=5){const th=THB-v*D;const sn=Math.sin(th);if((sn>0)!==front)continue;const long=v%10===0;const [x1,y1]=P(RJ,th,YR-9),[x2,y2]=P(RJ,th,YR-9+(long?12:7));t+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--ink)" stroke-width="${long?1.4:.8}" opacity="${front?1:.4}"/>`;
+    if(front&&v%30===0&&sn>0.25&&v>=0){const [x3,y3]=P(RJ+2,th,YR+24);t+=`<text x="${x3.toFixed(1)}" y="${y3.toFixed(1)}" text-anchor="middle" font-size="13">${v}°</text>`}}return t};
+  s+=ticks(false);
+  // counterweight (behind)
+  s+=`<line x1="${CX}" y1="${YR}" x2="${cx2}" y2="${cy2}" stroke="var(--ink)" stroke-width="2.5"/>`;
+  s+=`<ellipse cx="${cx2}" cy="${cy2}" rx="7" ry="20" fill="var(--lead)" stroke="var(--ink)" stroke-width="1.2" transform="rotate(${(Math.atan2(cy2-YR,cx2-CX)/D).toFixed(1)} ${cx2} ${cy2})"/>`;
+  // fibre
+  s+=`<line x1="${CX}" y1="64" x2="${CX}" y2="${YR}" stroke="var(--ink)" stroke-width="1.2"/>`;
+  // B support (shellac rod through lid)
+  const [hx,hy]=P(RA,THB,YL);
+  s+=`<line x1="${bx}" y1="${hy-46}" x2="${bx}" y2="${by}" stroke="var(--shellac)" stroke-width="5" stroke-linecap="round"/>`;
+  // rod to A
+  s+=`<line x1="${CX}" y1="${YR}" x2="${ax}" y2="${ay}" stroke="var(--ink)" stroke-width="2.5"/><circle cx="${CX}" cy="${YR}" r="4" fill="var(--ink)"/>`;
+  // r line + forces
+  const F=Fe(S.phi);
+  if(S.phi>PMIN+0.5){const mx=(ax+bx)/2,my=(ay+by)/2;
+    s+=`<line x1="${bx}" y1="${by}" x2="${ax}" y2="${ay}" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${mx}" y="${my-14}" text-anchor="middle" font-size="18" font-style="italic" style="fill:var(--blue)">r</text>`}
+  if(F>0){const ux=(ax-bx),uy=(ay-by),n=Math.hypot(ux,uy)||1,len=Math.min(90,16+22*Math.log10(1+F/1e-4));
+    s+=arrow(ax+ux/n*14,ay+uy/n*14,ax+ux/n*(14+len),ay+uy/n*(14+len));s+=arrow(bx-ux/n*14,by-uy/n*14,bx-ux/n*(14+len),by-uy/n*(14+len))}
+  // spheres: draw farther one first
+  const sa=sphere(ax,ay,13,S.qA,'A',S.flash.A,0),sb=sphere(bx,by,13,S.qB,'B',S.flash.B,0);
+  const la=`<text x="${ax}" y="${ay+36}" text-anchor="middle" font-size="18" font-weight="700">A</text>`,lb=`<text x="${bx-26}" y="${by+6}" text-anchor="middle" font-size="18" font-weight="700">B</text>`;
+  s+=(Math.sin(ta)>Math.sin(THB)?sb+sa:sa+sb)+la+lb;
+  // scale band, front half
+  s+=band(0,Math.PI,0.75)+ticks(true);
+  // jar front wall
+  s+=`<path d="M${CX-RJ} ${YL}L${CX-RJ} ${YB}M${CX+RJ} ${YL}L${CX+RJ} ${YB}" stroke="var(--glassl)" stroke-width="2"/>`;
+  s+=`<path d="M${CX-RJ+16} ${YL+50}L${CX-RJ+16} ${YB-20}" stroke="#fff" stroke-width="5" opacity=".35" stroke-linecap="round"/>`;
+  // lid
+  s+=`<path d="${ell(CX,YL,RJ+10,(RJ+10)*TILT,0,Math.PI)}L${CX-RJ-10} ${YL-9}${ell(CX,YL-9,RJ+10,(RJ+10)*TILT,Math.PI,0).replace('M','L')}Z" fill="var(--lid)"/>`;
+  s+=`<ellipse cx="${CX}" cy="${YL-9}" rx="${RJ+10}" ry="${(RJ+10)*TILT}" fill="var(--lid)" stroke="var(--ink)" stroke-width="1"/>`;
+  s+=`<ellipse cx="${hx}" cy="${hy-9}" rx="11" ry="4" fill="var(--bg)" opacity=".5"/>`;
+  s+=`<line x1="${bx}" y1="${hy-50}" x2="${bx}" y2="${hy-9}" stroke="var(--shellac)" stroke-width="5" stroke-linecap="round"/>`;
+  // glass tube
+  s+=`<rect x="${CX-22}" y="104" width="44" height="${YL-9-104}" fill="var(--glass)" stroke="var(--glassl)" stroke-width="1.5" opacity=".9"/><line x1="${CX}" y1="104" x2="${CX}" y2="${YL-9}" stroke="var(--ink)" stroke-width="1.2"/><line x1="${CX-14}" y1="112" x2="${CX-14}" y2="${YL-20}" stroke="#fff" stroke-width="3" opacity=".5"/>`;
+  s+=`<ellipse cx="${CX}" cy="${YL-9}" rx="30" ry="8" fill="var(--lid)" stroke="var(--ink)"/>`;
+  // suspension head (dial)
+  s+=`<rect x="${CX-30}" y="92" width="60" height="14" fill="var(--lead)" stroke="var(--ink)"/><ellipse cx="${CX}" cy="106" rx="30" ry="8" fill="var(--lead)" stroke="var(--ink)"/>`;
+  s+=`<ellipse cx="${CX}" cy="92" rx="48" ry="13" fill="var(--brass)" stroke="var(--ink)"/>`;
+  for(let v=0;v<360;v+=30){const t=v*D;s+=`<line x1="${CX+44*Math.cos(t)}" y1="${92+12*Math.sin(t)}" x2="${CX+48*Math.cos(t)}" y2="${92+13*Math.sin(t)}" stroke="var(--ink)" stroke-width="1"/>`}
+  const pt=Math.PI/2-S.psi*D;
+  s+=`<rect x="${CX-12}" y="66" width="24" height="26" fill="var(--lead)" stroke="var(--ink)"/><ellipse cx="${CX}" cy="66" rx="12" ry="4" fill="var(--lead)" stroke="var(--ink)"/>`;
+  s+=`<line x1="${CX}" y1="92" x2="${CX+44*Math.cos(pt)}" y2="${92+12*Math.sin(pt)}" stroke="var(--red)" stroke-width="3" stroke-linecap="round"/>`;
+  s+=`<rect x="${CX-4}" y="46" width="8" height="20" fill="var(--ink)"/>`;
+  // labels
+  const lab=(x,y,tx,x2,y2,anchor='start')=>`<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="var(--muted)" stroke-width="1"/><text x="${x+(anchor==='start'?4:-4)}" y="${y+5}" font-size="16" text-anchor="${anchor}">${tx}</text>`;
+  s+=lab(380,70,'Suspension head',CX+50,88);
+  s+=`<text x="384" y="94" font-size="14" style="fill:var(--red)">twisted ${Math.round(S.psi)}°</text>`;
+  s+=lab(380,200,'Fibre (thin silver wire)',CX+24,200);
+  s+=lab(538,420,'Glass jar',CX+RJ,420);
+  s+=lab(120,180,'Fixed sphere B',bx,hy-50,'end');
+  s+=`<text x="${CX}" y="652" text-anchor="middle" font-size="15">Angle scale (degrees from B)</text>`;
+  app.innerHTML=s;
+}
+function arrow(x1,y1,x2,y2,col='var(--red)'){const a=Math.atan2(y2-y1,x2-x1),h=10;return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${(x2-h*.7*Math.cos(a)).toFixed(1)}" y2="${(y2-h*.7*Math.sin(a)).toFixed(1)}" stroke="${col}" stroke-width="3.5"/><path d="M${x2.toFixed(1)} ${y2.toFixed(1)}L${(x2-h*Math.cos(a-.45)).toFixed(1)} ${(y2-h*Math.sin(a-.45)).toFixed(1)}L${(x2-h*Math.cos(a+.45)).toFixed(1)} ${(y2-h*Math.sin(a+.45)).toFixed(1)}Z" fill="${col}"/>`}
+
+/* ---------- drawing: top view ---------- */
+function drawTop(){
+  const cx=200,cy=154,R=104; // B at top, A clockwise by phi
+  const tb=-Math.PI/2,tA=tb+S.phi*D;
+  const pa=[cx+R*Math.cos(tA),cy+R*Math.sin(tA)],pb=[cx+R*Math.cos(tb),cy+R*Math.sin(tb)];
+  let s=`<circle cx="${cx}" cy="${cy}" r="${R+14}" fill="none" stroke="var(--brassd)" stroke-width="10" opacity=".35"/>`;
+  for(let v=0;v<360;v+=10){const t=tb+v*D,l=v%30===0?9:5;s+=`<line x1="${cx+(R+9)*Math.cos(t)}" y1="${cy+(R+9)*Math.sin(t)}" x2="${cx+(R+9+l)*Math.cos(t)}" y2="${cy+(R+9+l)*Math.sin(t)}" stroke="var(--ink)" stroke-width="1"/>`}
+  // angle arc
+  if(S.phi>PMIN+0.5){const ra=46;s+=`<path d="M${cx+ra*Math.cos(tb)} ${cy+ra*Math.sin(tb)}A${ra} ${ra} 0 0 1 ${cx+ra*Math.cos(tA)} ${cy+ra*Math.sin(tA)}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+    const tm=tb+S.phi*D/2;s+=`<text x="${cx+(ra+22)*Math.cos(tm)}" y="${cy+(ra+22)*Math.sin(tm)+5}" text-anchor="middle" font-size="15">${fmt(S.phi,1)}°</text>`}
+  s+=`<line x1="${cx}" y1="${cy}" x2="${cx-(R-10)*Math.cos(tA)}" y2="${cy-(R-10)*Math.sin(tA)}" stroke="var(--ink)" stroke-width="2.5"/><circle cx="${cx-(R-10)*Math.cos(tA)}" cy="${cy-(R-10)*Math.sin(tA)}" r="6" fill="var(--lead)" stroke="var(--ink)"/>`;
+  s+=`<line x1="${cx}" y1="${cy}" x2="${pa[0]}" y2="${pa[1]}" stroke="var(--ink)" stroke-width="2.5"/><circle cx="${cx}" cy="${cy}" r="5" fill="var(--ink)"/>`;
+  if(S.phi>PMIN+0.5){s+=`<line x1="${pb[0]}" y1="${pb[1]}" x2="${pa[0]}" y2="${pa[1]}" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+    const mx=(pa[0]+pb[0])/2,my=(pa[1]+pb[1])/2,nx=(mx-cx),ny=(my-cy),nn=Math.hypot(nx,ny)||1;
+    s+=`<text x="${mx+nx/nn*16}" y="${my+ny/nn*16+6}" text-anchor="middle" font-size="18" font-style="italic" style="fill:var(--blue)">r</text>`}
+  const F=Fe(S.phi);
+  if(F>0){const ux=pa[0]-pb[0],uy=pa[1]-pb[1],n=Math.hypot(ux,uy)||1,len=Math.min(70,14+20*Math.log10(1+F/1e-4));
+    s+=arrow(pa[0]+ux/n*12,pa[1]+uy/n*12,pa[0]+ux/n*(12+len),pa[1]+uy/n*(12+len));s+=arrow(pb[0]-ux/n*12,pb[1]-uy/n*12,pb[0]-ux/n*(12+len),pb[1]-uy/n*(12+len))}
+  const sp=(p,q,l,dx,dy)=>`<circle cx="${p[0]}" cy="${p[1]}" r="10" fill="${q>0?'var(--red)':'var(--lead)'}" stroke="var(--ink)" stroke-width="1.5"/>${q>0?`<text class="ns" x="${p[0]}" y="${p[1]+5}" text-anchor="middle" font-size="14" font-weight="700" style="fill:#fff">+</text>`:''}<text x="${p[0]+dx}" y="${p[1]+dy}" text-anchor="middle" font-size="17" font-weight="700">${l}</text>`;
+  s+=sp(pb,S.qB,'B',-22,-2)+sp(pa,S.qA,'A',Math.cos(tA)*28,Math.sin(tA)*28+6);
+  s+=`<text x="8" y="290" font-size="13" style="fill:var(--muted)">Force arrows not to scale</text>`;
+  $('top').innerHTML=s;
+}
+
+/* ---------- readouts, status ---------- */
+const nC=q=>q?`${fmt(q*1e9,q*1e9%1?1:0)}`:'0';
+function readouts(){
+  const tw=S.phi+S.psi,ok=settled();
+  $('roQ').textContent=(S.qA===S.qB?`${nC(S.qA)} nC`:`${nC(S.qA)}, ${nC(S.qB)} nC`);
+  $('roPhi').textContent=fmt(S.phi,1)+'°';
+  $('roTw').textContent=fmt(tw,1)+'°';
+  $('roR').textContent=fmt(rOf(S.phi)*100,2)+' cm';
+  $('roF').textContent=S.qA*S.qB>0?sci(C*tw,2)+' N':'0 N';
+  $('psiOut').textContent=Math.round(S.psi)+'°';
+  const st=$('status');let m;
+  if(!S.qA&&!S.qB)m='Start here: press <b>Charge A and B</b>. A charged pin touches both spheres while they touch, so they share the charge equally.';
+  else if(!S.qA||!S.qB)m='One sphere has no charge, so there is no force. Charge them again.';
+  else if(!ok)m='Sphere A is swinging. Wait for it to settle before you read the scale.';
+  else if(S.phi<=PMIN+0.01)m='A is pressed against B. Untwist the head a little.';
+  else m=`Settled. The electric push on A equals the wire's pull back: F = c × ${fmt(tw,1)}° = ${sci(C*tw,2)} N. Press <b>Record trial</b>.`;
+  st.innerHTML=m;st.classList.toggle('wait',!!(S.qA&&S.qB&&!ok));
+  $('record').disabled=!(ok&&S.qA&&S.qB&&S.phi>PMIN+0.01);
+}
+
+/* ---------- controls ---------- */
+const kick=()=>{S.still=0};
+$('charge').onclick=()=>{S.qA=S.qB=Q0;S.flash.A=S.flash.B=1;kick()};
+$('halfA').onclick=()=>{if(!S.qA)return;S.qA/=2;S.flash.A=1;kick()};
+$('halfB').onclick=()=>{if(!S.qB)return;S.qB/=2;S.flash.B=1;kick()};
+$('ground').onclick=()=>{S.qA=S.qB=0;kick()};
+const setPsi=v=>{S.psi=Math.max(0,Math.min(720,v));$('psi').value=S.psi;kick()};
+$('psi').oninput=e=>setPsi(+e.target.value);
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>setPsi(S.psi+ +b.dataset.d));
+$('psi0').onclick=()=>setPsi(0);
+const rows=[];
+$('record').onclick=()=>{const tw=S.phi+S.psi,r=rOf(S.phi);rows.push({qA:S.qA,qB:S.qB,psi:S.psi,phi:S.phi,tw,r,F:C*tw,Fk:K*S.qA*S.qB/r**2});table()};
+$('clear').onclick=()=>{rows.length=0;table()};
+$('showK').onchange=table;
+function table(){
+  const showK=$('showK').checked;document.querySelectorAll('.kc').forEach(e=>e.hidden=!showK);
+  if(!rows.length){$('tbody').innerHTML=`<tr><td colspan="9" style="text-align:left;color:var(--muted)">No trials yet. Charge the spheres, wait for A to settle, then press Record trial.</td></tr>`;return}
+  $('tbody').innerHTML=rows.map((t,i)=>`<tr><td>${i+1}</td><td>${sci(t.qA,1)}</td><td>${sci(t.qB,1)}</td><td>${Math.round(t.psi)}</td><td>${fmt(t.phi,1)}</td><td>${fmt(t.tw,1)}</td><td>${fmt(t.r,4)}</td><td><b>${sci(t.F,2)}</b></td><td class="kc"${showK?'':' hidden'}>${sci(t.Fk,2)}</td></tr>`).join('');
+}
+
+/* ---------- loop ---------- */
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  const n=40;for(let i=0;i<n;i++)step(dt/n);
+  const eq=phiEq();
+  if(Math.abs(S.v)<1&&Math.abs(S.phi-eq)<0.3)S.still+=dt;else S.still=0;
+  S.flash.A=Math.max(0,S.flash.A-dt*1.2);S.flash.B=Math.max(0,S.flash.B-dt*1.2);
+  if(!$('balance').hidden){drawApp();drawTop();readouts()}
+  requestAnimationFrame(frame);
+}
+
+/* ===================== TAB 2: explore ===================== */
+const E={x1:0.2,x2:0.6};
+const TX0=60,TX1=840,TY=150,m2px=x=>TX0+(TX1-TX0)*x,px2m=p=>(p-TX0)/(TX1-TX0);
+const q1=()=>+$('q1').value*1e-6,q2=()=>+$('q2').value*1e-6;
+const rE=()=>Math.abs(E.x2-E.x1);
+const muC=v=>`${v>0?'+':v<0?'−':''}${fmt(Math.abs(v),1)} μC`;
+function drawExplore(){
+  const a=q1(),b=q2(),r=rE(),F=K*Math.abs(a*b)/r**2;
+  $('q1Out').textContent=muC(+$('q1').value);$('q2Out').textContent=muC(+$('q2').value);
+  let s=`<rect x="${TX0-10}" y="${TY+34}" width="${TX1-TX0+20}" height="34" fill="var(--brass)" opacity=".5" stroke="var(--brassd)"/>`;
+  for(let i=0;i<=100;i++){const x=m2px(i/100),l=i%10===0?16:i%5===0?10:6;s+=`<line x1="${x}" y1="${TY+34}" x2="${x}" y2="${TY+34+l}" stroke="var(--ink)" stroke-width="${i%10?0.8:1.4}"/>`;if(i%10===0)s+=`<text x="${x}" y="${TY+90}" text-anchor="middle" font-size="15">${fmt(i/100,1)}</text>`}
+  s+=`<text x="${TX1+10}" y="${TY+90}" font-size="15">m</text>`;
+  const p1=m2px(E.x1),p2=m2px(E.x2),lo=Math.min(p1,p2),hi=Math.max(p1,p2);
+  s+=`<line x1="${lo}" y1="${TY+24}" x2="${hi}" y2="${TY+24}" stroke="var(--blue)" stroke-width="1.5"/><line x1="${lo}" y1="${TY+16}" x2="${lo}" y2="${TY+32}" stroke="var(--blue)" stroke-width="1.5"/><line x1="${hi}" y1="${TY+16}" x2="${hi}" y2="${TY+32}" stroke="var(--blue)" stroke-width="1.5"/>`;
+  if(hi-lo>70)s+=`<text x="${(lo+hi)/2}" y="${TY+20}" text-anchor="middle" font-size="16" style="fill:var(--blue)"><tspan font-style="italic">r</tspan> = ${fmt(r,2)} m</text>`;
+  if(F>0){const len=Math.min(170,20+40*Math.log10(1+F/0.01)),rep=a*b>0,d1=(p1<p2?-1:1)*(rep?1:-1);
+    s+=arrow(p1+d1*26,TY-50,p1+d1*(26+len),TY-50)+arrow(p2-d1*26,TY-50,p2-d1*(26+len),TY-50);
+    s+=`<text x="${p1+d1*(26+len/2)}" y="${TY-62}" text-anchor="middle" font-size="15" style="fill:var(--red)">${sci(F,2)} N</text><text x="${p2-d1*(26+len/2)}" y="${TY-62}" text-anchor="middle" font-size="15" style="fill:var(--red)">${sci(F,2)} N</text>`}
+  const ch=(p,q,l)=>{const col=q>0?'var(--red)':q<0?'var(--neg)':'var(--lead)';return `<g data-c="${l}" style="cursor:grab"><circle cx="${p}" cy="${TY-10}" r="24" fill="${col}" stroke="var(--ink)" stroke-width="1.5"/><text class="ns" x="${p}" y="${TY-2}" text-anchor="middle" font-size="24" font-weight="700" style="fill:#fff">${q>0?'+':q<0?'−':''}</text><text x="${p}" y="${TY+12-60-20}" text-anchor="middle" font-size="16" font-weight="700" ${F>0?'opacity="0"':''}>q${l==='1'?'₁':'₂'}</text></g><line x1="${p}" y1="${TY+14}" x2="${p}" y2="${TY+34}" stroke="var(--ink)" stroke-width="1.5"/>`};
+  s+=ch(p1,a,'1')+ch(p2,b,'2');
+  s+=`<text x="${p1}" y="${TY+130}" text-anchor="middle" font-size="16" font-weight="700">q₁</text><text x="${p2}" y="${TY+130}" text-anchor="middle" font-size="16" font-weight="700">q₂</text>`;
+  $('track').innerHTML=s;
+  $('eR').textContent=fmt(r,2)+' m';$('eF').textContent=F?sci(F,2)+' N':'0 N';
+  $('eT').textContent=!F?'None':a*b>0?'Repel':'Attract';
+  const q=v=>`(${sci(Math.abs(v),1)})`;
+  $('eMath').innerHTML=F?`F = k|q₁q₂| / r²<br>F = (8.99 × 10⁹)${q(a)}${q(b)} / (${fmt(r,2)})²<br>F = <span class="big">${sci(F,2)} N</span>`:'One charge is zero, so there is no force.';
+  $('eNote').textContent=F?(a*b>0?'Like charges repel: the arrows point away from each other. ':'Unlike charges attract: the arrows point toward each other. ')+'The two forces are always equal in size and opposite in direction (Newton\'s third law), even when the charges are different.':'';
+  drawGraph(a,b,r);
+}
+function drawGraph(a,b,r){
+  const svg=$('graph'),w=svg.clientWidth||600,h=svg.clientHeight||240;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  const L0=58,R0=w-14,T0=12,B0=h-36,rmin=0.05,rmax=1,F=x=>K*Math.abs(a*b)/x**2,Fmax=F(0.1)||1;const clip=`<clipPath id="gc"><rect x="${L0}" y="${T0}" width="${R0-L0}" height="${B0-T0}"/></clipPath>`;
+  const X=x=>L0+(R0-L0)*(x-rmin)/(rmax-rmin),Y=f=>B0-(B0-T0)*Math.min(1.5,f/Fmax);
+  let s=`<line x1="${L0}" y1="${B0}" x2="${R0}" y2="${B0}" stroke="var(--ink)"/><line x1="${L0}" y1="${T0}" x2="${L0}" y2="${B0}" stroke="var(--ink)"/>`;
+  for(let x=0.1;x<=1.001;x+=0.1)s+=`<line x1="${X(x)}" y1="${B0}" x2="${X(x)}" y2="${B0+5}" stroke="var(--ink)"/><text x="${X(x)}" y="${B0+20}" text-anchor="middle" font-size="13">${fmt(x,1)}</text>`;
+  s+=`<text x="${R0}" y="${h-2}" text-anchor="end" font-size="13" font-style="italic">r (m)</text><text x="${L0-8}" y="${T0+10}" text-anchor="end" font-size="13" font-style="italic">F (N)</text><text x="${L0-8}" y="${T0+26}" text-anchor="end" font-size="11">${Fmax?sci(Fmax,1):''}</text><text x="${L0-8}" y="${B0}" text-anchor="end" font-size="12">0</text>`;
+  if(a*b){let d='';for(let i=0;i<=200;i++){const x=rmin+(rmax-rmin)*i/200;d+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(F(x)).toFixed(1)}
+    s+=clip+`<path d="${d}" fill="none" stroke="var(--red)" stroke-width="2.5" clip-path="url(#gc)"/>`;
+    if(r>=rmin){const fy=F(r);if(fy<=Fmax)s+=`<line x1="${X(r)}" y1="${B0}" x2="${X(r)}" y2="${Y(fy)}" stroke="var(--blue)" stroke-dasharray="4 3"/><circle cx="${X(r)}" cy="${Y(fy)}" r="6" fill="var(--blue)" stroke="var(--bg)" stroke-width="2"/>`;else s+=`<text x="${X(r)+10}" y="${T0+14}" font-size="13">off the top</text>`}}
+  else s+=`<text x="${(L0+R0)/2}" y="${(T0+B0)/2}" text-anchor="middle" font-size="15" style="fill:var(--muted)">No force: one charge is zero</text>`;
+  svg.innerHTML=s;
+}
+['q1','q2'].forEach(i=>$(i).addEventListener('input',drawExplore));
+const clampX=()=>{E.x1=Math.max(0,Math.min(1,E.x1));E.x2=Math.max(0,Math.min(1,E.x2));if(Math.abs(E.x2-E.x1)<0.05){if(E.x2>=E.x1)E.x2=Math.min(1,E.x1+0.05),E.x1=E.x2-0.05;else E.x1=Math.min(1,E.x2+0.05),E.x2=E.x1-0.05}};
+const setR=r=>{r=Math.max(0.05,Math.min(1,r));const dir=E.x2>=E.x1?1:-1;let mid=(E.x1+E.x2)/2;mid=Math.max(r/2,Math.min(1-r/2,mid));E.x1=mid-dir*r/2;E.x2=mid+dir*r/2;E.x1=Math.round(E.x1*1000)/1000;E.x2=Math.round(E.x2*1000)/1000;drawExplore()};
+$('dblR').onclick=()=>setR(rE()*2);$('halfR').onclick=()=>setR(rE()/2);
+$('dblQ').onclick=()=>{const v=Math.max(-10,Math.min(10,+$('q1').value*2));$('q1').value=v;drawExplore()};
+$('flip').onclick=()=>{$('q2').value=-$('q2').value;drawExplore()};
+{const tr=$('track');let drag=null;
+ const toX=e=>{const p=tr.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(tr.getScreenCTM().inverse()).x};
+ tr.addEventListener('pointerdown',e=>{const x=px2m(toX(e));drag=Math.abs(x-E.x1)<Math.abs(x-E.x2)?'x1':'x2';tr.setPointerCapture(e.pointerId);tr.style.cursor='grabbing'});
+ tr.addEventListener('pointermove',e=>{if(!drag)return;E[drag]=Math.round(px2m(toX(e))*100)/100;const o=drag==='x1'?'x2':'x1';if(Math.abs(E[drag]-E[o])<0.05)E[drag]=E[o]+(E[drag]>=E[o]?0.05:-0.05);E[drag]=Math.max(0,Math.min(1,E[drag]));if(Math.abs(E[drag]-E[o])<0.05)E[drag]=E[o]+(E[o]<0.5?0.05:-0.05);drawExplore()});
+ const up=()=>{drag=null;tr.style.cursor=''};tr.addEventListener('pointerup',up);tr.addEventListener('pointercancel',up);}
+addEventListener('resize',()=>{if(!$('explore').hidden)drawExplore()});
+
+/* ---------- landscape + fullscreen ---------- */
+const hdr=$('hdr');const setH=()=>document.documentElement.style.setProperty('--hdr',hdr.offsetHeight+'px');
+new ResizeObserver(setH).observe(hdr);
+const de=document.documentElement,fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement;
+if(de.requestFullscreen||de.webkitRequestFullscreen){const fb=$('fs');fb.hidden=false;
+  fb.onclick=()=>{try{if(fsOn()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(r&&r.catch)r.catch(()=>{fb.textContent='Full screen unavailable'})}}catch(e){fb.textContent='Full screen unavailable'}};
+  const upd=()=>{fb.textContent=fsOn()?'Exit full screen':'Full screen';fb.classList.toggle('on',!!fsOn())};
+  document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd)}
+
+/* ---------- boot ---------- */
+table();route();drawApp();drawTop();readouts();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
