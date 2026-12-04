@@ -192,7 +192,6 @@ details.how p{margin:5px 0}
       <div class="bar" id="barB"></div>
     </section>
   </div>
-  <div class="card cj" id="cj"></div>
 </div>
 
 <div class="lab2" id="viewDis" hidden>
@@ -650,7 +649,7 @@ function renderSteps(){
 /* ---------- conjugate builder ---------- */
 function cjState(s){ return st.cj[s.id] || (st.cj[s.id] = { pairs:[], lab:s.cj.sp.map(() => ''), sel:null, fb:null, checked:{} }); }
 function renderCj(){
-  const s = step(), box = $('#cj');
+  const s = step(), box = $('#cj'); if (!box) return;
   const c = cjState(s), ready = st.played, solved = st.done[s.id];
   const chips = s.cj.sp.map((f, i) => {
     const pi = c.pairs.findIndex(p => p.includes(i));
