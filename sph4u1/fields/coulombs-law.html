@@ -50,6 +50,7 @@ p{margin:0 0 10px}
 .seg .btn+.btn{border-left:1.5px solid var(--ink)}
 .status{padding:10px 14px;border-left:4px solid var(--blue);background:var(--panel);border-radius:0 6px 6px 0}
 .status.wait{border-left-color:var(--red)}
+svg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;fill:var(--ink);font-family:Literata,serif}
 svg text.ns{stroke:none}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
@@ -248,6 +249,7 @@ header.band{padding-top:12px}
             <button class="btn" data-n="-0.1">−0.10 m</button><button class="btn" data-n="-0.01">−0.01 m</button><button class="btn" data-n="0.01">+0.01 m</button><button class="btn" data-n="0.1">+0.10 m</button>
           </div>
           <label style="display:flex;gap:6px;align-items:center;font-size:15px"><input type="checkbox" id="hideX"> Hide the position (for class)</label>
+          <label class="chk"><input type="checkbox" id="relX"> Release q₃</label>
         </div>
       </div>
       <div class="readouts">
@@ -262,6 +264,7 @@ header.band{padding-top:12px}
       <h2 style="margin-bottom:6px">Example 1: Charges in a line</h2>
       <p class="math" style="line-height:1.7;margin-bottom:8px">q₁ = −2.00 × 10⁻⁶ C<br>q₂ = −1.80 × 10⁻⁵ C, a distance L = 4.00 m from q₁<br>q₃ = +1.50 × 10⁻⁶ C</p>
       <p>Where should q₃ be placed so that it stays at rest (electrostatic equilibrium)?</p>
+      <p class="cap" style="margin-top:-4px">For "Release q₃", q₃ is given a mass of 100 g. q₁ and q₂ are held fixed.</p>
       <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin:10px 0">
         <label class="f" for="ans" style="flex:1 1 10em">Your answer: x from q₁ (m)<input id="ans" type="number" step="0.01" placeholder="e.g. 2.50" style="font:16px Literata,serif;padding:8px 10px;border:1.5px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:100%"></label>
         <button class="btn go" id="check">Check</button>
@@ -567,19 +570,23 @@ function frame(now){
   if(!$('balance').hidden){drawApp();drawTop();readouts()}
   if(!$('twod').hidden&&$('cR').checked&&!T.done){tStep(dt);drawTri()}
   if(!$('balloons').hidden&&B.phase!=='idle'){bStep(dt);drawB()}
+  if(!$('example1').hidden&&lRel()&&!X.hit){lStep(dt);drawLine()}
   requestAnimationFrame(frame);
 }
 
 /* ===================== TAB 2: Example 1 ===================== */
 const Q1=-2.00e-6,Q2=-1.80e-5,Q3=1.50e-6,LL=4.00,XMIN=-1.5,XMAX=5.5,GAP=0.15;
-const X={x3:2.50};
+const X={x3:2.50,v:0,x0:2.50,t:0,hit:null},LM=0.10,LHIT=0.34;
+const lRel=()=>$('relX').checked;
+function lStep(dt){const h=1e-4,n=Math.round(dt/h);for(let i=0;i<n&&!X.hit;i++){const{net}=forces(X.x3);X.v+=net/LM*h;X.x3+=X.v*h;X.t+=h;
+  if(Math.abs(X.x3)<LHIT)X.hit='q₁';else if(Math.abs(X.x3-LL)<LHIT)X.hit='q₂';else if(X.x3<XMIN||X.x3>XMAX){X.hit='edge';X.x3=Math.max(XMIN,Math.min(XMAX,X.x3))}}}
 const TX0=40,TX1=860,TY=136,m2px=x=>TX0+(TX1-TX0)*(x-XMIN)/(XMAX-XMIN),px2m=p=>XMIN+(p-TX0)*(XMAX-XMIN)/(TX1-TX0);
 function forces(x){const f=(q,xi)=>{const d=x-xi;return K*q*Q3/(d*d)*Math.sign(d)};const F1=f(Q1,0),F2=f(Q2,LL);return{F1,F2,net:F1+F2}} // + is to the right
 function clampX(x){x=Math.round(Math.max(XMIN,Math.min(XMAX,x))*100)/100;for(const c of [0,LL])if(Math.abs(x-c)<GAP)x=x>=c?c+GAP:c-GAP;return Math.round(x*100)/100}
 const isEq=x=>{const{F1,F2,net}=forces(x);return Math.abs(net)<0.005*(Math.abs(F1)+Math.abs(F2))};
 const dirTxt=v=>v>0?'right':'left';
 function drawLine(){
-  const x=X.x3,{F1,F2,net}=forces(x),hide=$('hideX').checked,eq=isEq(x);
+  const x=X.x3,{F1,F2,net}=forces(x),hide=$('hideX').checked,eq=isEq(x),rel=lRel();
   const p1=m2px(0),p2=m2px(LL),p3=m2px(x);
   let s=`<line x1="${TX0}" y1="${TY}" x2="${TX1}" y2="${TY}" stroke="var(--ink)" stroke-width="2"/>`;
   for(let v=Math.ceil(XMIN*10);v<=XMAX*10;v++){const px=m2px(v/10),big=v%10===0,mid=v%5===0;s+=`<line x1="${px}" y1="${TY+24}" x2="${px}" y2="${TY+24+(big?14:mid?9:5)}" stroke="var(--muted)" stroke-width="${big?1.4:.8}"/>`;if(big&&!hide)s+=`<text x="${px}" y="${TY+60}" text-anchor="middle" font-size="16" style="fill:var(--muted)">${v/10} m</text>`}
@@ -603,12 +610,16 @@ function drawLine(){
   $('lF1').textContent=sci(Math.abs(F1),2)+' N';$('lF2').textContent=sci(Math.abs(F2),2)+' N';
   $('lFn').textContent=eq?'0 N':sci(Math.abs(net),2)+' N '+(net>0?'→':'←');
   const st=$('lStatus');
-  if(eq)st.innerHTML='<b>Equilibrium.</b> The two pulls are equal and opposite, so the net force on q₃ is zero and it stays at rest.';
+  if(rel&&X.hit)st.innerHTML=X.hit==='edge'?`q₃ shot off to the ${dirTxt(X.v)} and left the picture. Untick "Release q₃" to put it back.`:`q₃ accelerated into ${X.hit} after ${fmt(X.t,1)} s. Untick "Release q₃" to put it back.`;
+  else if(rel&&Math.abs(X.v)>1e-4)st.innerHTML=`Released: q₃ is accelerating to the ${dirTxt(net)}. The closer it gets, the bigger the pull, so it speeds up faster and faster. Speed ${fmt(Math.abs(X.v),2)} m/s.`;
+  else if(rel&&eq)st.innerHTML=`<b>Released, and q₃ stays at rest</b> (${fmt(X.t,1)} s so far). The net force is zero, so there is no acceleration. If it were nudged even 1 cm, it would slide away: this balance is unstable.`;
+  else if(eq)st.innerHTML='<b>Equilibrium.</b> The two pulls are equal and opposite, so the net force on q₃ is zero and it stays at rest.';
   else if(x<0||x>LL)st.innerHTML=`Outside the two charges, both pull q₃ the same way (${dirTxt(net)}). The forces can never cancel here.`;
   else st.innerHTML=`The pull toward ${Math.abs(F1)>Math.abs(F2)?'q₁':'q₂'} is bigger, so q₃ would accelerate to the ${dirTxt(net)}. Move it ${net>0?'left':'right'}.`;
-  st.classList.toggle('wait',!eq);
+  st.classList.toggle('wait',!eq||(rel&&!!X.hit));
 }
-const setX3=x=>{X.x3=clampX(x);drawLine()};
+const setX3=x=>{if(lRel())$('relX').checked=false;X.x3=clampX(x);X.v=0;X.t=0;X.hit=null;drawLine()};
+$('relX').onchange=()=>{if(lRel()){X.x0=X.x3;X.v=0;X.t=0;X.hit=null}else{X.x3=X.x0;X.v=0;X.t=0;X.hit=null}drawLine()};
 document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>setX3(X.x3+ +b.dataset.n));
 $('hideX').onchange=drawLine;
 $('check').onclick=()=>{const v=parseFloat($('ans').value),o=$('ansOut');o.hidden=false;
@@ -620,7 +631,7 @@ $('ans').addEventListener('keydown',e=>{if(e.key==='Enter')$('check').click()});
 $('solBtn').onclick=()=>{const s=$('sol');s.hidden=!s.hidden;$('solBtn').textContent=s.hidden?'Show the solution':'Hide the solution'};
 {const tr=$('track');let drag=false;
  const toX=e=>{const p=tr.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(tr.getScreenCTM().inverse()).x};
- tr.addEventListener('pointerdown',e=>{drag=true;tr.setPointerCapture(e.pointerId);tr.style.cursor='grabbing';setX3(px2m(toX(e)))});
+ tr.addEventListener('pointerdown',e=>{e.preventDefault();drag=true;tr.setPointerCapture(e.pointerId);tr.style.cursor='grabbing';setX3(px2m(toX(e)))});
  tr.addEventListener('pointermove',e=>{if(drag)setX3(px2m(toX(e)))});
  const up=()=>{drag=false;tr.style.cursor=''};tr.addEventListener('pointerup',up);tr.addEventListener('pointercancel',up);}
 
