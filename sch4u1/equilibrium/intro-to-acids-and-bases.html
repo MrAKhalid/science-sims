@@ -127,6 +127,7 @@ details.how p{margin:5px 0}
 .lab2{display:grid;gap:14px;grid-template-columns:minmax(0,1.6fr) minmax(330px,1fr);align-items:start}
 @media (max-width:980px){.lab2{grid-template-columns:minmax(0,1fr)}}
 .dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:1200px){.dgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:640px){.dgrid{grid-template-columns:minmax(0,1fr)}}
 .dcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
 .dcard h3{margin:0 0 6px}
@@ -192,10 +193,9 @@ details.how p{margin:5px 0}
       <div class="bar" id="barB"></div>
     </section>
   </div>
-  <div class="card cj" id="cj"></div>
 </div>
 
-<div class="lab2" id="viewDis" hidden>
+<div id="viewDis" hidden>
   <section>
     <div class="bar" style="justify-content:flex-start;margin:0 0 10px">
       <button class="btn primary" id="disGo">▶ Add sugar to water</button>
@@ -204,22 +204,6 @@ details.how p{margin:5px 0}
     </div>
     <div class="dgrid" id="dgrid"></div>
   </section>
-  <aside class="card txt">
-    <span class="badge bl">Dissolving vs ionizing</span>
-    <h2>What does (aq) mean?</h2>
-    <p>We write a weak acid as <span class="f">HA(aq) ⇌ H⁺(aq) + A⁻(aq)</span>. If the HA on the left hasn't ionized, why is it labelled (aq)?</p>
-    <p>Predict for each substance: does it <b>dissolve</b>? Does it <b>ionize</b> (form ions)? Then add them to water one at a time.</p>
-    <div class="explain" id="disExplain" hidden>
-      <p><b>(aq) means dissolved:</b> each particle is surrounded by water molecules. It says nothing about whether the particle is an ion.</p>
-      <ul>
-        <li><b>Sugar</b> dissolves but never ionizes. C₁₂H₂₂O₁₁(aq) is an intact molecule in water.</li>
-        <li><b>NaCl</b> is already made of ions. They separate as it dissolves (<b>dissociation</b>).</li>
-        <li><b>HCl</b> is a molecule. It dissolves first, then reacts with water and <b>ionizes</b> completely.</li>
-        <li><b>Acetic acid</b> dissolves first too, but only a small fraction ionizes. The rest stays as intact, dissolved CH₃COOH(aq) molecules.</li>
-      </ul>
-      <p>So in <span class="f">HA(aq) ⇌ H⁺(aq) + A⁻(aq)</span>, the left side is the dissolved, un-ionized molecules. How much of the HA ionizes is what makes an acid <b>strong</b> or <b>weak</b>. The Strength tab shows how that changes conductivity.</p>
-    </div>
-  </aside>
 </div>
 
 <div class="lab2" id="viewStr" hidden>
@@ -332,7 +316,7 @@ const SC = {
     after:[{t:'Cl-', at:[400,260], ids:['cl'], lab:'Cl⁻'}, {t:'NH4+', at:[620,260], ids:['n','h','h2','h3','h4'], lab:'NH₄⁺'}],
     offA:[[-120,0],[120,0]], offS:[[0,0],[0,0]], xfer:{h:'h', from:'cl', to:'n'}, solidLabel:'NH₄Cl(s): white smoke' },
   arrNaOH: { kind:'dissoc', solvent:true, ionic:[['na','o']],
-    before:[{t:'Na+', at:[440,260], ids:['na'], lab:'NaOH(s)', labDx:50}, {t:'OH-', at:[530,260], ids:['o','h'], lab:''}],
+    before:[{t:'Na+', at:[440,260], ids:['na'], lab:'NaOH(s): the base', labDx:50}, {t:'OH-', at:[530,260], ids:['o','h'], lab:''}],
     after:[{t:'Na+', at:[390,260], ids:['na'], lab:'Na⁺(aq)'}, {t:'OH-', at:[590,260], ids:['o','h'], lab:'OH⁻(aq)'}],
     offS:[[-110,0],[110,0]] },
   arrNH3: { kind:'static', solvent:true, qmark:'n', cap:'no OH⁻ in NH₃',
@@ -353,11 +337,11 @@ const SC = {
     before:[{t:'H2O_d', at:[380,260], ids:['o','h','h1'], lab:'H₂O(l)'}, {t:'NH3', at:[640,260], ids:['n','h2','h3','h4'], lab:'NH₃(aq)'}],
     after:[{t:'OH-_d', at:[380,260], ids:['o','h1'], lab:'OH⁻(aq)'}, {t:'NH4+', at:[640,260], ids:['n','h','h2','h3','h4'], lab:'NH₄⁺(aq)'}],
     offA:[[-110,0],[110,0]], offS:[[-110,0],[110,0]], xfer:{h:'h', from:'o', to:'n'} },
-  blNaOH: { kind:'xfer',
-    before:[{t:'HF', at:[370,280], ids:['f','h'], lab:'HF(aq)'}, {t:'OH-_b', at:[630,280], ids:['o','h1'], lab:'OH⁻(aq)'}],
-    after:[{t:'F-', at:[370,280], ids:['f'], lab:'F⁻(aq)'}, {t:'H2O_p', at:[630,280], ids:['o','h','h1'], lab:'H₂O(l)'}],
-    offA:[[-110,0],[110,0]], offS:[[-110,0],[110,0]], xfer:{h:'h', from:'f', to:'o'},
-    extra:[{t:'Na+', at:[840,110], ids:['na'], lab:'Na⁺ (spectator)', drift:true}] },
+  blNaOH: { kind:'xfer', mirror:true,
+    before:[{t:'H2O_d', at:[380,270], ids:['w','h','hw'], lab:'H₂O(l)'}, {t:'OH-_b', at:[640,270], ids:['o','h1'], lab:'OH⁻(aq): the base'}],
+    after:[{t:'OH-_d', at:[380,270], ids:['w','hw'], lab:'OH⁻(aq)'}, {t:'H2O_p', at:[640,270], ids:['o','h','h1'], lab:'H₂O(l)'}],
+    offA:[[-110,0],[110,0]], offS:[[-110,0],[110,0]], xfer:{h:'h', from:'w', to:'o'},
+    extra:[{t:'Na+', at:[500,370], ids:['na'], lab:'Na⁺ (spectator)'}] },
   blHCO3b: { kind:'xfer', mirror:true,
     before:[{t:'H2O_d', at:[370,270], ids:['o','h','h1'], lab:'H₂O(l)'}, {t:'HCO3-_b', at:[630,270], ids:['ob','c','oa','oc','hc'], lab:'HCO₃⁻(aq)'}],
     after:[{t:'OH-_d', at:[370,270], ids:['o','h1'], lab:'OH⁻(aq)'}, {t:'H2CO3', at:[630,270], ids:['ob','h','c','oa','oc','hc'], lab:'H₂CO₃(aq)'}],
@@ -391,7 +375,7 @@ const STEPS = {
   bases: [
     { id:'b1', short:'NaOH', title:'NaOH',
       arr:{ scene:'arrNaOH', eq:[['NaOH(s)'], '→', ['Na⁺(aq)'], '+', ['OH⁻(aq)']] },
-      bl:{ scene:'blNaOH', eq:[['HF(aq)'], '+', ['OH⁻(aq)'], '→', ['H₂O(l)'], '+', ['F⁻(aq)']] },
+      bl:{ scene:'blNaOH', eq:[['OH⁻(aq)'], '+', ['H₂O(l)'], '⇌', ['H₂O(l)'], '+', ['OH⁻(aq)']] },
       cj:{ sp:['HF','OH⁻','H₂O','F⁻'], arrow:'→', pairs:[[0,3],[1,2]], lab:['A','B','CA','CB'] } },
     { id:'b2', short:'NH₃', title:'NH₃ in water',
       arr:{ scene:'arrNH3', eq:[['NH₃(aq)'], '→', ['?', 'note']] },
@@ -650,7 +634,7 @@ function renderSteps(){
 /* ---------- conjugate builder ---------- */
 function cjState(s){ return st.cj[s.id] || (st.cj[s.id] = { pairs:[], lab:s.cj.sp.map(() => ''), sel:null, fb:null, checked:{} }); }
 function renderCj(){
-  const s = step(), box = $('#cj');
+  const s = step(), box = $('#cj'); if (!box) return;
   const c = cjState(s), ready = st.played, solved = st.done[s.id];
   const chips = s.cj.sp.map((f, i) => {
     const pi = c.pairs.findIndex(p => p.includes(i));
@@ -897,7 +881,6 @@ function disLabels(){
     card.querySelector('[data-rev]').disabled = rev;
   });
   const all = DIS.panels.every(x => x.rev);
-  $('#disExplain').hidden = !all;
   $('#disReveal').disabled = all;
   const nx = DIS.panels.find(x => x.t0 === null);
   $('#disGo').disabled = !nx;
