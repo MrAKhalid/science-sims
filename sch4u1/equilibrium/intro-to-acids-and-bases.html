@@ -1081,6 +1081,7 @@ function strDraw(now){
     g.beginPath(); g.moveTo(sx + 11, sy - 12); g.lineTo(zx - zr*.72, zy - zr*.69); g.moveTo(sx + 11, sy + 12); g.lineTo(zx - zr*.72, zy + zr*.69); g.stroke();
     g.save(); g.beginPath(); g.arc(zx, zy, zr, 0, 7); g.fillStyle = C.stage; g.fill(); g.clip();
     g.fillStyle = C.liquid; g.fillRect(zx - zr, zy - zr, zr*2, zr*2);
+    strSolvent(g, zx, zy, zr, tt, i);
     strMol(g, i, zx, zy, tt);
     g.restore();
     g.strokeStyle = C.accent; g.lineWidth = 3; g.beginPath(); g.arc(zx, zy, zr, 0, 7); g.stroke();
@@ -1091,6 +1092,18 @@ function strDraw(now){
     gtext(g, 'molecular view', zx, zy - zr - 14, 15, C.muted);
     gtext(g, legendOf(sb), zx, zy + zr + 22, 15, C.muted);
     if (!STR.on) gtext(g, 'power off', bx + 70, 40, 15, C.muted, 'left');
+  });
+}
+// faint drifting water molecules behind the zoomed view (same style as the other tabs' solvent)
+const STR_SOLV = Array.from({ length: 16 }, (_, k) => ({ x: Math.random(), y: Math.random(), vx: (Math.random() - .5) * .025, vy: (Math.random() - .5) * .02, a: Math.random() * 6.28, va: (Math.random() - .5) * .4 }));
+function strSolvent(g, zx, zy, zr, tt, i){
+  const span = zr * 2 + 40, wrap = v => ((v % 1) + 1) % 1;
+  g.strokeStyle = C.solv; g.fillStyle = C.solv; g.lineWidth = 3;
+  STR_SOLV.forEach((s, k) => {
+    const x = zx - zr - 20 + wrap(s.x + s.vx * tt + i * .37) * span, y = zy - zr - 20 + wrap(s.y + s.vy * tt + i * .21) * span, a = s.a + s.va * tt;
+    const h1 = add([x, y], rot(P(52, 19), a)), h2 = add([x, y], rot(P(128, 19), a));
+    [h1, h2].forEach(h => { g.beginPath(); g.moveTo(x, y); g.lineTo(h[0], h[1]); g.stroke(); g.beginPath(); g.arc(h[0], h[1], 4.5, 0, 7); g.fill(); });
+    g.beginPath(); g.arc(x, y, 7.5, 0, 7); g.fill();
   });
 }
 function legendOf(sb){
