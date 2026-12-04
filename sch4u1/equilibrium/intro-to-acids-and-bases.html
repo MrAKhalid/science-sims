@@ -973,7 +973,7 @@ $('#disReveal').onclick = () => { DIS.revealed = true; disLabels(); };
 /* ================= Strength: light bulb conductivity ================= */
 const SUB = {
   water:   { name:'Distilled water', f:'H₂O(l)', type:'water' },
-  sugar:   { name:'Sugar', f:'C₁₂H₂₂O₁₁(aq)', type:'sugar', word:'not ionized' },
+  sugar:   { name:'Sugar water', f:'C₁₂H₂₂O₁₁(aq)', type:'sugar', word:'not ionized' },
   NaCl:    { name:'NaCl', f:'NaCl(aq)', type:'SB', word:'ionic salt', a:'Na+', b:'Cl-', lam:[50,76] },
   HCl:     { name:'HCl', f:'HCl(aq)', type:'SA', word:'strong acid', mol:'HCl', a:'H3O+', b:'Cl-', lam:[350,76] },
   HNO3:    { name:'HNO₃', f:'HNO₃(aq)', type:'SA', word:'strong acid', mol:'HNO3', a:'H3O+', b:'NO3-', lam:[350,71] },
@@ -983,11 +983,12 @@ const SUB = {
   NH3:     { name:'NH₃', f:'NH₃(aq)', type:'WB', word:'weak base', K:1.8e-5, mol:'NH3', a:'NH4+', b:'OH-', lam:[73,199] },
 };
 const concOpts = k => k === 'CH3COOH' ? ['1.0', '0.83', '0.10', '0.010'] : ['1.0', '0.10', '0.010'];
-const concLabel = (k, c) => k === 'CH3COOH' && c === '0.83' ? '0.83 (vinegar)' : c;
+const concLabel = (k, c) => k === 'CH3COOH' && c === '0.83' ? '0.83 (store vinegar)' : k === 'CH3COOH' && c === '0.10' ? '0.10 (diluted vinegar)' : c;
 const PRESETS = [
-  { lab:'Diluted vinegar vs HCl (0.10 M each)', a:['HCl','0.10'], b:['CH3COOH','0.10'] },
-  { lab:'Store vinegar vs 0.010 M HCl', a:['HCl','0.010'], b:['CH3COOH','0.83'] },
-  { lab:'Sugar vs NaCl', a:['sugar','0.10'], b:['NaCl','0.10'] },
+  { lab:'Controls: water vs sugar water', a:['water','0.10'], b:['sugar','0.10'] },
+  { lab:'Control: sugar water vs NaCl', a:['sugar','0.10'], b:['NaCl','0.10'] },
+  { lab:'Setup A: 0.10 M HCl vs diluted vinegar', a:['HCl','0.10'], b:['CH3COOH','0.10'] },
+  { lab:'Setup B: 0.010 M HCl vs store vinegar', a:['HCl','0.010'], b:['CH3COOH','0.83'] },
 ];
 const STR = { on:false, seen:false, side:[{ k:'HCl', c:'0.10' }, { k:'CH3COOH', c:'0.10' }], parts:[[], []] };
 function alphaOf(sb, c){
@@ -1009,6 +1010,7 @@ function strOptions(){
     $('#sel' + L2).innerHTML = Object.entries(SUB).map(([k, v]) => `<option value="${k}" ${STR.side[i].k === k ? 'selected' : ''}>${v.name}${v.word ? ' (' + v.word + ')' : ''}</option>`).join('');
     $('#c' + L2).innerHTML = concOpts(STR.side[i].k).map(c => `<option value="${c}" ${STR.side[i].c === c ? 'selected' : ''}>${concLabel(STR.side[i].k, c)} M</option>`).join('');
     $('#sel' + L2).onchange = e => { STR.side[i].k = e.target.value; if (!concOpts(e.target.value).includes(STR.side[i].c)) STR.side[i].c = '0.10'; if (!STR.on) STR.seen = false; strParts(i); strOptions(); strSide(); };
+    $('#c' + L2).disabled = ['water', 'sugar'].includes(STR.side[i].k);
     $('#c' + L2).onchange = e => { STR.side[i].c = e.target.value; if (!STR.on) STR.seen = false; strParts(i); strSide(); };
   });
   $('#presets').innerHTML = 'Try: ' + PRESETS.map((p, i) => `<button class="btn" data-i="${i}">${p.lab}</button>`).join('');
@@ -1029,13 +1031,14 @@ function strParts(i){
 function strSide(){
   $('#pwrBtn').textContent = STR.on ? '⏻ Turn power off' : '⏻ Turn power on';
   $('#pwrBtn').classList.toggle('primary', !STR.on);
-  const same = STR.side[0].c === STR.side[1].c;
-  $('#strPredict').innerHTML = `<b>Predict:</b> ${same ? 'both beakers hold the same concentration.' : 'the beakers hold different concentrations.'} Which bulb will be brighter, and why? Then turn the power on.`;
+  const same = STR.side[0].c === STR.side[1].c, ctrl = STR.side.some(x => ['water', 'sugar', 'NaCl'].includes(x.k));
+  $('#strPredict').innerHTML = ctrl ? `<b>Predict:</b> will each bulb light? Why? Then turn the power on.`
+    : `<b>Predict:</b> ${same ? 'both beakers hold the same concentration of acid.' : 'the beakers hold different concentrations.'} Which bulb will be brighter, and why? Then turn the power on.`;
   const fmt = al => al > .995 ? '≈100%' : al < 1e-6 ? '≈0%' : (al*100 < 1 ? (al*100).toFixed(2) : (al*100).toPrecision(2)) + '%';
   if (!STR.seen){ $('#bars').innerHTML = '<p class="nocj">Turn the power on to see the graph.</p>'; $('#strExplain').hidden = true; return; }
   $('#bars').innerHTML = STR.side.map((s, i) => {
     const sb = SUB[s.k], c = +s.c, b = bulbOf(sb, c), w = sb.type === 'water' || sb.type === 'sugar' ? 0 : Math.max(.6, b.al * 100);
-    const lbl = sb.type === 'water' ? 'Distilled water' : `${s.c} M ${toHTML(sb.f)}`;
+    const lbl = sb.type === 'water' ? 'Distilled water' : sb.type === 'sugar' ? 'Sugar water' : `${s.c} M ${toHTML(sb.f)}`;
     if (sb.type === 'sugar') return `<div class="brow"><div class="bl"><span>${'AB'[i]}: ${lbl}</span><span class="pct">0% ionized</span></div><div class="btrack"><div class="bfill" style="width:0"></div></div><div class="reads">Dissolved, but no ions at all · bulb dark</div></div>`;
     return `<div class="brow"><div class="bl"><span>${'AB'[i]}: ${lbl}</span><span class="pct">${fmt(b.al)} ionized</span></div>
       <div class="btrack"><div class="bfill" style="width:${w}%"></div></div>
@@ -1043,10 +1046,11 @@ function strSide(){
   }).join('') + `<div class="bkey"><span><i style="background:var(--accent)"></i>ionized</span><span><i style="background:repeating-linear-gradient(135deg,var(--surface-2) 0 4px,transparent 4px 7px);border:1px solid var(--line)"></i>still intact molecules (aq)</span></div>`;
   $('#strExplain').hidden = false;
   $('#strExplain').innerHTML = STR.side.map((s, i) => `<p><b>${'AB'[i]}:</b> ${describe(SUB[s.k], +s.c)}</p>`).join('') +
-    (same ? `<p>Both beakers are fully aqueous and hold the same concentration. The difference is <b>strength</b>: the fraction that ionizes. Strength is not the same as concentration. Try 1.0 M CH₃COOH against 0.010 M HCl.</p>`
-          : `<p>The concentrations differ, so compare carefully: a concentrated weak acid can conduct about as well as a dilute strong one. Strength is the <b>fraction</b> that ionizes, not how much acid is in the beaker.</p>`);
+    (ctrl ? `<p>Only ions carry charge through the solution. Dissolved molecules like sugar don't conduct; ions do, whatever they come from.</p>`
+     : same ? `<p>Both beakers are fully aqueous and hold the same concentration. The difference is <b>strength</b>: the fraction that ionizes. Now try Setup B: store vinegar against 0.010 M HCl.</p>`
+          : `<p>The concentrations differ. Conductivity depends on the concentration of <b>ions</b>, not of acid, so a concentrated weak acid can have fewer ions than a dilute strong one. Strong/weak is the <b>fraction</b> that ionizes; concentrated/dilute is how much acid is in each litre. They are independent.</p>`);
 }
-function fmtM(x){ if (x >= .095) return x.toFixed(2) + ' M'; const e = Math.floor(Math.log10(x)), m = x / Math.pow(10, e); return m.toFixed(1) + '×10' + String(e).replace('-', '⁻').replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]) + ' M'; }
+function fmtM(x){ if (x >= .0095) return x.toPrecision(2) + ' M'; const e = Math.floor(Math.log10(x)), m = x / Math.pow(10, e); return m.toFixed(1) + '×10' + String(e).replace('-', '⁻').replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]) + ' M'; }
 function fmtIon(k){ return { 'H3O+':'H₃O⁺', 'Cl-':'Cl⁻', 'NO3-':'NO₃⁻', 'CH3COO-':'CH₃COO⁻', 'F-':'F⁻', 'Na+':'Na⁺', 'OH-':'OH⁻', 'NH4+':'NH₄⁺' }[k] || k; }
 function describe(sb, c){
   const al = alphaOf(sb, c), pct = (al*100).toPrecision(2);
@@ -1099,7 +1103,8 @@ function strDraw(now){
     g.restore();
     g.strokeStyle = C.accent; g.lineWidth = 3; g.beginPath(); g.arc(zx, zy, zr, 0, 7); g.stroke();
     // labels
-    const lbl = sb.type === 'water' ? 'distilled water' : `${s.c} M ${sb.f}${s.k === 'CH3COOH' && s.c === '0.83' ? ' (vinegar)' : ''}`;
+    const lbl = sb.type === 'water' ? 'distilled water' : sb.type === 'sugar' ? 'sugar water' : `${s.c} M ${sb.f}${s.k === 'CH3COOH' && s.c === '0.83' ? ' (vinegar)' : ''}`;
+    // (diluted vinegar: 12 mL of 5% vinegar made up to 100 mL ≈ 0.10 M)
     gtext(g, lbl, (x0 + x1) / 2, 548, 21, C.ink, 'center', 1, true, 600);
     gtext(g, 'molecular view', zx, zy - zr - 14, 15, C.muted);
     gtext(g, legendOf(sb), zx, zy + zr + 22, 15, C.muted);
