@@ -148,6 +148,14 @@ details.how p{margin:5px 0}
 .brow .bl .pct{font-family:var(--font-mono)}
 .btrack{position:relative;height:30px;border-radius:7px;background:repeating-linear-gradient(135deg,var(--surface-2) 0 8px,transparent 8px 14px);border:1.5px solid var(--line);overflow:hidden}
 .bfill{position:absolute;left:0;top:0;bottom:0;background:var(--accent);transition:width .8s ease}
+.vchart{display:grid;grid-template-columns:44px 1fr 1fr;gap:14px;height:min(52vh,420px);padding-top:30px;position:relative}
+.vaxis{position:relative;font-size:13px;color:var(--muted);font-family:var(--font-mono)}
+.vaxis span{position:absolute;right:4px;transform:translateY(50%)}
+.vcol{position:relative;display:flex;flex-direction:column;justify-content:flex-end}
+.vtrack{position:relative;height:100%;border-radius:8px 8px 0 0;background:repeating-linear-gradient(135deg,var(--surface-2) 0 8px,transparent 8px 14px);border:1.5px solid var(--line);border-bottom-width:2.5px;overflow:hidden}
+.vfill{position:absolute;left:0;right:0;bottom:0;background:var(--accent);transition:height .8s ease}
+.vpct{position:absolute;top:-28px;left:0;right:0;text-align:center;font-family:var(--font-mono);font-weight:700;font-size:17px}
+.vlabs{display:grid;grid-template-columns:44px 1fr 1fr;gap:14px;margin-top:6px;font-size:14px;text-align:center;line-height:1.3}
 .bkey{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;color:var(--muted);margin-top:8px}
 .bkey i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
 .reads{font-size:14px;color:var(--muted);margin-top:3px}
@@ -217,13 +225,6 @@ details.how p{margin:5px 0}
     <canvas id="str" width="1000" height="600" aria-label="Light bulb conductivity testers with molecular views"></canvas>
   </section>
   <aside class="right">
-    <div class="card txt">
-      <span class="badge bl">Strength of acids and bases</span>
-      <h2>The light bulb test</h2>
-      <p>The bulb only lights if the solution conducts, and it conducts only if it contains <b>ions</b>. More ions → brighter bulb.</p>
-      <p id="strPredict"><b>Predict:</b> both beakers hold the same concentration of acid. Which bulb will be brighter, and why? Then turn the power on.</p>
-      <div class="explain" id="strExplain" hidden></div>
-    </div>
     <div class="card">
       <h3>Extent of ionization</h3>
       <div id="bars"><p class="nocj">Turn the power on to see the graph.</p></div>
@@ -914,8 +915,9 @@ function disDraw(now){
       let ion = 0;
       if (q.ionAt !== undefined && t >= 0) ion = clamp((t - q.ionAt) / 1.4);
       if (q.next !== undefined && t >= 0){
-        if (t > q.next + 4.2) q.next += 4.2 + 22 + Math.random() * 18;
-        const e = t - q.next; ion = e < 0 ? 0 : e < 1 ? e : e < 3.2 ? 1 : clamp(4.2 - e);
+        // the 3 molecules take turns: one is ionized for ~6 s, then a short pause, then the next one
+        if (t > q.next + DIS_ION) q.next += 3 * (DIS_ION + DIS_GAP);
+        const e = t - q.next; ion = e < 0 ? 0 : e < 1 ? e : e < DIS_ION - 1 ? 1 : clamp(DIS_ION - e);
       }
       if (q.ion && ion > 0){
         const dir = q.ang, hp = rot(T[q.tpl].atoms[1][1], dir * Math.PI / 180);
@@ -938,9 +940,12 @@ function disDraw(now){
     if (t < 0) gtext(g, p.kind === 'strong' ? 'gas' : p.kind === 'weak' ? 'liquid' : 'solid', p.kind === 'strong' ? DW - 12 : 150, p.kind === 'strong' ? 16 : DH - 18, 15, C.muted, p.kind === 'strong' ? 'right' : 'center');
   });
 }
+const DIS_ION = 6.5, DIS_GAP = 0.3;   // acetic acid: seconds each ionization lasts, pause before the next
 function disAdd(i){
   const pn = DIS.panels[i]; if (!pn || pn.t0 !== null) return;
-  pn.t0 = performance.now(); pn.parts.forEach((q, k) => { if (q.next !== undefined) q.next = 7 + k*5 + Math.random()*4; });
+  pn.t0 = performance.now();
+  const order = [0, 1, 2].sort(() => Math.random() - .5);
+  pn.parts.forEach((q, k) => { if (q.next !== undefined) q.next = 4 + order[k] * (DIS_ION + DIS_GAP); });
   disLabels();
 }
 $('#disGo').onclick = () => disAdd(DIS.panels.findIndex(x => x.t0 === null));
@@ -995,6 +1000,7 @@ function strOptions(){
     STR.side = [{ k:p.a[0], c:p.a[1] }, { k:p.b[0], c:p.b[1] }]; STR.on = false; STR.seen = false; strParts(0); strParts(1); strOptions(); strSide(); });
   $('#pwrBtn').onclick = () => { STR.on = !STR.on; if (STR.on) STR.seen = true; strSide(); };
 }
+const STR_ION = 6;   // seconds each weak-electrolyte ionization lasts
 function strParts(i){
   const sb = SUB[STR.side[i].k], c = +STR.side[i].c, list = [];
   const ring = (n, r, a0 = -90) => Array.from({ length: n }, (_, k) => P(a0 + k * 360 / n, r));
@@ -1004,30 +1010,27 @@ function strParts(i){
   else if (sb.type === 'sugar') [[-48, -22], [46, 30]].forEach(p => list.push(mk('sugar', p, { s:.24 })));
   else if (sb.type === 'SA' || sb.type === 'SB') ring(6, 70).forEach((p, k) => list.push(mk(k % 2 ? sb.b : sb.a, p)));
   else { const al = alphaOf(sb, c), now = performance.now()/1000;
-    [[-30, -68], [-30, 2], [-30, 72]].forEach((p, k) => list.push(mk(sb.mol, p, { weak:true, al, ang: 0, next: now + 2 + k * 5 }))); }
+    const gap = Math.min(2, Math.max(.3, .015 / al));   // weaker → slightly longer pause between ionizations
+    const order = [0, 1, 2].sort(() => Math.random() - .5);
+    [[-30, -68], [-30, 2], [-30, 72]].forEach((p, k) => list.push(mk(sb.mol, p, { weak:true, al, gap, ang: 0, next: now + 1 + order[k] * (STR_ION + gap) }))); }
   STR.parts[i] = list;
 }
 function strSide(){
   $('#pwrBtn').textContent = STR.on ? '⏻ Turn power off' : '⏻ Turn power on';
   $('#pwrBtn').classList.toggle('primary', !STR.on);
   const same = STR.side[0].c === STR.side[1].c, ctrl = STR.side.some(x => ['water', 'sugar', 'NaCl'].includes(x.k));
-  $('#strPredict').innerHTML = ctrl ? `<b>Predict:</b> will each bulb light? Why? Then turn the power on.`
-    : `<b>Predict:</b> ${same ? 'both beakers hold the same concentration of acid.' : 'the beakers hold different concentrations.'} Which bulb will be brighter, and why? Then turn the power on.`;
   const fmt = al => al > .995 ? '≈100%' : al < 1e-6 ? '≈0%' : (al*100 < 1 ? (al*100).toFixed(2) : (al*100).toPrecision(2)) + '%';
-  if (!STR.seen){ $('#bars').innerHTML = '<p class="nocj">Turn the power on to see the graph.</p>'; $('#strExplain').hidden = true; return; }
-  $('#bars').innerHTML = STR.side.map((s, i) => {
-    const sb = SUB[s.k], c = +s.c, b = bulbOf(sb, c), w = sb.type === 'water' || sb.type === 'sugar' ? 0 : Math.max(.6, b.al * 100);
-    const lbl = sb.type === 'water' ? 'Distilled water' : sb.type === 'sugar' ? 'Sugar water' : `${s.c} M ${toHTML(sb.f)}`;
-    if (sb.type === 'sugar') return `<div class="brow"><div class="bl"><span>${'AB'[i]}: ${lbl}</span><span class="pct">0% ionized</span></div><div class="btrack"><div class="bfill" style="width:0"></div></div><div class="reads">Dissolved, but no ions at all · bulb dark</div></div>`;
-    return `<div class="brow"><div class="bl"><span>${'AB'[i]}: ${lbl}</span><span class="pct">${fmt(b.al)} ionized</span></div>
-      <div class="btrack"><div class="bfill" style="width:${w}%"></div></div>
-      <div class="reads">${sb.type === 'water' ? 'Only about 2 in every billion water molecules are ionized.' : `Ions: ${toHTML(fmtM(b.al*c))} each of ${toHTML(T[sb.a] ? fmtIon(sb.a) : '')} and ${toHTML(fmtIon(sb.b))} · bulb at ${Math.round(b.P)}% power`}</div></div>`;
-  }).join('') + `<div class="bkey"><span><i style="background:var(--accent)"></i>ionized</span><span><i style="background:repeating-linear-gradient(135deg,var(--surface-2) 0 4px,transparent 4px 7px);border:1px solid var(--line)"></i>still intact molecules (aq)</span></div>`;
-  $('#strExplain').hidden = false;
-  $('#strExplain').innerHTML = STR.side.map((s, i) => `<p><b>${'AB'[i]}:</b> ${describe(SUB[s.k], +s.c)}</p>`).join('') +
-    (ctrl ? `<p>Only ions carry charge through the solution. Dissolved molecules like sugar don't conduct; ions do, whatever they come from.</p>`
-     : same ? `<p>Both beakers are fully aqueous and hold the same concentration. The difference is <b>strength</b>: the fraction that ionizes. Now try Setup B: store vinegar against 0.010 M HCl.</p>`
-          : `<p>The concentrations differ. Conductivity depends on the concentration of <b>ions</b>, not of acid, so a concentrated weak acid can have fewer ions than a dilute strong one. Strong/weak is the <b>fraction</b> that ionizes; concentrated/dilute is how much acid is in each litre. They are independent.</p>`);
+  if (!STR.seen){ $('#bars').innerHTML = '<p class="nocj">Turn the power on to see the graph.</p>'; return; }
+  $('#bars').innerHTML = `<div class="vchart"><div class="vaxis">${[100, 75, 50, 25, 0].map(v => `<span style="bottom:${v}%">${v}%</span>`).join('')}</div>` +
+    STR.side.map((s, i) => {
+      const sb = SUB[s.k], c = +s.c, b = bulbOf(sb, c), none = sb.type === 'water' || sb.type === 'sugar';
+      const h = none ? 0 : Math.max(.8, b.al * 100), pct = sb.type === 'sugar' ? '0%' : fmt(b.al);
+      return `<div class="vcol"><div class="vpct">${pct}</div><div class="vtrack"><div class="vfill" style="height:${h}%"></div></div></div>`;
+    }).join('') + `</div><div class="vlabs"><span></span>` +
+    STR.side.map((s, i) => {
+      const sb = SUB[s.k], lbl = sb.type === 'water' ? 'Distilled water' : sb.type === 'sugar' ? 'Sugar water' : `${s.c} M ${toHTML(sb.f)}`;
+      return `<span><b>${'AB'[i]}</b>: ${lbl}</span>`;
+    }).join('') + `</div><div class="bkey"><span><i style="background:var(--accent)"></i>ionized</span><span><i style="background:repeating-linear-gradient(135deg,var(--surface-2) 0 4px,transparent 4px 7px);border:1px solid var(--line)"></i>still intact molecules (aq)</span></div>`;
 }
 function fmtM(x){ if (x >= .0095) return x.toPrecision(2) + ' M'; const e = Math.floor(Math.log10(x)), m = x / Math.pow(10, e); return m.toFixed(1) + '×10' + String(e).replace('-', '⁻').replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]) + ' M'; }
 function fmtIon(k){ return { 'H3O+':'H₃O⁺', 'Cl-':'Cl⁻', 'NO3-':'NO₃⁻', 'CH3COO-':'CH₃COO⁻', 'F-':'F⁻', 'Na+':'Na⁺', 'OH-':'OH⁻', 'NH4+':'NH₄⁺' }[k] || k; }
@@ -1078,6 +1081,7 @@ function strDraw(now){
     g.beginPath(); g.moveTo(sx + 11, sy - 12); g.lineTo(zx - zr*.72, zy - zr*.69); g.moveTo(sx + 11, sy + 12); g.lineTo(zx - zr*.72, zy + zr*.69); g.stroke();
     g.save(); g.beginPath(); g.arc(zx, zy, zr, 0, 7); g.fillStyle = C.stage; g.fill(); g.clip();
     g.fillStyle = C.liquid; g.fillRect(zx - zr, zy - zr, zr*2, zr*2);
+    strSolvent(g, zx, zy, zr, tt, i);
     strMol(g, i, zx, zy, tt);
     g.restore();
     g.strokeStyle = C.accent; g.lineWidth = 3; g.beginPath(); g.arc(zx, zy, zr, 0, 7); g.stroke();
@@ -1088,6 +1092,18 @@ function strDraw(now){
     gtext(g, 'molecular view', zx, zy - zr - 14, 15, C.muted);
     gtext(g, legendOf(sb), zx, zy + zr + 22, 15, C.muted);
     if (!STR.on) gtext(g, 'power off', bx + 70, 40, 15, C.muted, 'left');
+  });
+}
+// faint drifting water molecules behind the zoomed view (same style as the other tabs' solvent)
+const STR_SOLV = Array.from({ length: 16 }, (_, k) => ({ x: Math.random(), y: Math.random(), vx: (Math.random() - .5) * .025, vy: (Math.random() - .5) * .02, a: Math.random() * 6.28, va: (Math.random() - .5) * .4 }));
+function strSolvent(g, zx, zy, zr, tt, i){
+  const span = zr * 2 + 40, wrap = v => ((v % 1) + 1) % 1;
+  g.strokeStyle = C.solv; g.fillStyle = C.solv; g.lineWidth = 3;
+  STR_SOLV.forEach((s, k) => {
+    const x = zx - zr - 20 + wrap(s.x + s.vx * tt + i * .37) * span, y = zy - zr - 20 + wrap(s.y + s.vy * tt + i * .21) * span, a = s.a + s.va * tt;
+    const h1 = add([x, y], rot(P(52, 19), a)), h2 = add([x, y], rot(P(128, 19), a));
+    [h1, h2].forEach(h => { g.beginPath(); g.moveTo(x, y); g.lineTo(h[0], h[1]); g.stroke(); g.beginPath(); g.arc(h[0], h[1], 4.5, 0, 7); g.fill(); });
+    g.beginPath(); g.arc(x, y, 7.5, 0, 7); g.fill();
   });
 }
 function legendOf(sb){
@@ -1104,10 +1120,9 @@ function strMol(g, i, zx, zy, tt){
     const x = zx + q.x + 3*Math.sin(tt*.5 + q.ph), y = zy + q.y + 3*Math.cos(tt*.45 + q.ph), ang = q.ang + 6*Math.sin(tt*.3 + q.ph);
     if (!q.weak){ molAt(g, q.tpl, x, y, q.s, ang); continue; }
     // weak: now and then one molecule ionizes for a few seconds, then the ions recombine
-    if (tt > q.next + 4){ const gap = Math.min(40, Math.max(4, .3 / q.al)); q.next = tt + gap * (.6 + .8*Math.random());
-      // only one molecule ionized at a time, so the event is easy to follow
-      list.forEach(o => { if (o !== q && Math.abs(o.next - q.next) < 5) q.next = o.next + 5; }); }
-    const e = tt - q.next, k = e < 0 ? 0 : e < .8 ? e/.8 : e < 3.2 ? 1 : clamp((4 - e)/.8);
+    // the molecules take turns: one ionized at a time, so there is almost always an ion pair to follow
+    if (tt > q.next + STR_ION) q.next += Math.max(1, Math.ceil((tt - q.next) / (3 * (STR_ION + q.gap)))) * 3 * (STR_ION + q.gap);
+    const e = tt - q.next, k = e < 0 ? 0 : e < .8 ? e/.8 : e < STR_ION - .8 ? 1 : clamp((STR_ION - e)/.8);
     if (k <= 0){ molAt(g, q.tpl, x, y, q.s, ang); continue; }
     const acid = sb.type === 'WA', main = acid ? sb.b : 'NH4+', other = acid ? 'H3O+' : 'OH-';
     const [ux, uy] = P(q.ang, 1), dd = 26 + 18*k;
