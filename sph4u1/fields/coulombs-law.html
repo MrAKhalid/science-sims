@@ -90,8 +90,11 @@ header.band{padding-top:12px}
 #hdr{grid-template-columns:auto minmax(0,1fr) auto;align-items:end;border-bottom:2px solid var(--ink)}
 #hdr h1{font-size:30px;margin:0 0 8px;white-space:nowrap}
 #hdr>.lede{display:none}
-#hdr>.tabs{grid-column:2;grid-row:1;margin:0;border-bottom:none;justify-content:center}
-#hdr #fs{grid-column:3;grid-row:1;margin-bottom:6px}
+#hdr>.tabs{grid-column:1/-1;grid-row:2;margin:0;border-bottom:none;justify-content:flex-start;flex-wrap:nowrap}
+#hdr>.tabs button{font-size:14.5px;padding:6px 12px;min-height:38px;white-space:nowrap}
+#hdr h1{margin:0 0 4px!important}
+#hdr #fs{grid-column:3;grid-row:1;margin-bottom:6px;align-self:center}
+#hdr h1{grid-column:1;grid-row:1}
 .tabs button[aria-selected=true]{border-bottom:2px solid var(--bg);margin-bottom:-2px}
 .stage{height:calc(100svh - var(--hdr,80px) - 24px);min-height:540px}
 .stage>.grid{height:100%;grid-template-columns:minmax(0,1fr) minmax(380px,1fr);gap:12px}
@@ -108,7 +111,7 @@ header.band{padding-top:12px}
 .stage2{height:calc(100svh - var(--hdr,80px) - 24px);min-height:500px;grid-template-columns:minmax(0,1.5fr) minmax(340px,1fr)}
 .stage2>.left{display:flex;flex-direction:column;gap:12px;min-height:0}
 .stage2>.left>.card{display:flex;flex-direction:column;min-height:0;flex:1 1 0}
-.stage2 #track,.stage2 #tri{flex:1 1 0;min-height:0;height:100%}
+.stage2 #track,.stage2 #tri,.stage2 #bsvg{flex:1 1 0;min-height:0;height:100%}
 .stage2>.tint{overflow:auto}
 .stage2 .btn{min-height:38px;padding:6px 11px;font-size:14px}
 }
@@ -125,6 +128,7 @@ header.band{padding-top:12px}
     <button role="tab" aria-selected="true" data-t="balance">1. Coulomb's torsion balance</button>
     <button role="tab" aria-selected="false" data-t="example1">2. Example 1: Charges in a line</button>
     <button role="tab" aria-selected="false" data-t="twod">3. Coulomb's Law in Two Dimensions</button>
+    <button role="tab" aria-selected="false" data-t="balloons">4. How many electrons were transferred?</button>
   </div>
 </header>
 
@@ -326,6 +330,52 @@ header.band{padding-top:12px}
     </div>
   </div>
 </section>
+<!-- ===================== TAB 4 ===================== -->
+<section id="balloons" class="band" hidden>
+  <div class="grid stage2">
+    <div class="left">
+      <div class="card">
+        <div class="controls" style="margin:0 0 4px;gap:12px">
+          <button class="btn go" id="rub">Rub with cat fur</button>
+          <button class="btn" id="bReset">Discharge</button>
+          <label class="chk"><input type="checkbox" id="bMeas" checked> Show measurements</label>
+          <label class="chk"><input type="checkbox" id="bFBD"> Show forces on the right balloon</label>
+        </div>
+        <svg id="bsvg" viewBox="0 0 760 560" role="img" aria-label="Two balloons hanging from strings from the same point, with a piece of cat fur"></svg>
+      </div>
+      <div class="status" id="bStatus"></div>
+    </div>
+    <div class="card tint">
+      <h2 style="margin-bottom:6px">How many electrons were transferred?</h2>
+      <p>Two identical balloons hang from the same point. Each is rubbed with cat fur, and they push apart until they hang at rest.</p>
+      <p class="math" style="line-height:1.7;margin-bottom:8px">Mass of each balloon: m = 3.24 g<br>Length of each string: L = 1.41 m (to the centre of the balloon)<br>Distance between the balloons, centre to centre: r = 34 cm<br>Mass of the string: negligible</p>
+      <p>Both balloons were rubbed the same way, so they have the same charge: q₁ = q₂.</p>
+      <p>How many electrons were transferred to each balloon? (e = 1.60 × 10⁻¹⁹ C)</p>
+      <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin:10px 0">
+        <label class="f" for="ans4" style="flex:1 1 10em">Your answer: number of electrons<input id="ans4" type="text" inputmode="decimal" placeholder="e.g. 2.5e12" class="inp"></label>
+        <button class="btn go" id="check4">Check</button>
+      </div>
+      <p class="cap" style="margin:-4px 0 8px">Type 2.5e12 for 2.5 × 10¹².</p>
+      <div class="status" id="ans4Out" hidden></div>
+      <div class="controls" style="margin-top:10px"><button class="btn" id="sol4Btn">Show the solution</button></div>
+      <div id="sol4" class="math" hidden style="margin-top:10px">
+        <p style="margin:0 0 6px"><b>1. Find the angle.</b> Each balloon is half the gap, 0.17 m, out from the centre line:</p>
+        sin θ = 0.17 / 1.41 &nbsp;→&nbsp; θ = 6.9°
+        <p style="margin:8px 0 6px"><b>2. Balance the forces on one balloon.</b> It is at rest, so the string's tension T balances gravity and the electric force:</p>
+        T cos θ = mg &nbsp;and&nbsp; T sin θ = F<sub>e</sub><br>
+        F<sub>e</sub> = mg tan θ = (3.24 × 10⁻³)(9.81) tan 6.9°<br>
+        F<sub>e</sub> = 3.86 × 10⁻³ N
+        <p style="margin:8px 0 6px"><b>3. Coulomb's law gives the charge.</b> Both balloons have the same charge q:</p>
+        F<sub>e</sub> = kq² / r² &nbsp;→&nbsp; q = r√(F<sub>e</sub> / k)<br>
+        q = 0.34 √(3.86 × 10⁻³ / 8.99 × 10⁹) = 2.23 × 10⁻⁷ C
+        <p style="margin:8px 0 6px"><b>4. Count the electrons.</b></p>
+        N = q / e = 2.23 × 10⁻⁷ / 1.60 × 10⁻¹⁹<br>
+        <span class="big">N = 1.4 × 10¹² electrons</span>
+        <p class="cap">The fur gives electrons to each balloon, so the balloons become negative and the fur becomes positive.</p>
+      </div>
+    </div>
+  </div>
+</section>
 </main>
 
 <script>
@@ -338,9 +388,9 @@ const sci=(x,d=2)=>{if(!isFinite(x)||x===0)return '0';let e=Math.floor(Math.log1
 
 /* ---------- tabs ---------- */
 const tabs=[...document.querySelectorAll('.tabs button')];
-function show(t){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$('balance').hidden=t!=='balance';$('example1').hidden=t!=='example1';$('twod').hidden=t!=='twod';if(t==='example1')drawLine();if(t==='twod')drawTri()}
+function show(t){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$('balance').hidden=t!=='balance';$('example1').hidden=t!=='example1';$('twod').hidden=t!=='twod';$('balloons').hidden=t!=='balloons';if(t==='balloons')drawB();if(t==='example1')drawLine();if(t==='twod')drawTri()}
 tabs.forEach(b=>b.onclick=()=>{location.hash=b.dataset.t});
-function route(){show(['#example1','#twod'].includes(location.hash)?location.hash.slice(1):'balance')}
+function route(){show(['#example1','#twod','#balloons'].includes(location.hash)?location.hash.slice(1):'balance')}
 addEventListener('hashchange',route);
 
 /* ---------- balance physics ----------
@@ -516,6 +566,7 @@ function frame(now){
   S.flash.A=Math.max(0,S.flash.A-dt*1.2);S.flash.B=Math.max(0,S.flash.B-dt*1.2);
   if(!$('balance').hidden){drawApp();drawTop();readouts()}
   if(!$('twod').hidden&&$('cR').checked&&!T.done){tStep(dt);drawTri()}
+  if(!$('balloons').hidden&&B.phase!=='idle'){bStep(dt);drawB()}
   requestAnimationFrame(frame);
 }
 
@@ -626,6 +677,62 @@ $('check3').onclick=()=>{const raw=$('ans3').value.replace(/[×x]\s*10\^?/i,'e')
   const okM=Math.abs(v-good)/good<=0.03,okD=d==='down';o.classList.toggle('wait',!(okM&&okD));
   o.innerHTML=okM&&okD?`<b>Correct!</b> ΣF = ${sci(good,1)} N down.`:okM?'The size is right. Check the direction: which way do the sideways parts cancel, and which way do the other parts add?':d==='down'?'The direction is right, but not the size. Did you add only the vertical parts (2F sin θ)?':'Not quite. Find each force first, then add the x parts and the y parts separately.'};
 $('sol3Btn').onclick=()=>{const s=$('sol3');s.hidden=!s.hidden;$('sol3Btn').textContent=s.hidden?'Show the solution':'Hide the solution'};
+
+/* ===================== TAB 4: balloons ===================== */
+const BM=3.24e-3,BL=1.41,BG=9.81,BR=0.12,BE=1.60e-19;
+const BTH0=Math.asin(BR/BL); // touching
+const BQ=(()=>{const th=Math.asin(0.17/BL);return 0.34*Math.sqrt(BM*BG*Math.tan(th)/K)})();
+const B={th:BTH0,v:0,qa:0,qb:0,phase:'idle',pt:0};
+const BS=270,BPX=300,BPY=42,BW=Math.sqrt(BG/BL);
+function bStep(dt){
+  if(B.phase==='rubA'||B.phase==='rubB'){B.pt+=dt;const k=Math.min(1,B.pt/1.8);if(B.phase==='rubA')B.qa=BQ*k;else B.qb=BQ*k;
+    if(B.pt>=1.8){B.pt=0;B.phase=B.phase==='rubA'?'rubB':'free'}if(B.phase!=='free'){B.th=BTH0;B.v=0;return}}
+  const n=20,h=dt/n;for(let i=0;i<n;i++){const d=2*BL*Math.sin(B.th),Fe=K*B.qa*B.qb/(d*d);
+    const acc=(Fe*Math.cos(B.th)-BM*BG*Math.sin(B.th))/(BM*BL)-2*0.22*BW*B.v;B.v+=acc*h;B.th+=B.v*h;if(B.th<BTH0){B.th=BTH0;B.v=Math.max(0,B.v)}}
+}
+function balloon(cx,cy,q,lab){const r=BR*BS;let s=`<path d="M${cx-4} ${cy-r-2}L${cx+4} ${cy-r-2}L${cx} ${cy-r+6}Z" fill="#e0b800" stroke="var(--ink)" stroke-width="1"/><ellipse cx="${cx}" cy="${cy}" rx="${r*0.92}" ry="${r}" fill="#ffe14d" stroke="#b39500" stroke-width="2"/><ellipse cx="${cx-r*0.35}" cy="${cy-r*0.4}" rx="${r*0.18}" ry="${r*0.28}" fill="#fff" opacity=".55"/>`;
+  const n=Math.round(8*q/BQ);for(let i=0;i<n;i++){const a=i/8*2*Math.PI+0.3,rr=r*0.55;s+=`<text class="ns" x="${(cx+rr*Math.cos(a)).toFixed(1)}" y="${(cy+rr*Math.sin(a)+6).toFixed(1)}" text-anchor="middle" font-size="20" font-weight="700" style="fill:var(--neg)">−</text>`}
+  return s}
+function drawB(){
+  const th=B.th,meas=$('bMeas').checked,fbd=$('bFBD').checked;
+  const P=(sg,l)=>[BPX+sg*l*BS*Math.sin(th),BPY+l*BS*Math.cos(th)];
+  const [ax,ay]=P(-1,BL),[bx,by]=P(1,BL),[sa,sy]=P(-1,BL-BR),[sb]=P(1,BL-BR);
+  let s=`<rect x="${BPX-90}" y="${BPY-18}" width="180" height="12" fill="var(--lead)"/><line x1="${BPX-90}" y1="${BPY-6}" x2="${BPX+90}" y2="${BPY-6}" stroke="var(--ink)" stroke-width="1.5"/>`;
+  s+=`<line x1="${BPX}" y1="${BPY-6}" x2="${BPX}" y2="${BPY}" stroke="var(--ink)" stroke-width="2"/>`;
+  if(meas){s+=`<line x1="${BPX}" y1="${BPY}" x2="${BPX}" y2="${ay+10}" stroke="var(--lead)" stroke-width="1.5" stroke-dasharray="6 5"/>`;
+    if(th>BTH0+0.002){const r=60;s+=`<path d="M${BPX} ${BPY+r}A${r} ${r} 0 0 0 ${BPX+r*Math.sin(th)} ${BPY+r*Math.cos(th)}" fill="none" stroke="var(--muted)" stroke-width="1.5"/><text x="${BPX+14}" y="${BPY+r+22}" font-size="17" style="fill:var(--muted)">θ</text>`}}
+  s+=`<line x1="${BPX}" y1="${BPY}" x2="${sa}" y2="${sy}" stroke="var(--ink)" stroke-width="1.6"/><line x1="${BPX}" y1="${BPY}" x2="${sb}" y2="${sy}" stroke="var(--ink)" stroke-width="1.6"/>`;
+  if(meas){const lx=(BPX+ax)/2,ly=(BPY+ay)/2;s+=`<text x="${lx-14}" y="${ly}" text-anchor="end" font-size="17" style="fill:var(--muted)">L = 1.41 m</text><text x="${(BPX+bx)/2+14}" y="${ly}" font-size="17" style="fill:var(--muted)">L = 1.41 m</text>`}
+  s+=balloon(ax,ay,B.qa)+balloon(bx,by,B.qb);if(meas)s+=`<text x="${ax-BR*BS-10}" y="${ay+6}" text-anchor="end" font-size="16" style="fill:var(--muted)">m = 3.24 g</text><text x="${bx+BR*BS+10}" y="${by+6}" font-size="16" style="fill:var(--muted)">m = 3.24 g</text>`;
+  if(meas){const yy=ay;s+=`<line x1="${ax}" y1="${yy}" x2="${bx}" y2="${yy}" stroke="var(--muted)" stroke-width="1.5"/><circle cx="${ax}" cy="${yy}" r="3" fill="var(--muted)"/><circle cx="${bx}" cy="${yy}" r="3" fill="var(--muted)"/><text x="${BPX}" y="${yy+BR*BS+26}" text-anchor="middle" font-size="17" style="fill:var(--muted)">r = ${B.phase==='free'&&Math.abs(B.v)<0.003&&B.qb?'34 cm':fmt(2*BL*Math.sin(th)*100,0)+' cm'}</text>`}
+  if(fbd&&B.phase==='free'){const d=2*BL*Math.sin(th),Fe=K*B.qa*B.qb/(d*d),mg=BM*BG,sc=3200,Tm=Math.hypot(Fe,mg),ox=590,oy=170;
+    s+=`<rect x="${ox-110}" y="${oy-150}" width="250" height="290" rx="8" fill="var(--panel)" stroke="var(--rule)"/><text x="${ox-98}" y="${oy-126}" font-size="16" font-weight="600">Forces on the right balloon</text><line x1="${bx+BR*BS}" y1="${by}" x2="${ox-110}" y2="${oy+140}" stroke="var(--rule)" stroke-dasharray="4 4"/>`;
+    s+=arrow(ox,oy,ox,oy+mg*sc,'var(--ink)')+`<text x="${ox+8}" y="${oy+mg*sc-4}" font-size="18">F<tspan font-size="13" dy="4">g</tspan><tspan dy="-4"> = mg</tspan></text>`;
+    if(Fe>1e-6)s+=arrow(ox,oy,ox+Math.max(14,Fe*sc),oy,'var(--red)')+`<text x="${ox+Fe*sc+10}" y="${oy+6}" font-size="18" style="fill:var(--red)">F<tspan font-size="13" dy="4">e</tspan></text>`;
+    s+=arrow(ox,oy,ox-Tm*sc*Math.sin(th),oy-Tm*sc*Math.cos(th),'var(--blue)')+`<text x="${ox-Tm*sc*Math.sin(th)-10}" y="${oy-Tm*sc*Math.cos(th)+16}" text-anchor="end" font-size="18" style="fill:var(--blue)">T</text><circle cx="${ox}" cy="${oy}" r="5" fill="#ffe14d" stroke="var(--ink)"/>`}
+  // fur
+  if(B.phase==='rubA'||B.phase==='rubB'){const[cx,cy]=B.phase==='rubA'?[ax,ay]:[bx,by],sg=B.phase==='rubA'?-1:1,w=Math.sin(B.pt*18)*14;
+    s+=fur(cx+sg*(BR*BS+18),cy+w,true)}
+  else s+=fur(620,440,!!B.qa);
+  $('bsvg').innerHTML=s;
+  const st=$('bStatus');
+  st.innerHTML=B.phase==='idle'?'The balloons are neutral and hang straight down, touching. Press <b>Rub with cat fur</b>.':B.phase==='rubA'?'Rubbing the left balloon. Electrons move from the fur onto the balloon.':B.phase==='rubB'?'Rubbing the right balloon with the same fur.':Math.abs(B.v)<0.003?'Both balloons are negative, so they repel. They now hang at rest: electrostatic equilibrium.':'Both balloons are negative, so they push each other apart.';
+  st.classList.toggle('wait',B.phase!=='free'&&B.phase!=='idle');
+}
+function fur(x,y,charged){let s=`<g transform="translate(${x} ${y})"><rect x="-34" y="-46" width="68" height="92" rx="22" fill="#8a6a4a" stroke="var(--ink)" stroke-width="1.2"/>`;
+  for(let i=0;i<14;i++){const yy=-38+i*6;s+=`<path d="M-28 ${yy}q8 4 16 0t16 0t16 0" fill="none" stroke="#5c4330" stroke-width="1.5"/>`}
+  if(charged)for(let i=0;i<4;i++)s+=`<text class="ns" x="${-14+(i%2)*28}" y="${-14+Math.floor(i/2)*34}" text-anchor="middle" font-size="20" font-weight="700" style="fill:#ffd0d0">+</text>`;
+  return s+`</g><text x="${x}" y="${y+66}" text-anchor="middle" font-size="15" style="fill:var(--muted)">cat fur</text>`}
+$('rub').onclick=()=>{Object.assign(B,{th:BTH0,v:0,qa:0,qb:0,phase:'rubA',pt:0});drawB()};
+$('bReset').onclick=()=>{Object.assign(B,{th:BTH0,v:0,qa:0,qb:0,phase:'idle',pt:0});drawB()};
+['bMeas','bFBD'].forEach(i=>$(i).onchange=drawB);
+$('check4').onclick=()=>{const raw=$('ans4').value.replace(/[×x]\s*10\^?/i,'e').replace(/\s/g,''),v=Math.abs(parseFloat(raw)),o=$('ans4Out');o.hidden=false;
+  const good=BQ/BE;
+  if(!isFinite(v)){o.textContent='Type a number first, for example 2.5e12.';o.classList.add('wait');return}
+  const ok=Math.abs(v-good)/good<=0.04;o.classList.toggle('wait',!ok);
+  const ratio=v/good;
+  o.innerHTML=ok?`<b>Correct!</b> About ${sci(good,1)} electrons moved onto each balloon.`:Math.abs(Math.log10(ratio)-Math.round(Math.log10(ratio)))<0.02?'Close: the digits are right but the power of ten is off. Check your units (grams to kilograms, centimetres to metres).':'Not quite. Find the electric force from the forces on one balloon first, then use Coulomb\'s law to find q.'};
+$('sol4Btn').onclick=()=>{const s=$('sol4');s.hidden=!s.hidden;$('sol4Btn').textContent=s.hidden?'Show the solution':'Hide the solution'};
 
 /* ---------- landscape + fullscreen ---------- */
 const hdr=$('hdr');const setH=()=>document.documentElement.style.setProperty('--hdr',hdr.offsetHeight+'px');
