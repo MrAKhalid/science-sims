@@ -65,6 +65,10 @@ input[type=text]:focus,select:focus{outline:2px solid var(--accent);outline-offs
 .sci .ten{padding-top:8px}
 .sci input{width:58px;padding:3px 6px;font-size:14px;margin-top:-2px}
 .formula{width:190px}
+.multi{display:flex;flex-wrap:wrap;gap:8px 10px;font-family:var(--font-math);font-size:18px}
+.multi label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:5px 12px;background:var(--surface-2);cursor:pointer}
+.multi input{width:17px;height:17px;accent-color:var(--accent)}
+.part.done .multi label{border-color:var(--ok)}
 .fb{margin-top:7px;font-size:15px;padding:6px 10px;border-radius:8px}
 .fb:empty{display:none}
 .fb.ok{background:var(--ok-soft);color:var(--ok);font-weight:700}
@@ -1411,14 +1415,106 @@ GEN.qshift = () => {
     hint: 'Products are already present, so you cannot assume the reaction goes forward. Calculate Q and compare it with K to decide which way the system shifts, then set the signs in the c row.', sol };
 };
 
+
+/* ---------- which compound is in a solubility equilibrium? (level 2) ---------- */
+const ionsOf = f => { const v = FORMULA_MAP.get(f); return co(v.nc) + sp(v.cat.ion, 'aq') + ' + ' + co(v.na) + sp(v.an.ion, 'aq'); };
+const naSalt = (ion, cf = 'Na') => [...FORMULA_MAP.values()].find(v => v.cat.f === cf && v.an.ion === ion).f;
+const nameOfAnionSalt = (f) => { for (const L of Object.values(CI_SOURCES)) for (const [n, ff] of L) if (ff === f) return n; return null; };
+GEN.eqSalt = () => {
+  const salt = pick(KSP_TABLE.filter(t => SOLN_SOURCES[t.cat]));
+  const [cName, cF] = pick(SOLN_SOURCES[salt.cat]);
+  const aSrc = pick(CI_SOURCES[salt.an].filter(([, f]) => /^(Na|K)/.test(f)));
+  const [aName, aF] = aSrc;
+  const cOther = FORMULA_MAP.get(cF) ? FORMULA_MAP.get(cF).an : null;
+  const aOther = FORMULA_MAP.get(aF).cat;
+  if (!cOther) fail();
+  // the other pairing (spectator ions) must be soluble and not on the table
+  if (kspFind(aOther.ion, cOther.ion)) fail();
+  const spect = [...FORMULA_MAP.values()].find(v => v.cat.ion === aOther.ion && v.an.ion === cOther.ion);
+  const first = chance(0.5);
+  const A = first ? [cName, cF] : [aName, aF], B = first ? [aName, aF] : [cName, cF];
+  const text = `<p>A solution of ${A[0]}, ${sp(A[1], 'aq')}, is mixed with a solution of ${B[0]}, ${sp(B[1], 'aq')}.</p><p>Type the formula of the compound that exists in a solubility equilibrium in this mixture.</p>`;
+  const ions = [salt.cat, cOther.ion, aOther.ion, salt.an];
+  let sol = H4('Ions in the mixture') + ln(sp(cF, 's'), '<span class="eq">⟶</span>', ionsOf(cF)) + ln(sp(aF, 's'), '<span class="eq">⟶</span>', ionsOf(aF)) +
+    note('Both starting compounds are very soluble (not on the K<sub>sp</sub> table), so they dissolve completely into ions.');
+  sol += H4('Swap partners and check the K<sub>sp</sub> table') +
+    ln(chem(salt.cat), '+', chem(salt.an), '<span class="eq">⟶</span>', boxA(chem(salt.f)), `&nbsp;on the table: ${KSP} = ${fmtN(salt.K, 2)}`) +
+    ln(chem(aOther.ion), '+', chem(cOther.ion), '<span class="eq">⟶</span>', chem(spect.f), '&nbsp;not on the table: very soluble, stays as ions');
+  sol += H4('The solubility equilibrium') + ln(dissEq(salt)) + ln(KSP, '=', kspExpr(salt), '=', fmtN(salt.K, 2));
+  return { tag: 'Which compound is in equilibrium?', key: `eqSalt|${cF}|${aF}`, text,
+    parts: [{ kind: 'eqsalt', label: '<span class="pq">Compound:</span>', salt, reactants: [cF, aF], spect: spect.f }],
+    hint: 'Write the four ions in the mixture. Swap partners and look each new pair up on the K<sub>sp</sub> table: a compound on that table is only slightly soluble, so it forms a solid that is in equilibrium with its ions.', sol };
+};
+function judgeEqSalt(p, str) {
+  const r = parseSalt(str);
+  if (!r || r.empty) return ['bad', 'I can\'t read that as a chemical formula. Check the subscripts, e.g. BaSO4 or Ca3(PO4)2.'];
+  if (r.caseOnly) return ['bad', `Check your capital letters. Did you mean ${chem(r.caseOnly.f)}?`];
+  if (r.cat.ion === p.salt.cat && r.an.ion === p.salt.an) return ['ok', `${chem(p.salt.f)} is on the K<sub>sp</sub> table (${KSP} = ${fmtN(p.salt.K, 2)}), so it is only slightly soluble: ${dissEq(p.salt)}.`];
+  const f = r.f;
+  if (p.reactants.some(x => FORMULA_MAP.get(x) && FORMULA_MAP.get(x).cat.ion === r.cat.ion && FORMULA_MAP.get(x).an.ion === r.an.ion)) return ['bad', `${chem(f)} is one of the compounds you started with. It is very soluble, so it dissolves completely. Think about which <i>new</i> combination of ions forms.`];
+  if (FORMULA_MAP.get(p.spect) && r.cat.ion === FORMULA_MAP.get(p.spect).cat.ion && r.an.ion === FORMULA_MAP.get(p.spect).an.ion) return ['bad', `${chem(f)} is very soluble (not on the K<sub>sp</sub> table), so those ions just stay dissolved. Try the other new pairing.`];
+  return ['bad', `${chem(f)} can't form here: check which ions are actually in the mixture.`];
+}
+
+/* ---------- greatest reduction in solubility (level 4) ---------- */
+function bestAnionOK(target) {
+  const opts = KSP_TABLE.filter(t => t.cat === target);
+  if (opts.length < 2) return false;
+  const resid = t => Math.pow(t.K / Math.pow(0.10, t.b), 1 / t.a); // [M] left with 0.10 mol/L of the added anion
+  const byK = opts.slice().sort((p, q) => p.K - q.K)[0], byR = opts.slice().sort((p, q) => resid(p) - resid(q))[0];
+  return byK === byR;
+}
+GEN.bestSalt = () => {
+  const target = pick(Object.keys(SOLN_SOURCES).filter(bestAnionOK));
+  const [srcName, srcF] = pick(SOLN_SOURCES[target]);
+  const [ctx] = CONTEXT[target];
+  const opts = KSP_TABLE.filter(t => t.cat === target).sort((p, q) => p.K - q.K);
+  const best = opts[0];
+  const goodCats = ['Na', 'K', 'NH4'].sort(() => Math.random() - 0.5).slice(0, 2);
+  const good = goodCats.map(c => ({ f: naSalt(best.an, c), ok: true, why: `dissolves completely and supplies ${chem(best.an)}, which forms ${chem(best.f)} (${KSP} = ${fmtN(best.K, 2)}), the lowest ${KSP} for ${chem(target)}.` }));
+  const used = new Set(good.map(g => g.f));
+  const dis = [];
+  // other precipitating anions (works, but not the most)
+  for (const o of opts.slice(1).sort(() => Math.random() - 0.5).slice(0, 2)) {
+    const f = naSalt(o.an, pick(['Na', 'K'])); if (used.has(f)) continue; used.add(f);
+    dis.push({ f, why: `would precipitate ${chem(o.f)}, but its ${KSP} (${fmtN(o.K, 2)}) is larger than ${fmtN(best.K, 2)} for ${chem(best.f)}, so more ${chem(target)} stays dissolved.` });
+  }
+  // slightly soluble salt with the best anion (other cation)
+  const ss = KSP_TABLE.filter(t => t.an === best.an && t.cat !== target);
+  if (ss.length) { const t = pick(ss); dis.push({ f: t.f, why: `contains ${chem(best.an)}, but it is on the K<sub>sp</sub> table (${KSP} = ${fmtN(t.K, 2)}), so it barely dissolves and supplies almost no ${chem(best.an)}.` }); }
+  // contains the target ion
+  dis.push({ f: best.f, why: `contains ${chem(target)}: adding it can't reduce the amount of ${chem(target)}. It is also only slightly soluble.` });
+  // spectator only
+  const spec = pick(['NaNO3', 'KNO3', 'NaClO4']);
+  if (!KSP_TABLE.some(t => t.cat === target && t.an === FORMULA_MAP.get(spec).an.ion)) dis.push({ f: spec, why: `its ions don't form a slightly soluble salt with ${chem(target)}, so it has no effect.` });
+  const all = good.concat(dis).sort(() => Math.random() - 0.5);
+  if (all.length < 5) fail();
+  const text = `<p>${ctx} ${srcName}, ${sp(srcF, 'aq')}.</p><p>Select <b>all</b> the compounds that, when added, would cause the greatest reduction in the solubility of the ${chem(target)} ions.</p>`;
+  let sol = H4(`Anions that form slightly soluble salts with ${chem(target)}`) +
+    opts.map((o, k) => ln(chem(o.f), `&nbsp;&nbsp;${KSP} =`, k === 0 ? boxA(fmtN(o.K, 2)) : fmtN(o.K, 2))).join('') +
+    note(`${chem(best.f)} has the lowest ${KSP}, so adding ${chem(best.an)} leaves the least ${chem(target)} in solution.`);
+  sol += H4('Check each compound') + all.map(o => `<div class="ln" style="white-space:normal"><b>${o.ok ? '✓' : '✗'} ${chem(o.f)}</b> <span class="why">${o.why}</span></div>`).join('');
+  return { tag: 'Greatest reduction in solubility', key: `bestSalt|${target}|${srcF}`, text,
+    parts: [{ kind: 'multi', label: '<span class="pq">Select:</span>', options: all, target, best }],
+    hint: `Find every anion that forms a slightly soluble salt with ${chem(target)} on the K<sub>sp</sub> table, and pick the one with the lowest ${KSP}. The compound you add must dissolve completely and must not contain ${chem(target)}.`, sol };
+};
+function judgeMulti(p) {
+  const sel = p.options.map((o, k) => $(`m${p.idx}_${k}`).checked);
+  if (!sel.some(Boolean)) return ['warn', 'Select at least one compound.'];
+  const wrong = p.options.filter((o, k) => sel[k] && !o.ok), missed = p.options.filter((o, k) => !sel[k] && o.ok);
+  if (!wrong.length && !missed.length) return ['ok', `${p.options.filter(o => o.ok).map(o => chem(o.f)).join(' and ')} both supply ${chem(p.best.an)}, forming ${chem(p.best.f)}, which has the lowest ${KSP} for ${chem(p.target)}.`];
+  if (wrong.length) { const w = wrong[0]; return ['bad', `${chem(w.f)} ${w.why}`]; }
+  return ['bad', `Almost: there ${missed.length > 1 ? 'are' : 'is'} ${missed.length} more compound${missed.length > 1 ? 's' : ''} that would work just as well.`];
+}
+
 /* ================= levels & type rotation ================= */
 const LEVELS = {
   1: [['findK', 1], ['findConc', 1], ['strongPH', 1]],
-  2: [['iceK', 1.3], ['kspS', 1], ['kspFromS', 1], ['hetero2', 1]],
+  2: [['iceK', 1.3], ['kspS', 1], ['kspFromS', 1], ['hetero2', 1], ['eqSalt', 1]],
   3: [['square', 1], ['approx', 1], ['weakPH', 1], ['salt', 1], ['hetero3', 1]],
-  4: [['commonIon', 1], ['conjugate', 1], ['unknown', 1], ['qshift', 1], ['quadratic', 0.6]],
+  4: [['commonIon', 1], ['conjugate', 1], ['unknown', 1], ['qshift', 1], ['bestSalt', 1], ['quadratic', 0.6]],
 };
-const L4_CORE = ['commonIon', 'conjugate', 'unknown', 'qshift'];
+const L4_CORE = ['commonIon', 'conjugate', 'unknown', 'qshift', 'bestSalt'];
 const store = {
   get() { try { return JSON.parse(localStorage.getItem('eqPracticeL4Seen') || '[]'); } catch (e) { return mem.seen; } },
   set(v) { mem.seen = v; try { localStorage.setItem('eqPracticeL4Seen', JSON.stringify(v)); } catch (e) {} },
@@ -1444,7 +1540,7 @@ function chooseType(level) {
 // Questions held back for tests are stored only as one-way codes, so they can't be read from this file.
 function qCode(str) { let h = 0x811c9dc5; for (const c of str) { h ^= c.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); }
 const qSig = q => q.key || (q.type + '|' + q.text.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
-const HELD = new Set(['19vkq5k','hx7hti','fi69uh','5jfj54','qebv64','1s65tfj','2farnt','wyzmt4','tap7q0','16812wx','1y5vhxp','26fk9q','16cdunh','ya55zj','ffu6eq','w011vz','1dnst1s','arbi0y','t6azk','16va0pi','ovtky','1x6875o','11yj7n0','1gq539','1hsthfh','1leb9j3','15sw5dq','iq5ecv','hrf884','7r7w4c','1a0ytix','1mygjfv','jd4152','47obhd','1s95g68','10mhi7l','1hc3aro','1xxdjr8','k3ccrw','156eopg','1rpp3t7','bi8cv8']);
+const HELD = new Set(['19vkq5k','hx7hti','fi69uh','5jfj54','qebv64','1s65tfj','2farnt','wyzmt4','tap7q0','16812wx','1y5vhxp','26fk9q','16cdunh','ya55zj','ffu6eq','w011vz','1dnst1s','arbi0y','t6azk','16va0pi','ovtky','1x6875o','11yj7n0','1gq539','1hsthfh','1leb9j3','15sw5dq','iq5ecv','hrf884','7r7w4c','1a0ytix','1mygjfv','jd4152','47obhd','1s95g68','10mhi7l','1hc3aro','1xxdjr8','k3ccrw','156eopg','1rpp3t7','bi8cv8','tmu2wg','5lqxc0','1y5vadd','iedqhl']);
 function makeQuestion(type) {
   for (let k = 0; k < 400; k++) {
     try { const q = { type, ...GEN[type]() }; if (HELD.has(qCode(qSig(q)))) continue; return q; } catch (e) { if (e !== RETRY) throw e; }
@@ -1542,7 +1638,8 @@ function renderQuestion() {
     if (p.kind === 'num') inp = `<input id="n${i}" class="num" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Answer">
       ${p.what === 'pH' ? '' : `<span class="sci" title="Optional: power of ten"><span class="ten">× 10</span><input id="x${i}" type="text" inputmode="numeric" autocomplete="off" aria-label="Power of ten (optional)"></span>`}
       <select id="u${i}" aria-label="Unit">${UNITS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>`;
-    else if (p.kind === 'salt') inp = `<input id="n${i}" class="formula" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. Na2SO4" aria-label="Chemical formula">`;
+    else if (p.kind === 'multi') { p.idx = i; inp = `<div class="multi">${p.options.map((o, k) => `<label><input type="checkbox" id="m${i}_${k}"><span>${chem(o.f)}</span></label>`).join('')}</div>`; }
+    else if (p.kind === 'salt' || p.kind === 'eqsalt') inp = `<input id="n${i}" class="formula" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. Na2SO4" aria-label="Chemical formula">`;
     else inp = `<select id="n${i}" aria-label="Choice"><option value="">— choose —</option>${p.options.map(o => `<option>${o}</option>`).join('')}</select>`;
     return `<div class="part" id="part${i}"><div class="prow"><span class="plabel">${multi ? `<span class="pq">${String.fromCharCode(97 + i)})</span>` : ''}${p.label}</span>${inp}<button class="btn primary" data-chk="${i}">Check</button></div><div class="fb" id="fb${i}"></div></div>`;
   }).join('');
@@ -1560,6 +1657,8 @@ function checkPart(i) {
   let res;
   if (p.kind === 'num') res = checkNum(p, $('n' + i).value, $('x' + i) ? $('x' + i).value : '', $('u' + i).value);
   else if (p.kind === 'salt') res = judgeSalt(p, $('n' + i).value);
+  else if (p.kind === 'eqsalt') res = judgeEqSalt(p, $('n' + i).value);
+  else if (p.kind === 'multi') res = judgeMulti(p);
   else res = !$('n' + i).value ? ['warn', 'Choose one first.'] : $('n' + i).value === p.ans ? ['ok', `It's ${p.ans}.`] : ['bad', `Not that one. Compare the ${p.label.includes('acid') ? 'K<sub>a</sub>' : 'K<sub>b</sub>'} you calculated with the table again.`];
   const [cls, msg] = res;
   const fb = $('fb' + i);
@@ -1615,7 +1714,7 @@ document.addEventListener('fullscreenchange', fsChange);
 document.addEventListener('webkitfullscreenchange', fsChange);
 lockNote();
 // test hooks
-window.__eq = { qCode, qSig, HELD, GEN, makeQuestion, checkNum, judgeSalt, parseSalt, fmtN, LEVELS, chooseType, quadUnlocked, store, mem };
+window.__eq = { judgeEqSalt, judgeMulti, qCode, qSig, HELD, GEN, makeQuestion, checkNum, judgeSalt, parseSalt, fmtN, LEVELS, chooseType, quadUnlocked, store, mem };
 </script>
 </body>
 </html>
