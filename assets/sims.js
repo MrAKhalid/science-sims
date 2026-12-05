@@ -2,7 +2,7 @@
 // 1. Put the .html file in the right course/unit folder.
 // 2. Add one line to that unit's "sims" list below: { title, file, blurb }.
 // Bump this number whenever a simulation file changes, so browsers load the new copy.
-window.SIMS_VERSION = "202612051200";
+window.SIMS_VERSION = "202612051630";
 
 window.COURSES = {
   sph4u1: {
@@ -47,6 +47,7 @@ window.COURSES = {
         { title: "Le Châtelier's Principle", file: "le-chateliers-principle.html", blurb: "Disturb a gas equilibrium by changing concentration, pressure or temperature and watch the shift on a concentration vs time graph. Pause to predict before revealing the explanation." },
         { title: "Equilibrium Problem Practice", file: "equilibrium-problem-practice.html", blurb: "Endless random equilibrium problems at four difficulty levels covering K, ICE tables, Ksp and pH, with full worked solutions." },
         { title: "Introduction to Acids and Bases", file: "intro-to-acids-and-bases.html", blurb: "Compare Arrhenius and Brønsted–Lowry with moving ball-and-stick molecules, then see the difference between dissolving and ionizing." },
+        { title: "Calcium Hydroxide in Water", file: "calcium-hydroxide-in-water.html", blurb: "For the Ksp of calcium hydroxide lab: watch a saturated solution at the particle level to see why it is slightly soluble, at dynamic equilibrium, and still a strong base." },
       ]},
       { id: "electrochemistry", name: "Electrochemistry", sims: [] }
     ]
