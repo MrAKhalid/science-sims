@@ -1,0 +1,321 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ksp of Ca(OH)2 Pre-Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,750&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Companion to the Ksp of Calcium Hydroxide lab. One view: beaker (macro) | zoomed-in particles, side by side, sized to fit a landscape screen.
+   Flow: beaker of water → Add Ca(OH)2(s) (most sinks) → Zoom in → watch it dissolve to saturation, then 1:1 swaps (dynamic equilibrium). */
+:root{
+  --bg:#EEF3F4; --surface:#FFFFFF; --ink:#11232B; --muted:#52646C; --line:#CFDADE;
+  --accent:#0A6A86; --accent-soft:rgba(10,106,134,.12); --on-accent:#FFFFFF;
+  --fwd:#C96A17; --rev:#5B46BD;
+  --ca:#5FA83A; --o:#D8453A; --h:#F4F6F7; --atomline:rgba(0,0,0,.42); --stagebg:#F7FAFB;
+  --liquid:rgba(120,180,210,.22); --glass:#7D939C; --solid:#F3F1EA; --solid-line:#B9B2A0;
+  --font-display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --font-body:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root{
+  --bg:#0E171B; --surface:#152229; --ink:#E5EEF1; --muted:#97A9B1; --line:#2B3D46;
+  --accent:#4DB6D3; --accent-soft:rgba(77,182,211,.16); --on-accent:#06181F;
+  --fwd:#F0A24E; --rev:#A595F2;
+  --ca:#7CC657; --o:#EE6A5E; --h:#F1F5F7; --atomline:rgba(0,0,0,.6); --stagebg:#111D22;
+  --liquid:rgba(80,150,190,.20); --glass:#8FA6AF; --solid:#D9D5CA; --solid-line:#8C8676; color-scheme:dark;
+}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.45;overflow-x:clip}
+.wrap{max-width:calc((100vh - 150px)*1600/600 + 60px);margin:0 auto;padding:12px 16px 16px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.eyebrow{font-size:13px;color:var(--muted);font-weight:700}
+h1{font-family:var(--font-display);font-weight:750;font-size:clamp(24px,2.6vw,34px);line-height:1.05;margin:2px 0 0;letter-spacing:-.01em}
+sub,sup{font-size:.68em;line-height:0}
+.btn{font:inherit;font-weight:700;font-size:15px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 13px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.on{background:var(--accent-soft);border-color:var(--accent)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.grid{display:grid;gap:12px;grid-template-columns:minmax(0,6fr) minmax(0,10fr);align-items:start}
+@media (max-width:760px) and (orientation:portrait){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}
+.card h2{font-family:var(--font-display);font-weight:600;font-size:18px;margin:0 0 6px;text-align:center}
+.stage{position:relative}
+canvas{display:block;width:100%;height:auto;border-radius:10px;background:var(--stagebg);border:1px solid var(--line)}
+#mac{aspect-ratio:600/600} #mol{aspect-ratio:1000/600}
+.cover{position:absolute;inset:0;background:var(--stagebg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--muted);font-weight:700;font-size:clamp(16px,1.6vw,22px);border-radius:10px}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px;font-size:14px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:5px;border:1px solid var(--atomline)}
+.legend .sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:5px;border:3px solid}
+.bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:center;margin-top:8px}
+/* fallback "full screen" for browsers/frames that block the Fullscreen API */
+body.pseudo-fs{position:fixed;inset:0;overflow:auto;z-index:2147483000}
+body.pseudo-fs .wrap,:fullscreen .wrap{max-width:calc((100vh - 130px)*1600/600 + 60px)}
+</style></head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div>
+    <div class="eyebrow">SCH4U · Chemical Systems &amp; Equilibrium</div>
+    <h1><i>K</i><sub>sp</sub> of Ca(OH)<sub>2</sub> Pre-Lab</h1>
+  </div>
+  <button class="btn" id="fsBtn" title="Full screen (F)">⛶ Full screen</button>
+</header>
+
+<div class="grid">
+  <section class="card">
+    <h2>In the beaker</h2>
+    <canvas id="mac" width="600" height="600" aria-label="Beaker"></canvas>
+    <div class="bar">
+      <button class="btn primary" id="addBtn"><span>+ Add Ca(OH)<sub>2</sub>(s)</span></button>
+      <button class="btn" id="zoomBtn"><span>🔍 Zoom in</span></button>
+      <button class="btn" id="resetBtn"><span>↺ Start from fresh water</span></button>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Zoomed in to the particles</h2>
+    <div class="stage">
+      <canvas id="mol" width="1000" height="600" aria-label="Particle view"></canvas>
+      <div class="cover" id="cover">Press 🔍 Zoom in to see the particles.</div>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--ca)"></i>Ca<sup>2+</sup></span>
+      <span><i style="background:var(--o)"></i>OH<sup>−</sup></span>
+      <span><b class="sw" style="border-color:var(--fwd)"></b>dissolving</span>
+      <span><b class="sw" style="border-color:var(--rev)"></b>joining the solid</span>
+      <span>Water molecules not shown</span>
+    </div>
+    <div class="bar">
+      <button class="btn" id="playBtn">❚❚ Pause</button>
+    </div>
+  </section>
+</div>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* ---------- molecular model ---------- */
+const W=1000,H=600,RCA=17,RO=13,RH=7,CW=46,RH_ROW=44,COLS=21,GROUPS=7,FREE_GROUPS=4,MAX_ADDS=3;
+let rows=2, parts=[], sites=[], adds=0, playing=true, last=0, nextEvent=0, zoomed=false, dropT=1;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const latticeTop=()=>H-24-(rows+1)*RH_ROW+RH_ROW/2;
+const solBottom=()=>latticeTop()-RH_ROW/2-8;
+const typeAt=c=>c%3===0?"ca":"oh";
+const x0=(W-(COLS-1)*CW)/2;
+const freeOf=t=>parts.filter(p=>p.state==="free"&&p.type===t);
+const saturated=()=>freeOf("ca").length+parts.filter(p=>p.state==="move"&&p.then==="free"&&p.type==="ca").length>=FREE_GROUPS;
+
+function newLattice(){ // pile lands on the bottom: full surface row, nothing dissolved yet
+  parts=[];sites=[];rows=2;
+  for(let r=0;r<=rows;r++){
+    const y=H-24-(rows-r)*RH_ROW-RH_ROW/2;
+    for(let c=0;c<COLS;c++){
+      const s={x:x0+c*CW,y,type:typeAt(c),row:r,group:Math.floor(c/3),occ:null};
+      const p={type:s.type,x:s.x,y:s.y,state:"lat",site:s,ang:rnd(0,6.28),ring:null,ringT:0};
+      s.occ=p;sites.push(s);parts.push(p);
+    }
+  }
+}
+function addRow(){ // more solid: a new full row underneath, everything above shifts up
+  for(const s of sites){s.y-=RH_ROW;if(s.occ&&s.occ.state==="lat")s.occ.y-=RH_ROW;}
+  for(const p of parts)if(p.state==="move"&&p.then==="lat")p.to.y-=RH_ROW;
+  rows++;
+  const y=H-24-RH_ROW/2;
+  for(let c=0;c<COLS;c++){
+    const s={x:x0+c*CW,y,type:typeAt(c),row:rows,group:Math.floor(c/3),occ:null};
+    const p={type:s.type,x:s.x,y:s.y,state:"lat",site:s,ang:rnd(0,6.28),ring:null,ringT:0};
+    s.occ=p;sites.push(s);parts.push(p);
+  }
+  for(const p of parts)if(p.state==="free"&&p.y>solBottom()-20)p.y=solBottom()-20;
+}
+function surfaceGroups(full){
+  const g=[];for(let i=0;i<GROUPS;i++){
+    const ss=sites.filter(s=>s.row===0&&s.group===i);
+    if(ss.every(s=>full?!!s.occ:!s.occ))g.push(ss);
+  }return g;
+}
+function dissolveGroup(ss){
+  for(const s of ss){
+    const p=s.occ;s.occ=null;p.state="move";p.from={x:p.x,y:p.y};
+    p.to={x:Math.min(W-40,Math.max(40,s.x+rnd(-160,160))),y:rnd(80,solBottom()-50)};
+    p.t=0;p.dur=rnd(2.4,3);p.then="free";p.ring="fwd";p.ringT=4.5;
+  }
+}
+function joinGroup(ss){
+  const pools={ca:freeOf("ca"),oh:freeOf("oh")};
+  for(const s of ss){
+    const pool=pools[s.type];
+    pool.sort((a,b)=>Math.hypot(a.x-s.x,a.y-s.y)-Math.hypot(b.x-s.x,b.y-s.y));
+    const p=pool.shift();
+    p.state="move";p.from={x:p.x,y:p.y};p.to={x:s.x,y:s.y};p.t=0;p.dur=rnd(2.6,3.2);p.then="lat";p.site=s;s.occ=p;
+    p.ring="rev";p.ringT=4.8;
+  }
+}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function event(){
+  if(!adds||parts.some(p=>p.state==="move"))return;
+  const full=surfaceGroups(true),empty=surfaceGroups(false);
+  if(!saturated()){if(full.length)dissolveGroup(pick(full));}
+  else if(full.length&&empty.length){dissolveGroup(pick(full));joinGroup(pick(empty));} // equal rates: one leaves as one joins
+}
+function update(dt){
+  const sb=solBottom();
+  for(const p of parts){
+    if(p.ringT>0){p.ringT-=dt;if(p.ringT<=0)p.ring=null;}
+    if(p.state==="free"){
+      p.x+=p.vx*dt;p.y+=p.vy*dt;p.ang+=p.spin*dt;
+      p.vx+=rnd(-8,8)*dt;p.vy+=rnd(-8,8)*dt;
+      const sp=Math.hypot(p.vx,p.vy)||1;if(sp>30){p.vx*=30/sp;p.vy*=30/sp;}if(sp<14){p.vx*=14/sp;p.vy*=14/sp;}
+      if(p.x<30){p.x=30;p.vx=Math.abs(p.vx);} if(p.x>W-30){p.x=W-30;p.vx=-Math.abs(p.vx);}
+      if(p.y<56){p.y=56;p.vy=Math.abs(p.vy);} if(p.y>sb-14){p.y=sb-14;p.vy=-Math.abs(p.vy);}
+    }else if(p.state==="move"){
+      p.t+=dt;const k=ease(Math.min(1,p.t/p.dur));
+      p.x=p.from.x+(p.to.x-p.from.x)*k;p.y=p.from.y+(p.to.y-p.from.y)*k-Math.sin(k*Math.PI)*20;
+      if(p.t>=p.dur){
+        if(p.then==="free"){p.state="free";const a=rnd(0,6.28);p.vx=Math.cos(a)*20;p.vy=Math.sin(a)*20;p.spin=rnd(-.5,.5);}
+        else{p.state="lat";p.x=p.to.x;p.y=p.to.y;}
+      }
+    }
+  }
+  const fr=parts.filter(p=>p.state==="free");
+  for(let i=0;i<fr.length;i++)for(let j=i+1;j<fr.length;j++){
+    const a=fr[i],b=fr[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
+    if(d<80){const push=(80-d)/2/d*.08;a.x-=dx*push;a.y-=dy*push;b.x+=dx*push;b.y+=dy*push;}
+  }
+  nextEvent-=dt;
+  if(nextEvent<=0&&dropT>=1){event();nextEvent=saturated()?4.6:3.0;}
+}
+
+/* ---------- drawing ---------- */
+const cv=$("mol"),cx=cv.getContext("2d"),mv=$("mac"),mx=mv.getContext("2d");
+function ball(c,x,y,r,fill){
+  const g=c.createRadialGradient(x-r*.35,y-r*.35,r*.15,x,y,r);
+  g.addColorStop(0,"rgba(255,255,255,.75)");g.addColorStop(.35,fill);g.addColorStop(1,fill);
+  c.beginPath();c.arc(x,y,r,0,6.283);c.fillStyle=g;c.fill();c.lineWidth=1.5;c.strokeStyle=css("--atomline");c.stroke();
+}
+function charge(x,y,t){
+  cx.font="700 15px 'Atkinson Hyperlegible',sans-serif";cx.textAlign="center";cx.textBaseline="middle";
+  cx.lineWidth=3;cx.strokeStyle="rgba(255,255,255,.85)";cx.strokeText(t,x,y);cx.fillStyle="#11232B";cx.fillText(t,x,y);
+}
+function drawPart(p,dy){
+  const y=p.y+(p.state==="lat"?dy:0);
+  if(p.type==="ca"){ball(cx,p.x,y,RCA,css("--ca"));charge(p.x,y+1,"2+");}
+  else{
+    const hx=p.x+Math.cos(p.ang)*(RO+3),hy=y+Math.sin(p.ang)*(RO+3);
+    ball(cx,p.x,y,RO,css("--o"));ball(cx,hx,hy,RH,css("--h"));
+    charge(p.x-Math.cos(p.ang)*2,y-Math.sin(p.ang)*2,"−");
+  }
+  if(p.ring){
+    cx.globalAlpha=Math.min(1,p.ringT/1.2);cx.beginPath();cx.arc(p.x,y,(p.type==="ca"?RCA:RO)+9,0,6.283);
+    cx.lineWidth=4;cx.strokeStyle=css(p.ring==="fwd"?"--fwd":"--rev");cx.stroke();cx.globalAlpha=1;
+  }
+}
+function drawMol(){
+  cx.clearRect(0,0,W,H);
+  cx.fillStyle=css("--liquid");cx.fillRect(0,0,W,H);
+  cx.font="700 18px 'Atkinson Hyperlegible',sans-serif";cx.textAlign="left";cx.textBaseline="top";cx.fillStyle=css("--muted");
+  cx.fillText(adds?(saturated()?"saturated Ca(OH)₂(aq)":"Ca(OH)₂ dissolving…"):"water",16,12);
+  if(!adds)return;
+  const dy=(1-ease(Math.min(1,dropT)))*-(H);  // first scoop falls in from above
+  const lt=latticeTop()-RH_ROW/2-4+dy;
+  cx.globalAlpha=.55;cx.fillStyle=css("--solid");cx.fillRect(0,lt,W,H-lt);cx.globalAlpha=1;
+  for(const p of parts)if(p.state==="lat")drawPart(p,dy);
+  for(const p of parts)if(p.state!=="lat")drawPart(p,0);
+  cx.font="700 18px 'Atkinson Hyperlegible',sans-serif";cx.textAlign="left";cx.textBaseline="bottom";cx.fillStyle=css("--muted");
+  if(dropT>=1)cx.fillText("Ca(OH)₂(s)",16,H-4);
+}
+/* macro: falling grains settle into a layer */
+let grains=[], layer=0, layerTarget=0;
+const SPECK=Array.from({length:220},()=>[Math.random(),Math.random()]);
+const L=110,R=490,T=110,B=560,LVL=180;
+function dropScoop(){
+  for(let i=0;i<70;i++)grains.push({x:rnd(260,340)+rnd(-20,20),y:rnd(40,90),vy:rnd(40,90),vx:rnd(-30,30),delay:rnd(0,.6)});
+  layerTarget+=34;
+}
+function updMac(dt){
+  for(const g of grains){
+    if(g.delay>0){g.delay-=dt;continue;}
+    g.vy+= (g.y<LVL?500:60)*dt; if(g.y>LVL)g.vy=Math.min(g.vy,110);
+    g.x+=g.vx*dt*(g.y<LVL?1:.6);g.y+=g.vy*dt;
+    if(g.x<L+6)g.x=L+6;if(g.x>R-6)g.x=R-6;
+    if(g.y>=B-layer-2){g.done=true;}
+  }
+  const n=grains.length;grains=grains.filter(g=>!g.done);
+  const landed=n-grains.length; if(landed)layer=Math.min(layerTarget,layer+landed*.5);
+  if(!grains.length)layer=layerTarget;
+}
+function drawMac(){
+  const c=mx;c.clearRect(0,0,600,600);
+  c.fillStyle=css("--liquid");c.fillRect(L,LVL,R-L,B-LVL);
+  if(layer>0){
+    c.fillStyle=css("--solid");c.beginPath();c.moveTo(L,B);c.lineTo(L,B-layer+6);
+    for(let x=L;x<=R;x+=20)c.lineTo(x,B-layer+Math.sin(x*.09)*Math.min(5,layer/6));
+    c.lineTo(R,B);c.closePath();c.fill();c.strokeStyle=css("--solid-line");c.lineWidth=1.5;c.stroke();
+    c.fillStyle=css("--solid-line");
+    for(const sp of SPECK){const y=B-3-sp[1]*(layer-8);if(sp[1]*(layer-8)<0)continue;c.fillRect(L+6+sp[0]*(R-L-12),y,2.5,2.5);}
+  }
+  c.fillStyle=css("--solid");c.strokeStyle=css("--solid-line");c.lineWidth=1;
+  for(const g of grains){if(g.delay>0)continue;c.beginPath();c.arc(g.x,g.y,3.2,0,6.283);c.fill();c.stroke();}
+  if(zoomed){
+    const my=layer>0?B-layer:B-30;
+    c.beginPath();c.arc(380,my,40,0,6.283);c.lineWidth=3;c.strokeStyle=css("--accent");c.stroke();
+    c.font="700 17px 'Atkinson Hyperlegible',sans-serif";c.fillStyle=css("--accent");c.textAlign="center";c.textBaseline="bottom";
+    c.fillText("zoomed in here",380,my-44);
+  }
+  c.strokeStyle=css("--glass");c.lineWidth=6;c.lineJoin="round";
+  c.beginPath();c.moveTo(L-20,T-6);c.quadraticCurveTo(L,T-2,L,T+16);c.lineTo(L,B);c.lineTo(R,B);c.lineTo(R,T);c.stroke();
+  c.fillStyle=css("--muted");c.font="700 19px 'Atkinson Hyperlegible',sans-serif";c.textAlign="left";c.textBaseline="middle";
+  c.fillText(adds?(saturated()?"saturated Ca(OH)₂(aq)":"Ca(OH)₂(aq)"):"distilled water",L+14,LVL+30);
+  if(layer>20)c.fillText("Ca(OH)₂(s)",L+14,B-layer/2+2);
+}
+function loop(t){
+  const dt=Math.min(.05,(t-last)/1000||0);last=t;
+  if(dropT<1)dropT+=dt/1.4;
+  updMac(dt);
+  if(playing)update(dt);
+  drawMac();drawMol();requestAnimationFrame(loop);
+}
+
+/* ---------- controls ---------- */
+function setPlay(on){playing=on;$("playBtn").textContent=on?"❚❚ Pause":"▶ Play";}
+$("playBtn").onclick=()=>setPlay(!playing);
+$("addBtn").onclick=()=>{
+  if(adds>=MAX_ADDS)return;
+  dropScoop();
+  if(adds===0){newLattice();dropT=0;nextEvent=2.2;}else addRow();
+  adds++;$("addBtn").disabled=adds>=MAX_ADDS;
+  if(adds>=1)$("addBtn").innerHTML="<span>+ Add more Ca(OH)<sub>2</sub>(s)</span>";
+  setPlay(true);
+};
+$("zoomBtn").onclick=()=>{zoomed=!zoomed;$("cover").hidden=zoomed;$("zoomBtn").classList.toggle("on",zoomed);
+  $("zoomBtn").innerHTML=zoomed?"<span>🔍 Zoom out</span>":"<span>🔍 Zoom in</span>";};
+$("resetBtn").onclick=()=>{
+  adds=0;parts=[];sites=[];rows=2;grains=[];layer=0;layerTarget=0;dropT=1;
+  $("addBtn").disabled=false;$("addBtn").innerHTML="<span>+ Add Ca(OH)<sub>2</sub>(s)</span>";setPlay(true);
+};
+
+/* full screen, with a fallback when the page is in a frame that blocks the Fullscreen API */
+const docEl=document.documentElement;
+const fsReq=docEl.requestFullscreen||docEl.webkitRequestFullscreen;
+const fsExit=document.exitFullscreen||document.webkitExitFullscreen;
+const fsCur=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function fsLabel(){const on=!!fsCur()||document.body.classList.contains("pseudo-fs");$("fsBtn").textContent=on?"✕ Exit full screen":"⛶ Full screen";}
+$("fsBtn").onclick=()=>{
+  if(fsCur()){fsExit.call(document);return;}
+  if(document.body.classList.contains("pseudo-fs")){document.body.classList.remove("pseudo-fs");fsLabel();return;}
+  let p;try{p=fsReq&&fsReq.call(docEl);}catch(e){p=Promise.reject(e);}
+  if(!p)p=fsReq?Promise.resolve():Promise.reject();
+  p.then(()=>{if(!fsCur()){document.body.classList.add("pseudo-fs");fsLabel();}})
+   .catch(()=>{document.body.classList.add("pseudo-fs");fsLabel();});
+};
+document.addEventListener("fullscreenchange",fsLabel);document.addEventListener("webkitfullscreenchange",fsLabel);
+addEventListener("keydown",e=>{if(e.key==="f"||e.key==="F")$("fsBtn").click();if(e.key==="Escape"&&document.body.classList.contains("pseudo-fs")){document.body.classList.remove("pseudo-fs");fsLabel();}});
+
+requestAnimationFrame(loop);
+</script>
+</body></html>
