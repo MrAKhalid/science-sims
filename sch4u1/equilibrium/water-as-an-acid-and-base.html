@@ -1,0 +1,340 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Water as an Acid and Base</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,750&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Water as an Acid and Base: autoionization at the particle level | [H3O+] and [OH-] on a log "seesaw" whose product stays at Kw.
+   Controls: drops of 0.10 M HCl / NaOH into 100 mL, temperature 0–40 °C (Kw values from the lesson table), reset. */
+:root{
+  --bg:#EEF3F4; --surface:#FFFFFF; --surface-2:#E5ECEE; --ink:#11232B; --muted:#52646C; --line:#CFDADE;
+  --accent:#0A6A86; --accent-soft:rgba(10,106,134,.12); --on-accent:#FFFFFF;
+  --acid:#C0392B; --acid-soft:rgba(192,57,43,.12); --base:#2563B0; --base-soft:rgba(37,99,176,.12); --ok:#22744A; --ok-soft:rgba(34,116,74,.12);
+  --o:#D8453A; --h:#F4F6F7; --atomline:rgba(0,0,0,.42); --stagebg:#F7FAFB; --liquid:rgba(120,180,210,.20);
+  --font-display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --font-body:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root{
+  --bg:#0E171B; --surface:#152229; --surface-2:#1C2C34; --ink:#E5EEF1; --muted:#97A9B1; --line:#2B3D46;
+  --accent:#4DB6D3; --accent-soft:rgba(77,182,211,.16); --on-accent:#06181F;
+  --acid:#F07A6A; --acid-soft:rgba(240,122,106,.14); --base:#6FA8F0; --base-soft:rgba(111,168,240,.14); --ok:#5DCB8E; --ok-soft:rgba(93,203,142,.14);
+  --o:#EE6A5E; --h:#F1F5F7; --atomline:rgba(0,0,0,.6); --stagebg:#111D22; --liquid:rgba(80,150,190,.16); color-scheme:dark;
+}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.45;overflow-x:clip}
+.wrap{max-width:calc((100vh - 160px)*1700/600 + 60px);margin:0 auto;padding:12px 16px 16px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.eyebrow{font-size:13px;color:var(--muted);font-weight:700}
+h1{font-family:var(--font-display);font-weight:750;font-size:clamp(24px,2.6vw,34px);line-height:1.05;margin:2px 0 0;letter-spacing:-.01em}
+h2{font-family:var(--font-display);font-weight:600;font-size:18px;margin:0 0 6px;text-align:center}
+sub,sup{font-size:.68em;line-height:0}
+.btn{font:inherit;font-weight:700;font-size:15px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 13px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.acid{border-color:var(--acid);color:var(--acid);background:var(--acid-soft)}
+.btn.base{border-color:var(--base);color:var(--base);background:var(--base-soft)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.grid{display:grid;gap:12px;grid-template-columns:minmax(0,10fr) minmax(0,7fr);align-items:start}
+@media (max-width:760px) and (orientation:portrait){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1000/600;border-radius:10px;background:var(--stagebg);border:1px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 16px;font-size:14px;color:var(--muted);margin-top:6px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:center;margin-top:8px}
+.cond{font-size:14px;color:var(--muted);text-align:center;margin-top:4px}
+/* right panel */
+.meas{display:flex;flex-direction:column;gap:10px}
+.row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;align-items:center}
+.row .lab{font-weight:700;font-size:17px;text-align:right}
+.track{position:relative;height:34px;border-radius:8px;background:var(--surface-2);overflow:hidden}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:8px;transition:width .6s ease}
+.fill.h{background:var(--acid)} .fill.oh{background:var(--base)}
+.val{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-family:var(--font-mono);font-weight:600;font-size:15px;color:var(--ink);background:color-mix(in srgb,var(--surface) 80%,transparent);padding:0 6px;border-radius:5px}
+.axis{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-left:84px}
+.phscale{position:relative;height:26px;border-radius:8px;background:linear-gradient(90deg,#E0302A,#E98D8A 45%,#F0F0F0 50%,#8AB4E0 55%,#1F5FB0);margin:4px 0 0 84px}
+.marker{position:absolute;top:-6px;bottom:-6px;width:4px;margin-left:-2px;background:var(--ink);border-radius:2px;transition:left .6s ease}
+.phlab{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-left:84px}
+.big{display:flex;justify-content:space-around;gap:8px;text-align:center;margin-top:4px}
+.big div{flex:1;background:var(--surface-2);border-radius:10px;padding:6px}
+.big .k{font-size:13px;color:var(--muted);font-weight:700}
+.big .v{font-family:var(--font-mono);font-weight:600;font-size:clamp(18px,1.6vw,24px)}
+.reveal{border:1.5px dashed var(--line);border-radius:10px;padding:8px 10px;text-align:center}
+.prod{font-family:var(--font-mono);font-weight:600;font-size:clamp(15px,1.25vw,19px);overflow-wrap:anywhere}
+.verdict{display:inline-block;margin-top:6px;font-weight:700;font-size:18px;padding:3px 14px;border-radius:99px;border:1.5px solid currentColor}
+.verdict.neutral{color:var(--ok);background:var(--ok-soft)} .verdict.acidic{color:var(--acid);background:var(--acid-soft)} .verdict.basic{color:var(--base);background:var(--base-soft)}
+.temp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+.temp input{width:min(260px,60%);accent-color:var(--accent)}
+.temp b{font-family:var(--font-mono);min-width:56px}
+body.pseudo-fs{position:fixed;inset:0;overflow:auto;z-index:2147483000}
+</style></head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div>
+    <div class="eyebrow">SCH4U · Chemical Systems &amp; Equilibrium</div>
+    <h1>Water as an Acid and Base</h1>
+  </div>
+  <button class="btn" id="fsBtn" title="Full screen (F)">⛶ Full screen</button>
+</header>
+
+<div class="grid">
+  <section class="card">
+    <h2>Zoomed in to the water</h2>
+    <canvas id="mol" width="1000" height="600" aria-label="Water molecules transferring protons"></canvas>
+    <div class="legend">
+      <span>2 H<sub>2</sub>O ⇌ H<sub>3</sub>O<sup>+</sup> + OH<sup>−</sup></span>
+      <span>Ions shown far more often than in real water (not to scale)</span>
+      <span>Cl<sup>−</sup> and Na<sup>+</sup> not shown</span>
+    </div>
+    <div class="bar">
+      <button class="btn acid" id="acidBtn">+ Drop of HCl</button>
+      <button class="btn base" id="baseBtn">+ Drop of NaOH</button>
+      <button class="btn" id="resetBtn">↺ Start from pure water</button>
+      <button class="btn" id="playBtn">❚❚ Pause</button>
+    </div>
+    <div class="cond" id="cond"></div>
+  </section>
+
+  <section class="card meas">
+    <h2>Concentrations (mol/L)</h2>
+    <div class="row"><div class="lab">[H<sub>3</sub>O<sup>+</sup>]</div><div class="track"><div class="fill h" id="fH"></div><span class="val" id="vH"></span></div></div>
+    <div class="row"><div class="lab">[OH<sup>−</sup>]</div><div class="track"><div class="fill oh" id="fOH"></div><span class="val" id="vOH"></span></div></div>
+    <div class="axis"><span>10<sup>−14</sup></span><span>10<sup>−10</sup></span><span>10<sup>−7</sup></span><span>10<sup>−4</sup></span><span>10<sup>0</sup></span></div>
+    <div><div class="phscale"><div class="marker" id="mk"></div></div>
+      <div class="phlab"><span>pH 0</span><span>7</span><span>14</span></div></div>
+    <div class="big">
+      <div><div class="k">pH</div><div class="v" id="vpH"></div></div>
+      <div><div class="k">pOH</div><div class="v" id="vpOH"></div></div>
+      <div><div class="k"><i>K</i><sub>w</sub> at this temperature</div><div class="v" id="vKw"></div></div>
+    </div>
+    <div class="reveal">
+      <div id="ans" hidden>
+        <div class="prod" id="prod"></div>
+        <span class="verdict" id="verdict"></span>
+      </div>
+      <button class="btn" id="revBtn" style="margin-top:6px"><span>Show [H<sub>3</sub>O<sup>+</sup>][OH<sup>−</sup>] and the verdict</span></button>
+    </div>
+    <div class="temp">
+      <label for="tSl"><b>Temperature</b></label>
+      <input type="range" id="tSl" min="0" max="40" step="5" value="25">
+      <b id="tV">25 °C</b>
+    </div>
+  </section>
+</div>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* ---------- chemistry ---------- */
+// log10 Kw from the lesson's table (0–40 °C)
+const LOGKW={0:-14.94,5:-14.73,10:-14.53,15:-14.35,20:-14.17,25:-14.00,30:-13.83,35:-13.68,40:-13.53};
+const DROP=0.10*0.050/100;  // one 0.050 mL drop of 0.10 M into 100 mL → 5.0×10⁻⁵ mol/L (volume change ignored)
+let T=25, nA=0, nB=0;
+function state(){
+  const Kw=Math.pow(10,LOGKW[T]), c=(nA-nB)*DROP;      // net strong acid (mol/L); negative = net base
+  const H=c/2+Math.sqrt(c*c/4+Kw), OH=Kw/H;
+  return {Kw,H,OH,pH:-Math.log10(H),pOH:-Math.log10(OH)};
+}
+function sci(x){ // 1.0 × 10⁻⁷ style, 2 sig figs
+  let e=Math.floor(Math.log10(x)), m=x/Math.pow(10,e);
+  if(m>=9.95){m/=10;e++;}
+  const sup=String(e).replace("-","−");
+  return `${m.toFixed(1)} × 10<sup>${sup}</sup>`;
+}
+
+/* ---------- particle model ---------- */
+const W=1000,H=600,N_WATER=14;
+let mols=[], playing=true, last=0, busy=null, idle=3;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function mk(type,x,y){
+  const a=rnd(0,6.28),v=rnd(12,20);
+  return {type,x:x??rnd(60,W-60),y:y??rnd(60,H-60),vx:Math.cos(a)*v,vy:Math.sin(a)*v,ang:rnd(0,6.28),spin:rnd(-.4,.4),ring:null,ringT:0,fade:1};
+}
+function reset(){mols=[];busy=null;for(let i=0;i<N_WATER;i++)mols.push(mk("w"));placeApart();
+  const a=mols[0],b=mols[1];a.type="h3o";b.type="oh";}
+function placeApart(){for(let k=0;k<200;k++)for(const a of mols)for(const b of mols){if(a===b)continue;const d=Math.hypot(a.x-b.x,a.y-b.y);if(d<90){a.x=rnd(60,W-60);a.y=rnd(60,H-60);}}}
+const count=t=>mols.filter(m=>m.type===t&&!m.gone).length;
+function targets(){ // symbolic counts: 1 and 1 when neutral; the side in excess grows, the other side vanishes
+  const s=state(), r=(s.pOH-s.pH)/2;      // >0 acidic
+  if(Math.abs(r)<0.5) return {h:1,oh:1};
+  const n=Math.min(5,1+Math.ceil(Math.abs(r)));
+  return r>0?{h:n,oh:0}:{h:0,oh:n};
+}
+function nearestPair(A,B){
+  let best=null,bd=1e9;
+  for(const a of mols)if(a.type===A&&!a.gone)for(const b of mols)if(b.type===B&&b!==a&&!b.gone){const d=Math.hypot(a.x-b.x,a.y-b.y);if(d<bd){bd=d;best=[a,b];}}
+  return best;
+}
+// proton hop from donor to acceptor: donor moves next to acceptor, an H slides across, types swap
+function hop(donor,acceptor,after){
+  busy={kind:"hop",d:donor,a:acceptor,t:0,phase:0,after};
+  donor.ring="go";acceptor.ring="go";donor.ringT=acceptor.ringT=99;
+}
+function incoming(kind){ // a proton from HCl or an OH⁻ from NaOH arrives from the top
+  if(kind==="h"){
+    const w=mols.filter(m=>m.type==="w"&&!m.gone).sort((a,b)=>a.y-b.y)[0];
+    busy={kind:"inH",w,t:0,x0:w.x,y0:-20};
+  }else{
+    const o=mk("oh",rnd(150,W-150),-30);o.vx=0;o.vy=0;mols.push(o);
+    busy={kind:"inOH",o,t:0,ty:rnd(150,300)};
+  }
+}
+function step(){ // move one event toward the target counts, or show the dynamic equilibrium
+  if(busy)return;
+  const t=targets(),h=count("h3o"),oh=count("oh");
+  if(h>t.h&&oh>0){const p=nearestPair("h3o","oh");hop(p[0],p[1],()=>{p[0].type="w";p[1].type="w";});return;}           // H3O⁺ + OH⁻ → 2 H2O
+  if(oh>t.oh&&h>0){const p=nearestPair("h3o","oh");hop(p[0],p[1],()=>{p[0].type="w";p[1].type="w";});return;}
+  if(h<t.h&&oh<t.oh){const p=nearestPair("w","w");hop(p[0],p[1],()=>{p[0].type="oh";p[1].type="h3o";});return;}       // 2 H2O → H3O⁺ + OH⁻
+  if(h<t.h){incoming("h");return;}
+  if(oh<t.oh){incoming("oh");return;}
+  if(h>t.h){incoming("oh");return;}   // NaOH's OH⁻ arrives, then neutralizes an H3O⁺
+  if(oh>t.oh){incoming("h");return;}
+  // at the target: in near-neutral water, show the equilibrium running both ways
+  if(t.h===1&&t.oh===1&&idle<=0){
+    const p=nearestPair("h3o","oh");
+    hop(p[0],p[1],()=>{p[0].type="w";p[1].type="w";});
+    idle=7;
+  }
+}
+function update(dt){
+  idle-=dt;
+  for(const m of mols){
+    if(m.gone){m.fade-=dt*1.2;continue;}
+    if(m.ringT>0&&m.ringT<99){m.ringT-=dt;if(m.ringT<=0)m.ring=null;}
+    if(busy&&(m===busy.d||m===busy.a||m===busy.o||m===busy.w))continue;
+    m.x+=m.vx*dt;m.y+=m.vy*dt;m.ang+=m.spin*dt;
+    m.vx+=rnd(-6,6)*dt;m.vy+=rnd(-6,6)*dt;
+    const sp=Math.hypot(m.vx,m.vy)||1;if(sp>22){m.vx*=22/sp;m.vy*=22/sp;}if(sp<10){m.vx*=10/sp;m.vy*=10/sp;}
+    if(m.x<50){m.x=50;m.vx=Math.abs(m.vx);}if(m.x>W-50){m.x=W-50;m.vx=-Math.abs(m.vx);}
+    if(m.y<50){m.y=50;m.vy=Math.abs(m.vy);}if(m.y>H-50){m.y=H-50;m.vy=-Math.abs(m.vy);}
+  }
+  mols=mols.filter(m=>!(m.gone&&m.fade<=0));
+  const live=mols.filter(m=>!m.gone);
+  for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++){
+    const a=live[i],b=live[j];if(busy&&busy.kind==="hop"&&((a===busy.d&&b===busy.a)||(a===busy.a&&b===busy.d)))continue;
+    const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
+    if(d<78){const k=(78-d)/2/d*.1;a.x-=dx*k;a.y-=dy*k;b.x+=dx*k;b.y+=dy*k;}
+  }
+  if(busy){
+    busy.t+=dt;
+    if(busy.kind==="hop"){
+      const {d,a}=busy;
+      if(busy.phase===0){ // donor drifts beside acceptor
+        const ang=Math.atan2(d.y-a.y,d.x-a.x),tx=a.x+Math.cos(ang)*62,ty=a.y+Math.sin(ang)*62;
+        d.x+=(tx-d.x)*Math.min(1,dt*3);d.y+=(ty-d.y)*Math.min(1,dt*3);
+        if(Math.hypot(tx-d.x,ty-d.y)<3||busy.t>2){busy.phase=1;busy.t=0;}
+      }else if(busy.t>1){ // H has slid across
+        busy.after();d.ring="done";a.ring="done";d.ringT=a.ringT=2.5;busy=null;
+      }
+    }else if(busy.kind==="inH"){
+      if(busy.t>1.1){busy.w.type="h3o";busy.w.ring="done";busy.w.ringT=2.5;busy=null;}
+    }else if(busy.kind==="inOH"){
+      const o=busy.o;o.y+=(busy.ty-o.y)*Math.min(1,dt*3);
+      if(busy.t>1.1){const a=rnd(0,6.28);o.vx=Math.cos(a)*14;o.vy=Math.sin(a)*14;o.ring="done";o.ringT=2.5;busy=null;}
+    }
+  }
+  if(!busy)step();
+}
+
+/* ---------- drawing ---------- */
+const cv=$("mol"),cx=cv.getContext("2d");
+function ball(x,y,r,fill){
+  const g=cx.createRadialGradient(x-r*.35,y-r*.35,r*.15,x,y,r);
+  g.addColorStop(0,"rgba(255,255,255,.75)");g.addColorStop(.35,fill);g.addColorStop(1,fill);
+  cx.beginPath();cx.arc(x,y,r,0,6.283);cx.fillStyle=g;cx.fill();cx.lineWidth=1.5;cx.strokeStyle=css("--atomline");cx.stroke();
+}
+function label(x,y,t,col){
+  cx.font="700 22px 'Atkinson Hyperlegible',sans-serif";cx.textAlign="center";cx.textBaseline="middle";
+  cx.lineWidth=4;cx.strokeStyle=css("--stagebg");cx.strokeText(t,x,y);cx.fillStyle=col;cx.fillText(t,x,y);
+}
+const RO=20,RHy=11,BL=24;
+function hAngles(type){return type==="w"?[-0.91,0.91]:type==="h3o"?[-2.09,0,2.09]:[0];}
+function drawMol(m,skipH){
+  cx.globalAlpha=m.gone?Math.max(0,m.fade):1;
+  const angs=hAngles(m.type);
+  angs.forEach((a,i)=>{if(skipH===i)return;ball(m.x+Math.cos(m.ang+a)*BL,m.y+Math.sin(m.ang+a)*BL,RHy,css("--h"));});
+  ball(m.x,m.y,RO,css("--o"));
+  if(m.type==="h3o")label(m.x+30,m.y-30,"+",css("--acid"));
+  if(m.type==="oh")label(m.x+30,m.y-30,"−",css("--base"));
+  if(m.ring){cx.beginPath();cx.arc(m.x,m.y,RO+BL+4,0,6.283);cx.lineWidth=3.5;
+    cx.strokeStyle=m.type==="h3o"?css("--acid"):m.type==="oh"?css("--base"):css("--accent");
+    cx.globalAlpha*=m.ringT>=99?0.9:Math.min(1,m.ringT/1);cx.stroke();}
+  cx.globalAlpha=1;
+}
+function draw(){
+  cx.clearRect(0,0,W,H);cx.fillStyle=css("--liquid");cx.fillRect(0,0,W,H);
+  for(const m of mols){
+    let skip=null;
+    if(busy&&busy.kind==="hop"&&busy.phase===1&&m===busy.d)skip=hAngles(m.type).length-1;
+    drawMol(m,skip);
+  }
+  if(busy&&busy.kind==="hop"&&busy.phase===1){ // the moving proton
+    const {d,a}=busy,ang=d.ang+hAngles(d.type).slice(-1)[0];
+    const sx=d.x+Math.cos(ang)*BL,sy=d.y+Math.sin(ang)*BL,k=Math.min(1,busy.t/1);
+    const ex=a.x+(d.x-a.x)/Math.hypot(d.x-a.x,d.y-a.y)*BL,ey=a.y+(d.y-a.y)/Math.hypot(d.x-a.x,d.y-a.y)*BL;
+    const x=sx+(ex-sx)*k,y=sy+(ey-sy)*k;ball(x,y,RHy,css("--h"));
+    cx.beginPath();cx.arc(x,y,RHy+6,0,6.283);cx.strokeStyle=css("--accent");cx.lineWidth=3;cx.stroke();
+  }
+  if(busy&&busy.kind==="inH"){ // H⁺ from HCl drops onto the nearest water
+    const k=Math.min(1,busy.t/1.1),x=busy.x0,y=-20+(busy.w.y-BL-(-20))*k;
+    ball(x,y,RHy,css("--h"));label(x+18,y-16,"+",css("--acid"));
+    cx.beginPath();cx.arc(x,y,RHy+6,0,6.283);cx.strokeStyle=css("--acid");cx.lineWidth=3;cx.stroke();
+  }
+  cx.font="700 18px 'Atkinson Hyperlegible',sans-serif";cx.textAlign="left";cx.textBaseline="top";cx.fillStyle=css("--muted");
+  const h=count("h3o"),oh=count("oh");
+  cx.fillText(`H₃O⁺ shown: ${h}    OH⁻ shown: ${oh}`,16,12);
+}
+function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(playing)update(dt);draw();requestAnimationFrame(loop);}
+
+/* ---------- right panel ---------- */
+let revealed=false;
+const pos=c=>Math.max(0,Math.min(100,(14+Math.log10(c))/14*100));
+function render(){
+  const s=state();
+  $("fH").style.width=pos(s.H)+"%";$("fOH").style.width=pos(s.OH)+"%";
+  $("vH").innerHTML=sci(s.H);$("vOH").innerHTML=sci(s.OH);
+  $("mk").style.left=Math.max(0,Math.min(100,s.pH/14*100))+"%";
+  $("vpH").textContent=s.pH.toFixed(2);$("vpOH").textContent=s.pOH.toFixed(2);$("vKw").innerHTML=sci(s.Kw);
+  $("prod").innerHTML=`(${sci(s.H)})(${sci(s.OH)}) = ${sci(s.H*s.OH)}`;
+  const r=Math.log10(s.H/s.OH),v=Math.abs(r)<0.02?"neutral":r>0?"acidic":"basic";
+  $("verdict").className="verdict "+v;
+  $("verdict").innerHTML=v==="neutral"?"Neutral: [H<sub>3</sub>O<sup>+</sup>] = [OH<sup>−</sup>]":v==="acidic"?"Acidic: [H<sub>3</sub>O<sup>+</sup>] &gt; [OH<sup>−</sup>]":"Basic: [H<sub>3</sub>O<sup>+</sup>] &lt; [OH<sup>−</sup>]";
+  $("ans").hidden=!revealed;
+  $("revBtn").innerHTML=revealed?"Hide":"<span>Show [H<sub>3</sub>O<sup>+</sup>][OH<sup>−</sup>] and the verdict</span>";
+  $("tV").textContent=T+" °C";
+  $("cond").innerHTML=`100 mL of water at ${T} °C · drops of 0.10 M: HCl ${nA}, NaOH ${nB}`;
+  $("acidBtn").disabled=nA>=40;$("baseBtn").disabled=nB>=40;
+}
+function hide(){revealed=false;}
+$("acidBtn").onclick=()=>{nA++;hide();render();};
+$("baseBtn").onclick=()=>{nB++;hide();render();};
+$("resetBtn").onclick=()=>{nA=0;nB=0;T=25;$("tSl").value=25;hide();reset();render();};
+$("tSl").oninput=e=>{T=+e.target.value;hide();render();};
+$("revBtn").onclick=()=>{revealed=!revealed;render();};
+$("playBtn").onclick=()=>{playing=!playing;$("playBtn").textContent=playing?"❚❚ Pause":"▶ Play";};
+
+/* full screen, with a fallback when the page is in a frame that blocks the Fullscreen API */
+const docEl=document.documentElement;
+const fsReq=docEl.requestFullscreen||docEl.webkitRequestFullscreen;
+const fsExit=document.exitFullscreen||document.webkitExitFullscreen;
+const fsCur=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function fsLabel(){const on=!!fsCur()||document.body.classList.contains("pseudo-fs");$("fsBtn").textContent=on?"✕ Exit full screen":"⛶ Full screen";}
+$("fsBtn").onclick=()=>{
+  if(fsCur()){fsExit.call(document);return;}
+  if(document.body.classList.contains("pseudo-fs")){document.body.classList.remove("pseudo-fs");fsLabel();return;}
+  let p;try{p=fsReq&&fsReq.call(docEl);}catch(e){p=Promise.reject(e);}
+  if(!p)p=fsReq?Promise.resolve():Promise.reject();
+  p.then(()=>{if(!fsCur()){document.body.classList.add("pseudo-fs");fsLabel();}})
+   .catch(()=>{document.body.classList.add("pseudo-fs");fsLabel();});
+};
+document.addEventListener("fullscreenchange",fsLabel);document.addEventListener("webkitfullscreenchange",fsLabel);
+addEventListener("keydown",e=>{if(e.target.matches("input"))return;if(e.key==="f"||e.key==="F")$("fsBtn").click();if(e.key==="Escape"&&document.body.classList.contains("pseudo-fs")){document.body.classList.remove("pseudo-fs");fsLabel();}});
+
+reset();render();requestAnimationFrame(loop);
+</script>
+</body></html>
