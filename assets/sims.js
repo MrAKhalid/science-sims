@@ -2,7 +2,7 @@
 // 1. Put the .html file in the right course/unit folder.
 // 2. Add one line to that unit's "sims" list below: { title, file, blurb }.
 // Bump this number whenever a simulation file changes, so browsers load the new copy.
-window.SIMS_VERSION = "202612051700";
+window.SIMS_VERSION = "202612071200";
 
 window.COURSES = {
   sph4u1: {
@@ -47,6 +47,7 @@ window.COURSES = {
         { title: "Le Châtelier's Principle", file: "le-chateliers-principle.html", blurb: "Disturb a gas equilibrium by changing concentration, pressure or temperature and watch the shift on a concentration vs time graph. Pause to predict before revealing the explanation." },
         { title: "Equilibrium Problem Practice", file: "equilibrium-problem-practice.html", blurb: "Endless random equilibrium problems at four difficulty levels covering K, ICE tables, Ksp and pH, with full worked solutions." },
         { title: "Introduction to Acids and Bases", file: "intro-to-acids-and-bases.html", blurb: "Compare Arrhenius and Brønsted–Lowry with moving ball-and-stick molecules, then see the difference between dissolving and ionizing." },
+        { title: "Water as an Acid and Base", file: "water-as-an-acid-and-base.html", blurb: "Watch water molecules trade protons, then add acid or base and change the temperature to see [H₃O⁺] and [OH⁻] move like a seesaw while their product stays at Kw." },
         { title: "Ksp of Ca(OH)₂ Pre-Lab", file: "ksp-of-calcium-hydroxide-pre-lab.html", blurb: "For the Ksp of calcium hydroxide lab: add Ca(OH)₂ to water, watch most of it sink, then zoom in to see the saturated solution at dynamic equilibrium." },
       ]},
       { id: "electrochemistry", name: "Electrochemistry", sims: [] }
