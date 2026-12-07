@@ -53,9 +53,6 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:1000/600;border-radius:
 .fill.h{background:var(--acid)} .fill.oh{background:var(--base)}
 .val{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-family:var(--font-mono);font-weight:600;font-size:15px;color:var(--ink);background:color-mix(in srgb,var(--surface) 80%,transparent);padding:0 6px;border-radius:5px}
 .axis{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-left:84px}
-.phscale{position:relative;height:26px;border-radius:8px;background:linear-gradient(90deg,#E0302A,#E98D8A 45%,#F0F0F0 50%,#8AB4E0 55%,#1F5FB0);margin:4px 0 0 84px}
-.marker{position:absolute;top:-6px;bottom:-6px;width:4px;margin-left:-2px;background:var(--ink);border-radius:2px;transition:left .6s ease}
-.phlab{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-left:84px}
 .big{display:flex;justify-content:space-around;gap:8px;text-align:center;margin-top:4px}
 .big div{flex:1;background:var(--surface-2);border-radius:10px;padding:6px}
 .big .k{font-size:13px;color:var(--muted);font-weight:700}
@@ -67,6 +64,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:1000/600;border-radius:
 .temp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
 .temp input{width:min(260px,60%);accent-color:var(--accent)}
 .temp b{font-family:var(--font-mono);min-width:56px}
+#phFig{display:block;width:100%;height:auto;border-top:1px solid var(--line);padding-top:6px}
 body.pseudo-fs{position:fixed;inset:0;overflow:auto;z-index:2147483000}
 </style></head>
 <body>
@@ -102,8 +100,6 @@ body.pseudo-fs{position:fixed;inset:0;overflow:auto;z-index:2147483000}
     <div class="row"><div class="lab">[H<sub>3</sub>O<sup>+</sup>]</div><div class="track"><div class="fill h" id="fH"></div><span class="val" id="vH"></span></div></div>
     <div class="row"><div class="lab">[OH<sup>−</sup>]</div><div class="track"><div class="fill oh" id="fOH"></div><span class="val" id="vOH"></span></div></div>
     <div class="axis"><span>10<sup>−14</sup></span><span>10<sup>−10</sup></span><span>10<sup>−7</sup></span><span>10<sup>−4</sup></span><span>10<sup>0</sup></span></div>
-    <div><div class="phscale"><div class="marker" id="mk"></div></div>
-      <div class="phlab"><span>pH 0</span><span>7</span><span>14</span></div></div>
     <div class="big">
       <div><div class="k">pH</div><div class="v" id="vpH"></div></div>
       <div><div class="k">pOH</div><div class="v" id="vpOH"></div></div>
@@ -121,6 +117,7 @@ body.pseudo-fs{position:fixed;inset:0;overflow:auto;z-index:2147483000}
       <input type="range" id="tSl" min="0" max="40" step="5" value="25">
       <b id="tV">25 °C</b>
     </div>
+    <svg id="phFig" viewBox="0 0 600 206" role="img" aria-label="pH scale showing how [H3O+] and [OH-] trade off"></svg>
   </section>
 </div>
 </div>
@@ -291,6 +288,45 @@ function draw(){
 }
 function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(playing)update(dt);draw();requestAnimationFrame(loop);}
 
+/* ---------- pH scale figure: [H3O+] wedge vs [OH-] wedge, marker at the current pH ---------- */
+function e10(v){ // "10" with a superscript exponent, as SVG tspans
+  const r=Math.round(v*10)/10, t=(Number.isInteger(r)?String(r):r.toFixed(1)).replace("-","−");
+  return `10<tspan dy="-9" font-size="12">${t}</tspan><tspan dy="9"></tspan>`;
+}
+function drawFig(s){
+  const X0=124,X1=566,Y0=74,Y1=146,pKw=-Math.log10(s.Kw),X=ph=>X0+(X1-X0)*ph/14;
+  const acid=css("--acid"),base=css("--base"),ink=css("--ink"),mut=css("--muted"),ok=css("--ok"),bg=css("--surface");
+  const ticks=[0,4,7,10,14];
+  let g=`<defs>
+    <linearGradient id="gA" x1="0" x2="1"><stop offset="0" stop-color="${acid}"/><stop offset="1" stop-color="${acid}" stop-opacity=".08"/></linearGradient>
+    <linearGradient id="gB" x1="0" x2="1"><stop offset="0" stop-color="${base}" stop-opacity=".08"/><stop offset="1" stop-color="${base}"/></linearGradient></defs>`;
+  g+=`<text x="${X0-20}" y="14" font-size="14" font-weight="700" fill="${acid}">◀ increasing acidity</text>`;
+  g+=`<text x="${X1+20}" y="14" font-size="14" font-weight="700" fill="${base}" text-anchor="end">increasing basicity ▶</text>`;
+  g+=`<text x="4" y="40" font-size="14" font-weight="700" fill="${mut}">pH</text>`;
+  g+=`<text x="4" y="63" font-size="14" font-weight="700" fill="${acid}">[H₃O⁺]</text>`;
+  g+=`<text x="4" y="172" font-size="14" font-weight="700" fill="${base}">[OH⁻]</text>`;
+  for(const t of ticks){
+    g+=`<text x="${X(t)}" y="40" font-size="15" font-family="JetBrains Mono,monospace" font-weight="600" fill="${ink}" text-anchor="middle">${t}</text>`;
+    g+=`<text x="${X(t)}" y="63" font-size="15" font-family="JetBrains Mono,monospace" fill="${acid}" text-anchor="middle">${e10(-t)}</text>`;
+    g+=`<text x="${X(t)}" y="172" font-size="15" font-family="JetBrains Mono,monospace" fill="${base}" text-anchor="middle">${e10(t-pKw)}</text>`;
+  }
+  // wedges: [H3O+] shrinks left→right, [OH-] grows (heights follow the log scale; the line where they meet is where pH + pOH = pKw)
+  g+=`<polygon points="${X0},${Y0} ${X1},${Y0} ${X0},${Y1}" fill="url(#gA)"/>`;
+  g+=`<polygon points="${X1},${Y0} ${X1},${Y1} ${X0},${Y1}" fill="url(#gB)"/>`;
+  g+=`<rect x="${X0}" y="${Y0}" width="${X1-X0}" height="${Y1-Y0}" fill="none" stroke="${mut}" stroke-width="1.5" rx="3"/>`;
+  g+=`<text x="${X0+12}" y="${Y0+30}" font-size="24" font-weight="700" fill="${bg}">H₃O⁺</text>`;
+  g+=`<text x="${X1-12}" y="${Y1-12}" font-size="24" font-weight="700" fill="${bg}" text-anchor="end">OH⁻</text>`;
+  // neutral line (moves with temperature)
+  const xn=X(pKw/2);
+  g+=`<line x1="${xn}" x2="${xn}" y1="${Y0-4}" y2="${Y1+4}" stroke="${ok}" stroke-width="2" stroke-dasharray="5 4"/>`;
+  g+=`<text x="${xn}" y="${Y1+46}" font-size="13" font-weight="700" fill="${ok}" text-anchor="middle">neutral: pH ${(pKw/2).toFixed(2)}</text>`;
+  // current pH marker
+  const xp=X(Math.max(0,Math.min(14,s.pH)));
+  g+=`<line x1="${xp}" x2="${xp}" y1="${Y0-8}" y2="${Y1+8}" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>`;
+  g+=`<polygon points="${xp-7},${Y0-14} ${xp+7},${Y0-14} ${xp},${Y0-6}" fill="${ink}"/>`;
+  $("phFig").innerHTML=g;
+}
+
 /* ---------- right panel ---------- */
 let revealed=false;
 const pos=c=>Math.max(0,Math.min(100,(14+Math.log10(c))/14*100));
@@ -298,7 +334,6 @@ function render(){
   const s=state();
   $("fH").style.width=pos(s.H)+"%";$("fOH").style.width=pos(s.OH)+"%";
   $("vH").innerHTML=sci(s.H);$("vOH").innerHTML=sci(s.OH);
-  $("mk").style.left=Math.max(0,Math.min(100,s.pH/14*100))+"%";
   $("vpH").textContent=s.pH.toFixed(2);$("vpOH").textContent=s.pOH.toFixed(2);$("vKw").innerHTML=sci(s.Kw);
   $("prod").innerHTML=`(${sci(s.H)})(${sci(s.OH)}) = ${sci(s.H*s.OH)}`;
   const r=Math.log10(s.H/s.OH),v=Math.abs(r)<0.02?"neutral":r>0?"acidic":"basic";
@@ -307,6 +342,7 @@ function render(){
   $("ans").hidden=!revealed;
   $("revBtn").innerHTML=revealed?"Hide":"<span>Show [H<sub>3</sub>O<sup>+</sup>][OH<sup>−</sup>] and the verdict</span>";
   $("tV").textContent=T+" °C";
+  drawFig(s);
   $("cond").innerHTML=`100 mL of water at ${T} °C · drops of 0.10 M: HCl ${nA}, NaOH ${nB}`;
   $("acidBtn").disabled=nA>=40;$("baseBtn").disabled=nB>=40;
 }
