@@ -694,6 +694,7 @@ GEN.square = () => {
   else if (kind === '11') { x = a * r / (r + 1); }
   else { x = a * r / (1 + 2 * r); }
   const e = {}; for (const s of S) e[s.f] = s.side === 'R' ? a - s.n * x : s.n * x;
+  if (Math.abs(Kof(rx, e) / Kg.v - 1) > 1e-6) throw new Error("square K mismatch");
   const sf = Math.min(3, ...I.gv.map(z => z.sf), Kg.sf);
   const prod = rx.P[0], reac = rx.R[0];
   const ivs = S.map(s => s.side === 'R' ? aS : '0');
@@ -1135,6 +1136,7 @@ GEN.quadratic = () => {
   x = roots.find(r => r > 0 && r < minX);
   if (x === undefined) fail();
   for (const s of S) e[s.f] = s.side === 'R' ? I.i[s.f] - s.n * x : s.n * x;
+  if (Math.abs(Kof(rx, e) / Kg.v - 1) > 1e-6) throw new Error('quadratic K mismatch ' + kind);
   if (Object.values(e).some(v => v < 0.003)) fail();
   const iS = f => I.d[f];
   const ivs = S.map(s => s.side === 'R' ? iS(s.f) : '0');
@@ -1301,9 +1303,10 @@ GEN.hetero3 = () => {
       solve = ln(KEQ, '=', kExpr(rx.P, rx.R)) + lni(Kg.h, '=', frac('x', `${aS} − x`)) + lni(`(${Kg.h})(${aS}) − ${Kg.h}x = x`) + lni('x', '=', frac(`(${Kg.h})(${aS})`, `1 + ${Kg.h}`), '=', fI(x));
     } else if (form === 'root') {
       const n = aR[0].n;
-      Kg = G(rlog(0.05, 20), 2); const r = Math.pow(Kg.v, 1 / n); x = a * r / (1 + r);
-      solve = ln(KEQ, '=', kExpr(rx.P, rx.R)) + lni(Kg.h, '=', frac(`(x)<sup>${n}</sup>`, `(${aS} − x)<sup>${n}</sup>`)) + note(`Perfect ${n === 2 ? 'square' : 'fourth power'} ☺: take the ${n === 2 ? 'square' : 'fourth'} root of both sides.`) +
-        lni(root(Kg.h, n), '=', frac('x', `${aS} − x`)) + lni(fI(r), '=', frac('x', `${aS} − x`)) + lni('x', '=', frac(`(${fI(r)})(${aS})`, `1 + ${fI(r)}`), '=', fI(x));
+      Kg = G(rlog(0.05, 20), 2); const r = Math.pow(Kg.v, 1 / n); x = a * r / (n * (1 + r));
+      solve = ln(KEQ, '=', kExpr(rx.P, rx.R)) + lni(Kg.h, '=', frac(`(${n}x)<sup>${n}</sup>`, `(${aS} − ${n}x)<sup>${n}</sup>`)) + note(`Perfect ${n === 2 ? 'square' : 'fourth power'} ☺: take the ${n === 2 ? 'square' : 'fourth'} root of both sides.`) +
+        lni(root(Kg.h, n), '=', frac(`${n}x`, `${aS} − ${n}x`)) + lni(fI(r), '=', frac(`${n}x`, `${aS} − ${n}x`)) + lni(`(${fI(r)})(${aS}) − ${n}(${fI(r)})x = ${n}x`) +
+        lni('x', '=', frac(`(${fI(r)})(${aS})`, `${n} + ${n}(${fI(r)})`), '=', fI(x));
     } else { // inv2: A + B ⇌ solid, equal starts
       const eq = a * rnd(0.15, 0.6);
       Kg = G(1 / (eq * eq), 3); const r = Math.sqrt(Kg.v); x = a - 1 / r;
@@ -1314,6 +1317,7 @@ GEN.hetero3 = () => {
   }
   const e = {}; for (const s of A) e[s.f] = s.side === 'R' ? I.i[s.f] - s.n * x : s.n * x;
   if (Object.values(e).some(v => v <= 0.003)) fail();
+  if (Math.abs(Kof(rx, e) / Kg.v - 1) > 1e-6) throw new Error('hetero3 K mismatch ' + rx.form);
   const ask = form === 'inv2' ? aR[0] : act(rx.P)[0];
   const sf = Math.min(Kg.sf, ...I.gv.map(z => z.sf), 3);
   const text = `<p>${I.text}${aR.length ? `${I.mol ? '' : ''} with excess ${rx.R.concat(rx.P).filter(isCond).filter(s => s.side !== 'P' || true).filter(s => rx.R.includes(s)).map(s => sp(s.f, s.st)).join(', ')}` : ''}${aR.length ? ` at ${T}` : ''}.</p>${rxHTML(rx, `${KEQ} = ${Kg.h}`)}<p>Determine the equilibrium concentration of ${chem(ask.f)}.</p>`.replace(' with excess  at', ' at');
@@ -1338,6 +1342,7 @@ function hetQuad() {
   const x = (-B + Math.sqrt(B * B - 4 * A2 * C)) / (2 * A2), x2 = (-B - Math.sqrt(B * B - 4 * A2 * C)) / (2 * A2);
   const e = {}; for (const s of A) e[s.f] = s.side === 'R' ? I.i[s.f] - s.n * x : s.n * x;
   if (Object.values(e).some(v => v <= 0.003)) fail();
+  if (Math.abs(Kof(rx, e) / Kg.v - 1) > 1e-6) throw new Error('hetQuad K mismatch');
   const ask = act(rx.P)[0];
   const sf = Math.min(Kg.sf, ...I.gv.map(z => z.sf));
   const T = tempTxt().replace('a certain temperature', 'a constant temperature');
@@ -1385,6 +1390,7 @@ GEN.qshift = () => {
   const xs = (a * r - b) / (pn + r * rn); // signed: + right, − left
   const y = Math.abs(xs);
   const e = {}; for (const s of S) e[s.f] = s.side === 'R' ? a - Math.sign(xs) * s.n * y : b + Math.sign(xs) * s.n * y;
+  if (Math.abs(Kof(rx, e) / Kg.v - 1) > 1e-6) throw new Error('qshift K mismatch');
   if (Object.values(e).some(v => v < 0.004)) fail();
   const sf = Math.min(aG.sf, bG.sf, Kg.sf);
   const aS = aG.h, bS = bG.h;
@@ -1540,7 +1546,7 @@ function chooseType(level) {
 // Questions held back for tests are stored only as one-way codes, so they can't be read from this file.
 function qCode(str) { let h = 0x811c9dc5; for (const c of str) { h ^= c.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); }
 const qSig = q => q.key || (q.type + '|' + q.text.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
-const HELD = new Set(['19vkq5k','hx7hti','fi69uh','5jfj54','qebv64','1s65tfj','2farnt','wyzmt4','tap7q0','16812wx','1y5vhxp','26fk9q','16cdunh','ya55zj','ffu6eq','w011vz','1dnst1s','arbi0y','t6azk','16va0pi','ovtky','1x6875o','11yj7n0','1gq539','1hsthfh','1leb9j3','15sw5dq','iq5ecv','hrf884','7r7w4c','1a0ytix','1mygjfv','jd4152','47obhd','1s95g68','10mhi7l','1hc3aro','1xxdjr8','k3ccrw','156eopg','1rpp3t7','bi8cv8','tmu2wg','5lqxc0','1y5vadd','iedqhl']);
+const HELD = new Set(['19vkq5k','hx7hti','fi69uh','5jfj54','qebv64','1s65tfj','2farnt','wyzmt4','tap7q0','16812wx','1y5vhxp','26fk9q','16cdunh','ya55zj','ffu6eq','w011vz','1dnst1s','arbi0y','t6azk','16va0pi','ovtky','1x6875o','11yj7n0','1gq539','1hsthfh','1leb9j3','15sw5dq','g0jpns','hrf884','7r7w4c','1a0ytix','1mygjfv','jd4152','47obhd','1s95g68','10mhi7l','1hc3aro','1xxdjr8','k3ccrw','156eopg','1rpp3t7','bi8cv8','tmu2wg','5lqxc0','1y5vadd','iedqhl']);
 function makeQuestion(type) {
   for (let k = 0; k < 400; k++) {
     try { const q = { type, ...GEN[type]() }; if (HELD.has(qCode(qSig(q)))) continue; return q; } catch (e) { if (e !== RETRY) throw e; }
