@@ -341,7 +341,7 @@ const KSP_EXTRA = [
 // Ka table C9 (monoprotic, values printed on the sheet). Ethanoic acid and aluminum ion are left out: their Ka values are hidden on the sheet.
 const ACIDS = [
   { name: 'iron(III) ion', ha: 'Fe(H2O)6^3+', a: 'Fe(H2O)5(OH)^2+', K: 1.5e-3, ion: true },
-  { name: 'citric acid', ha: 'H3C6H5O7', a: 'H2C6H5O7^-', K: 7.4e-4, salt: ['sodium dihydrogen citrate', 'NaH2C6H5O7'] },
+  { name: 'citric acid', ha: 'H3C6H5O7', a: 'H2C6H5O7^-', K: 7.4e-4 }, // no salt: H2C6H5O7⁻ is amphiprotic and its Ka2 beats its Kb, so NaH2C6H5O7 is acidic, not basic
   { name: 'nitrous acid', ha: 'HNO2', a: 'NO2^-', K: 7.2e-4, salt: ['sodium nitrite', 'NaNO2'] },
   { name: 'hydrofluoric acid', ha: 'HF', a: 'F^-', K: 6.6e-4, salt: ['sodium fluoride', 'NaF'] },
   { name: 'hydrogen cyanate', ha: 'HOCN', a: 'OCN^-', K: 3.5e-4, salt: ['potassium cyanate', 'KOCN'] },
@@ -950,6 +950,10 @@ GEN.commonIon = () => {
   else s = Math.pow(salt.K / Math.pow(C, cf), 1 / cn) / cn;
   const added = useAnion ? cn * s : cf * s;
   if (added / C > 0.05 || C / salt.K < 1000) fail();
+  // the approximation must really hold: compare with the exact solubility (the x added to the common ion kept)
+  const exactF = z => (useAnion ? Math.pow(cf * z, cf) * Math.pow(C + cn * z, cn) : Math.pow(C + cf * z, cf) * Math.pow(cn * z, cn)) - salt.K;
+  const sExact = bisect(exactF, 0, s * 1.5);
+  if (Math.abs(s / sExact - 1) > 0.03) fail();
   const sPure = Math.pow(salt.K / kspCoef(salt), 1 / (cf + cn));
   const Cs = fmtN(C, cs.sf);
   const text = `<p>Determine the molar solubility of ${salt.name}, ${chem(salt.f)}, in a ${cs.h} mol/L solution of ${srcName}, ${sp(srcF, 'aq')}, at 25°C.</p><p class="why">Use the K<sub>sp</sub> value from your reference sheet.</p>`;
@@ -970,7 +974,7 @@ GEN.commonIon = () => {
   sol += lni('x', '=', nU > 1 ? root(coefU > 1 ? frac(fI(xPow), coefU) : fI(xPow), nU) : frac(fmtN(salt.K, 2), pw(`(${Cs})`, useAnion ? cn : cf)));
   sol += ln('∴ molar solubility', '=', boxA(fmtN(s, 2) + ' mol/L'));
   sol += note(`Does this make sense? Yes: in pure water the molar solubility is ${fmtN(sPure, 2)} mol/L. The common ion shifts the equilibrium left, so much less dissolves.`);
-  return { tag: 'Ksp · common ion', text, parts: [{ kind: 'num', label: '<span class="pq">molar solubility</span>', ans: s, sf: 2, unit: 'M', what: 'conc' }],
+  return { tag: 'Ksp · common ion', text, parts: [{ kind: 'num', label: '<span class="pq">molar solubility</span>', ans: s, alts: [sExact], sf: 2, unit: 'M', what: 'conc' }],
     hint: `${chem(srcF)} dissolves completely and supplies the common ion ${chem(ion)}${per > 1 ? ' (careful: 2 per formula unit)' : ''}. Put that concentration in the i row of the ICE table, check [I]/K<sub>sp</sub> &gt; 1000, and approximate.`, sol };
 };
 
