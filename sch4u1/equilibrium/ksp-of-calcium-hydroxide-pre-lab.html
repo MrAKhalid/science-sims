@@ -369,13 +369,22 @@ let lat=[],withSolid=true,ions=[],gas=[],film=[],covered=false,playing2=true,las
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function mk(type,x,y){const a=rnd(0,6.28),v=rnd(14,22);return{type,x:x??rnd(40,W-40),y:y??rnd(SURF+50,H-40),vx:Math.cos(a)*v,vy:Math.sin(a)*v,ang:rnd(0,6.28),spin:rnd(-.5,.5),ring:null,ringT:0};}
 const CW=46,RHR=44,COLS=21,x0=(W-(COLS-1)*CW)/2;
-function buildLat(){lat=[];if(!withSolid)return;for(let r=0;r<2;r++){const y=H-24-RHR/2-r*RHR;for(let c=0;c<COLS;c++)lat.push({type:c%3===0?"ca":"oh",x:x0+c*CW,y,row:r,g:Math.floor(c/3),ang:rnd(0,6.28)});}}
+function buildLat(){lat=[];if(!withSolid)return;for(let r=0;r<3;r++){const y=H-24-RHR/2-r*RHR;for(let c=0;c<COLS;c++)lat.push({type:c%3===0?"ca":"oh",x:x0+c*CW,y,row:r,g:Math.floor(c/3),ang:rnd(0,6.28)});}}
 const bottom=()=>withSolid&&lat.length?Math.min(...lat.map(q=>q.y))-RHR/2-10:H-30;
+// the solid pile is far bigger than this window: when the top layer is used up, the view follows the surface down (everything shifts up, a new layer comes into view)
+function topUp(){
+  if(!withSolid)return;
+  const rows=[...new Set(lat.map(q=>Math.round(q.ty??q.y)))];
+  if(rows.length>=3)return;
+  for(const q of lat)q.ty=(q.ty??q.y)-RHR;
+  const yb=H-24-RHR/2;
+  for(let c=0;c<COLS;c++)lat.push({type:c%3===0?"ca":"oh",x:x0+c*CW,y:yb+RHR,ty:yb,g:Math.floor(c/3),ang:rnd(0,6.28)});
+}
 function redissolve(){ // excess solid replaces ions removed by CO2 (Le Chatelier)
   if(!withSolid||!lat.length)return;
-  const top=Math.min(...lat.map(q=>q.y)),grp=lat.filter(q=>q.y===top),gs=[...new Set(grp.map(q=>q.g))];
+  const top=Math.min(...lat.map(q=>Math.round(q.ty??q.y))),grp=lat.filter(q=>Math.round(q.ty??q.y)===top),gs=[...new Set(grp.map(q=>q.g))];
   const g=gs[Math.floor(Math.random()*gs.length)],trio=grp.filter(q=>q.g===g);
-  lat=lat.filter(q=>!trio.includes(q));
+  lat=lat.filter(q=>!trio.includes(q));topUp();
   for(const q of trio){const p=mk(q.type,q.x,q.y);p.busy=true;p.rise={tx:Math.min(W-40,Math.max(40,q.x+rnd(-150,150))),ty:rnd(SURF+90,bottom()-40),t:0};p.ring="fwd";p.ringT=99;ions.push(p);}
 }
 function fresh(){ions=[];gas=[];film=[];job=null;filmMac=0;spawnT=1.5;buildLat();redT=0;
@@ -420,8 +429,9 @@ function update(dt){
       const d1=moveTo(job.ca,mx_-17,my_,dt,1.2),d2=moveTo(job.c,mx_+17,my_,dt,1.2);
       if((d1<3&&d2<3)||job.t>3.2){ // CaCO3(s) forms and rises to the surface film
         ions=ions.filter(p=>p!==job.ca&&p!==job.c);
-        const slot=film.length,fx=60+(slot%12)*80,fy=SURF+16+Math.floor(slot/12)*30;
-        film.push({x:mx_,y:my_,tx:fx,ty:fy,ring:2.5});job=null;filmMac=film.length;
+        if(film.length>=24)film.shift();
+        const slot=filmMac%24,fx=60+(slot%12)*80,fy=SURF+16+Math.floor(slot/12)*30;
+        film.push({x:mx_,y:my_,tx:fx,ty:fy,ring:2.5});job=null;filmMac++;
       }
     }
     if(job&&job.water)job.water.t+=dt;
@@ -431,6 +441,7 @@ function update(dt){
     if(p.ringT>0&&p.ringT<99){p.ringT-=dt;if(p.ringT<=0)p.ring=null;}if(!p.busy)wander(p,dt,SURF+40);}
   for(const p of ions)if(!p.busy&&p.y>bottom()-14){p.y=bottom()-14;p.vy=-Math.abs(p.vy);}
   redT-=dt;
+  for(const q of lat)if(q.ty!==undefined){q.y+=(q.ty-q.y)*Math.min(1,dt*1.5);if(Math.abs(q.ty-q.y)<.5){q.y=q.ty;delete q.ty;}}
   if(withSolid&&!job&&redT<=0&&live("ca").length<4&&!ions.some(p=>p.rise)){redissolve();redT=2;}
   for(const f of film){f.x+=(f.tx-f.x)*Math.min(1,dt*.9);f.y+=(f.ty-f.y)*Math.min(1,dt*.9);if(f.ring>0)f.ring-=dt;}
   const fr=ions.filter(p=>!p.busy);
@@ -484,7 +495,7 @@ function drawMac(){
   c.strokeStyle=css("--glass");c.lineWidth=6;c.lineJoin="round";
   c.beginPath();c.moveTo(L-20,T-6);c.quadraticCurveTo(L,T-2,L,T+16);c.lineTo(L,B);c.lineTo(R,B);c.lineTo(R,T);c.stroke();
   c.fillStyle=css("--muted");c.font="700 19px 'Atkinson Hyperlegible',sans-serif";c.textAlign="left";c.textBaseline="middle";
-  if(withSolid){const sh=34*Math.max(.2,lat.length/42);c.fillStyle=css("--solid");c.fillRect(L,B-sh,R-L,sh);c.strokeStyle=css("--solid-line");c.lineWidth=1.5;c.strokeRect(L,B-sh,R-L,sh);
+  if(withSolid){const sh=34;c.fillStyle=css("--solid");c.fillRect(L,B-sh,R-L,sh);c.strokeStyle=css("--solid-line");c.lineWidth=1.5;c.strokeRect(L,B-sh,R-L,sh);
     c.fillStyle=css("--muted");c.fillText("excess Ca(OH)₂(s)",L+14,B-sh-16);}
   c.fillStyle=css("--muted");
   if(withSolid){c.fillText("saturated Ca(OH)₂(aq)",L+14,LVL+40);}else{c.fillText("pipetted saturated",L+14,LVL+40);c.fillText("Ca(OH)₂(aq), no solid",L+14,LVL+64);}
