@@ -11,7 +11,7 @@
   --accent:#0A6A86; --accent-soft:rgba(10,106,134,.12); --on-accent:#FFFFFF;
   --fwd:#C96A17; --rev:#5B46BD;
   --ca:#5FA83A; --o:#D8453A; --h:#F4F6F7; --atomline:rgba(0,0,0,.42); --stagebg:#F7FAFB;
-  --liquid:rgba(120,180,210,.22); --glass:#7D939C; --solid:#F3F1EA; --solid-line:#B9B2A0;
+  --liquid:rgba(120,180,210,.22); --glass:#7D939C; --solid:#F3F1EA; --solid-line:#B9B2A0; --c:#3B4148;
   --font-display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
   --font-body:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
@@ -20,13 +20,13 @@
   --accent:#4DB6D3; --accent-soft:rgba(77,182,211,.16); --on-accent:#06181F;
   --fwd:#F0A24E; --rev:#A595F2;
   --ca:#7CC657; --o:#EE6A5E; --h:#F1F5F7; --atomline:rgba(0,0,0,.6); --stagebg:#111D22;
-  --liquid:rgba(80,150,190,.20); --glass:#8FA6AF; --solid:#D9D5CA; --solid-line:#8C8676; color-scheme:dark;
+  --liquid:rgba(80,150,190,.20); --glass:#8FA6AF; --solid:#D9D5CA; --solid-line:#8C8676; --c:#9AA3AB; color-scheme:dark;
 }}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.45;overflow-x:clip}
-.wrap{max-width:calc((100vh - 150px)*1600/600 + 60px);margin:0 auto;padding:12px 16px 16px}
+.wrap{max-width:calc((100vh - 225px)*1600/600 + 60px);margin:0 auto;padding:12px 16px 16px}
 header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:10px}
 .eyebrow{font-size:13px;color:var(--muted);font-weight:700}
 h1{font-family:var(--font-display);font-weight:750;font-size:clamp(24px,2.6vw,34px);line-height:1.05;margin:2px 0 0;letter-spacing:-.01em}
@@ -51,7 +51,14 @@ canvas{display:block;width:100%;height:auto;border-radius:10px;background:var(--
 .bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:center;margin-top:8px}
 /* fallback "full screen" for browsers/frames that block the Fullscreen API */
 body.pseudo-fs{position:fixed;inset:0;overflow:auto;z-index:2147483000}
-body.pseudo-fs .wrap,:fullscreen .wrap{max-width:calc((100vh - 130px)*1600/600 + 60px)}
+body.pseudo-fs .wrap,:fullscreen .wrap{max-width:calc((100vh - 180px)*1600/600 + 60px)}
+.tabs{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:10px;background:var(--accent-soft);border:1.5px solid var(--accent);margin-bottom:10px}
+.tabs button{font:inherit;font-weight:700;font-size:16px;border:0;background:transparent;color:var(--accent);padding:6px 18px;border-radius:7px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
+.seg{display:flex;gap:4px;padding:3px;border-radius:9px;background:var(--surface-2,var(--accent-soft));margin:0 0 6px}
+.seg button{flex:1;font:inherit;font-weight:700;font-size:14px;border:0;background:transparent;color:var(--muted);padding:6px 8px;border-radius:7px;cursor:pointer}
+.seg button[aria-checked="true"]{background:var(--surface);color:var(--accent);box-shadow:0 0 0 1.5px var(--accent)}
+.eqline{text-align:center;font-weight:700;font-size:16px;margin-top:4px}
 </style></head>
 <body>
 <div class="wrap">
@@ -63,7 +70,12 @@ body.pseudo-fs .wrap,:fullscreen .wrap{max-width:calc((100vh - 130px)*1600/600 +
   <button class="btn" id="fsBtn" title="Full screen (F)">⛶ Full screen</button>
 </header>
 
-<div class="grid">
+<nav class="tabs" role="tablist" id="tabs">
+  <button role="tab" data-v="viewMake" aria-selected="true">Making a saturated solution</button>
+  <button role="tab" data-v="viewCO2" aria-selected="false">CO<sub>2</sub> absorption</button>
+</nav>
+
+<div class="grid" id="viewMake">
   <section class="card">
     <h2>In the beaker</h2>
     <canvas id="mac" width="600" height="600" aria-label="Beaker"></canvas>
@@ -89,6 +101,33 @@ body.pseudo-fs .wrap,:fullscreen .wrap{max-width:calc((100vh - 130px)*1600/600 +
     <div class="bar">
       <button class="btn" id="playBtn">❚❚ Pause</button>
     </div>
+  </section>
+</div>
+
+<div class="grid" id="viewCO2" hidden>
+  <section class="card">
+    <div class="seg" id="scen" role="radiogroup" aria-label="Which solution">
+      <button role="radio" data-solid="1" aria-checked="true">Stock beaker (excess solid)</button>
+      <button role="radio" data-solid="0" aria-checked="false">Pipetted sample (no solid)</button>
+    </div>
+    <canvas id="mac2" width="600" height="600" aria-label="Open beaker of saturated calcium hydroxide"></canvas>
+    <div class="bar">
+      <button class="btn" id="coverBtn"><span>Cover beaker</span></button>
+      <button class="btn" id="fresh2Btn"><span>↺ Reset</span></button>
+      <button class="btn" id="play2Btn">❚❚ Pause</button>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Zoomed in to the particles</h2>
+    <canvas id="mol2" width="1000" height="600" aria-label="Particle view of carbon dioxide reacting with the solution"></canvas>
+    <div class="legend">
+      <span><i style="background:var(--ca)"></i>Ca<sup>2+</sup></span>
+      <span><i style="background:var(--o)"></i>OH<sup>−</sup></span>
+      <span><i style="background:var(--c)"></i>CO<sub>2</sub> / CO<sub>3</sub><sup>2−</sup> (grey C, red O)</span>
+      <span><i style="background:var(--solid);border-radius:3px"></i>CaCO<sub>3</sub>(s)</span>
+      <span>Water molecules not shown</span>
+    </div>
+    <div class="eqline">CO<sub>2</sub>(g) + Ca<sup>2+</sup>(aq) + 2 OH<sup>−</sup>(aq) → CaCO<sub>3</sub>(s) + H<sub>2</sub>O(l)</div>
   </section>
 </div>
 </div>
@@ -317,5 +356,149 @@ document.addEventListener("fullscreenchange",fsLabel);document.addEventListener(
 addEventListener("keydown",e=>{if(e.key==="f"||e.key==="F")$("fsBtn").click();if(e.key==="Escape"&&document.body.classList.contains("pseudo-fs")){document.body.classList.remove("pseudo-fs");fsLabel();}});
 
 requestAnimationFrame(loop);
+
+/* tabs */
+for(const b of document.querySelectorAll('#tabs button'))b.onclick=()=>{
+  for(const o of document.querySelectorAll('#tabs button')){const on=o===b;o.setAttribute('aria-selected',on);$(o.dataset.v).hidden=!on;}
+};
+/* ================= Tab 2: CO2 absorption by a decanted saturated solution ================= */
+(function(){
+const W=1000,H=600,RCA=17,RO=13,RH=7,RC=12,SURF=78;
+const cv=$("mol2"),cx=cv.getContext("2d"),mv=$("mac2"),mx=mv.getContext("2d");
+let lat=[],withSolid=true,ions=[],gas=[],film=[],covered=false,playing2=true,last2=0,spawnT=1.5,job=null,filmMac=0;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function mk(type,x,y){const a=rnd(0,6.28),v=rnd(14,22);return{type,x:x??rnd(40,W-40),y:y??rnd(SURF+50,H-40),vx:Math.cos(a)*v,vy:Math.sin(a)*v,ang:rnd(0,6.28),spin:rnd(-.5,.5),ring:null,ringT:0};}
+const CW=46,RHR=44,COLS=21,x0=(W-(COLS-1)*CW)/2;
+function buildLat(){lat=[];if(!withSolid)return;for(let r=0;r<2;r++){const y=H-24-RHR/2-r*RHR;for(let c=0;c<COLS;c++)lat.push({type:c%3===0?"ca":"oh",x:x0+c*CW,y,row:r,g:Math.floor(c/3),ang:rnd(0,6.28)});}}
+const bottom=()=>withSolid&&lat.length?Math.min(...lat.map(q=>q.y))-RHR/2-10:H-30;
+function redissolve(){ // excess solid replaces ions removed by CO2 (Le Chatelier)
+  if(!withSolid||!lat.length)return;
+  const top=Math.min(...lat.map(q=>q.y)),grp=lat.filter(q=>q.y===top),gs=[...new Set(grp.map(q=>q.g))];
+  const g=gs[Math.floor(Math.random()*gs.length)],trio=grp.filter(q=>q.g===g);
+  lat=lat.filter(q=>!trio.includes(q));
+  for(const q of trio){const p=mk(q.type,q.x,q.y);p.busy=true;p.rise={tx:Math.min(W-40,Math.max(40,q.x+rnd(-150,150))),ty:rnd(SURF+90,bottom()-40),t:0};p.ring="fwd";p.ringT=99;ions.push(p);}
+}
+function fresh(){ions=[];gas=[];film=[];job=null;filmMac=0;spawnT=1.5;buildLat();redT=0;
+  for(let i=0;i<4;i++)ions.push(mk("ca"));for(let i=0;i<8;i++)ions.push(mk("oh"));}
+window.co2Reset=fresh;
+let redT=0;
+const n=t=>ions.filter(p=>p.type===t&&!p.busy).length;
+const live=t=>ions.filter(p=>p.type===t);
+function nearest(p,t){let b=null,bd=1e9;for(const q of ions)if(q.type===t&&!q.busy&&q!==p){const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;b=q;}}return b;}
+function wander(p,dt,top){
+  p.x+=p.vx*dt;p.y+=p.vy*dt;p.ang+=p.spin*dt;p.vx+=rnd(-8,8)*dt;p.vy+=rnd(-8,8)*dt;
+  const sp=Math.hypot(p.vx,p.vy)||1;if(sp>28){p.vx*=28/sp;p.vy*=28/sp;}if(sp<12){p.vx*=12/sp;p.vy*=12/sp;}
+  if(p.x<30){p.x=30;p.vx=Math.abs(p.vx);}if(p.x>W-30){p.x=W-30;p.vx=-Math.abs(p.vx);}
+  if(p.y<top){p.y=top;p.vy=Math.abs(p.vy);}if(p.y>H-30){p.y=H-30;p.vy=-Math.abs(p.vy);}
+}
+function moveTo(p,tx,ty,dt,k){p.x+=(tx-p.x)*Math.min(1,dt*k);p.y+=(ty-p.y)*Math.min(1,dt*k);return Math.hypot(tx-p.x,ty-p.y);}
+function update(dt){
+  // CO2 arrives from the air while the beaker is open
+  spawnT-=dt;
+  if(!covered&&spawnT<=0&&gas.length<2&&(withSolid?(n("oh")>=2&&n("ca")>=1&&lat.length>=3):(n("oh")>=2*(gas.length+1)+2&&n("ca")>=gas.length+2))){gas.push({x:rnd(120,W-120),y:-20,vx:rnd(-15,15),state:"air",ang:rnd(0,6.28)});spawnT=rnd(7,10);}
+  for(const g of gas){
+    g.ang+=dt*.6;
+    if(g.state==="air"){g.y+=34*dt;g.x+=g.vx*dt;if(g.y>SURF+30){g.state="aq";}}
+  }
+  // one reaction at a time: CO2 + 2 OH- -> CO3^2- + H2O, then Ca2+ + CO3^2- -> CaCO3(s)
+  if(!job){const g=gas.find(g=>g.state==="aq");if(g){const a=nearest(g,"oh");if(a){a.busy=true;job={g,a,step:0,t:0};}}}
+  if(job){
+    job.t+=dt;const g=job.g;
+    if(job.step===0){ // CO2 meets the first OH-
+      const d=moveTo(g,job.a.x,job.a.y-28,dt,1.4);job.a.ring="hit";job.a.ringT=99;
+      if(d<4||job.t>3){const b=nearest(job.a,"oh");if(!b){job.a.busy=false;job.a.ring=null;gas=gas.filter(q=>q!==g);job=null;return;}b.busy=true;b.ring="hit";b.ringT=99;job.b=b;job.step=1;job.t=0;}
+    }else if(job.step===1){ // second OH- comes over
+      const d=moveTo(job.b,job.a.x+30,job.a.y+16,dt,1.4);g.x=job.a.x;g.y=job.a.y-28;
+      if(d<4||job.t>3){ // becomes CO3^2- + H2O
+        ions=ions.filter(p=>p!==job.a&&p!==job.b);gas=gas.filter(q=>q!==g);
+        const c=mk("co3",job.a.x,job.a.y);c.busy=true;c.ring="new";c.ringT=99;ions.push(c);
+        job.water={x:job.b.x,y:job.b.y,t:0};job.c=c;job.step=2;job.t=0;
+        const ca=nearest(c,"ca");ca.busy=true;ca.ring="hit";ca.ringT=99;job.ca=ca;
+      }
+    }else if(job.step===2){ // Ca2+ and CO3^2- come together
+      const mx_=(job.ca.x+job.c.x)/2,my_=(job.ca.y+job.c.y)/2;
+      const d1=moveTo(job.ca,mx_-17,my_,dt,1.2),d2=moveTo(job.c,mx_+17,my_,dt,1.2);
+      if((d1<3&&d2<3)||job.t>3.2){ // CaCO3(s) forms and rises to the surface film
+        ions=ions.filter(p=>p!==job.ca&&p!==job.c);
+        const slot=film.length,fx=60+(slot%12)*80,fy=SURF+16+Math.floor(slot/12)*30;
+        film.push({x:mx_,y:my_,tx:fx,ty:fy,ring:2.5});job=null;filmMac=film.length;
+      }
+    }
+    if(job&&job.water)job.water.t+=dt;
+  }
+  for(const p of ions){
+    if(p.rise){p.rise.t+=dt;const d=moveTo(p,p.rise.tx,p.rise.ty,dt,1.1);if(d<4||p.rise.t>3){p.rise=null;p.busy=false;p.ringT=2.5;}continue;}
+    if(p.ringT>0&&p.ringT<99){p.ringT-=dt;if(p.ringT<=0)p.ring=null;}if(!p.busy)wander(p,dt,SURF+40);}
+  for(const p of ions)if(!p.busy&&p.y>bottom()-14){p.y=bottom()-14;p.vy=-Math.abs(p.vy);}
+  redT-=dt;
+  if(withSolid&&!job&&redT<=0&&live("ca").length<4&&!ions.some(p=>p.rise)){redissolve();redT=2;}
+  for(const f of film){f.x+=(f.tx-f.x)*Math.min(1,dt*.9);f.y+=(f.ty-f.y)*Math.min(1,dt*.9);if(f.ring>0)f.ring-=dt;}
+  const fr=ions.filter(p=>!p.busy);
+  for(let i=0;i<fr.length;i++)for(let j=i+1;j<fr.length;j++){const a=fr[i],b=fr[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;if(d<80){const k=(80-d)/2/d*.08;a.x-=dx*k;a.y-=dy*k;b.x+=dx*k;b.y+=dy*k;}}
+}
+function ball(x,y,r,fill){const g=cx.createRadialGradient(x-r*.35,y-r*.35,r*.15,x,y,r);g.addColorStop(0,"rgba(255,255,255,.75)");g.addColorStop(.35,fill);g.addColorStop(1,fill);
+  cx.beginPath();cx.arc(x,y,r,0,6.283);cx.fillStyle=g;cx.fill();cx.lineWidth=1.5;cx.strokeStyle=css("--atomline");cx.stroke();}
+function chg(x,y,t){cx.font="700 15px 'Atkinson Hyperlegible',sans-serif";cx.textAlign="center";cx.textBaseline="middle";cx.lineWidth=3;cx.strokeStyle="rgba(255,255,255,.85)";cx.strokeText(t,x,y);cx.fillStyle="#11232B";cx.fillText(t,x,y);}
+function co2(x,y,a){const dx=Math.cos(a)*(RC+9),dy=Math.sin(a)*(RC+9);ball(x-dx,y-dy,RO,css("--o"));ball(x+dx,y+dy,RO,css("--o"));ball(x,y,RC,css("--c"));}
+function co3(x,y,a){for(let i=0;i<3;i++){const t=a+i*2.094;ball(x+Math.cos(t)*(RC+8),y+Math.sin(t)*(RC+8),RO-1,css("--o"));}ball(x,y,RC,css("--c"));chg(x,y-30,"2−");}
+function drawIon(p){
+  if(p.type==="ca"){ball(p.x,p.y,RCA,css("--ca"));chg(p.x,p.y+1,"2+");}
+  else if(p.type==="oh"){const hx=p.x+Math.cos(p.ang)*(RO+3),hy=p.y+Math.sin(p.ang)*(RO+3);ball(p.x,p.y,RO,css("--o"));ball(hx,hy,RH,css("--h"));chg(p.x-Math.cos(p.ang)*2,p.y-Math.sin(p.ang)*2,"−");}
+  else co3(p.x,p.y,p.ang);
+  if(p.ring){cx.beginPath();cx.arc(p.x,p.y,(p.type==="co3"?RC+RO+12:p.type==="ca"?RCA+9:RO+9),0,6.283);cx.lineWidth=4;cx.strokeStyle=css(p.ring==="new"?"--rev":"--fwd");cx.stroke();}
+}
+function draw(){
+  cx.clearRect(0,0,W,H);
+  cx.fillStyle=css("--liquid");cx.fillRect(0,SURF,W,H-SURF);
+  cx.strokeStyle=css("--glass");cx.lineWidth=3;cx.beginPath();cx.moveTo(0,SURF);cx.lineTo(W,SURF);cx.stroke();
+  cx.font="700 18px 'Atkinson Hyperlegible',sans-serif";cx.textAlign="left";cx.textBaseline="top";cx.fillStyle=css("--muted");
+  cx.fillText(covered?"air (beaker covered)":"air",16,10);
+  cx.textAlign="right";cx.fillText(`dissolved ions:  Ca²⁺ ${live("ca").length}   OH⁻ ${live("oh").length}`,W-16,10);cx.textAlign="left";
+  if(covered){cx.fillStyle=css("--glass");cx.globalAlpha=.35;cx.fillRect(0,SURF-26,W,14);cx.globalAlpha=1;}
+  if(withSolid&&lat.length){const lt=Math.min(...lat.map(q=>q.y))-RHR/2-4;cx.globalAlpha=.55;cx.fillStyle=css("--solid");cx.fillRect(0,lt,W,H-lt);cx.globalAlpha=1;
+    for(const q of lat)drawIon({type:q.type,x:q.x,y:q.y,ang:q.ang});
+    cx.font="700 18px 'Atkinson Hyperlegible',sans-serif";cx.textAlign="left";cx.textBaseline="bottom";cx.fillStyle=css("--muted");cx.fillText("excess Ca(OH)₂(s)",16,H-4);}
+  for(const g of gas)co2(g.x,g.y,g.ang);
+  for(const p of ions)drawIon(p);
+  for(const f of film){ // CaCO3(s): Ca2+ + CO3^2- locked together on a pale tile
+    cx.fillStyle=css("--solid");cx.strokeStyle=css("--solid-line");cx.lineWidth=1.5;cx.beginPath();cx.roundRect(f.x-36,f.y-22,72,44,8);cx.fill();cx.stroke();
+    ball(f.x-16,f.y,RCA-3,css("--ca"));for(let i=0;i<3;i++){const t=i*2.094-1.57;ball(f.x+15+Math.cos(t)*12,f.y+Math.sin(t)*12,8,css("--o"));}ball(f.x+15,f.y,8,css("--c"));
+    if(f.ring>0){cx.globalAlpha=Math.min(1,f.ring);cx.beginPath();cx.roundRect(f.x-42,f.y-28,84,56,10);cx.lineWidth=4;cx.strokeStyle=css("--rev");cx.stroke();cx.globalAlpha=1;}
+  }
+  if(job&&job.water&&job.water.t<2){cx.globalAlpha=1-job.water.t/2;const w=job.water;ball(w.x,w.y,RO,css("--o"));ball(w.x-14,w.y+10,RH,css("--h"));ball(w.x+14,w.y+10,RH,css("--h"));
+    cx.font="700 16px 'Atkinson Hyperlegible',sans-serif";cx.fillStyle=css("--muted");cx.textAlign="center";cx.fillText("H₂O",w.x,w.y+40);cx.globalAlpha=1;}
+}
+const L=110,R=490,T=110,B=560,LVL=180;
+function drawMac(){
+  const c=mx;c.clearRect(0,0,600,600);
+  c.fillStyle=css("--liquid");c.fillRect(L,LVL,R-L,B-LVL);
+  // white CaCO3 skin on the surface, a little cloudiness below it
+  const k=Math.min(1,filmMac/4);
+  if(k>0){c.fillStyle=css("--solid");c.globalAlpha=.25*k;c.fillRect(L,LVL,R-L,B-LVL);c.globalAlpha=1;
+    c.fillStyle=css("--solid");c.strokeStyle=css("--solid-line");c.lineWidth=1.5;c.beginPath();c.rect(L,LVL,R-L,4+10*k);c.fill();c.stroke();}
+  if(!covered){c.strokeStyle=css("--muted");c.fillStyle=css("--muted");c.lineWidth=2.5;c.font="700 18px 'Atkinson Hyperlegible',sans-serif";c.textAlign="center";c.textBaseline="bottom";
+    for(const x of [200,300,400]){c.beginPath();c.moveTo(x,40);c.lineTo(x,90);c.stroke();c.beginPath();c.moveTo(x-7,82);c.lineTo(x,94);c.lineTo(x+7,82);c.fill();}
+    c.fillText("CO₂ from the air",300,34);}
+  else{c.fillStyle=css("--glass");c.globalAlpha=.5;c.beginPath();c.ellipse(300,T-8,215,14,0,0,6.283);c.fill();c.globalAlpha=1;c.strokeStyle=css("--glass");c.lineWidth=2;c.stroke();
+    c.fillStyle=css("--muted");c.font="700 17px 'Atkinson Hyperlegible',sans-serif";c.textAlign="center";c.textBaseline="bottom";c.fillText("watch glass",300,T-26);}
+  c.strokeStyle=css("--glass");c.lineWidth=6;c.lineJoin="round";
+  c.beginPath();c.moveTo(L-20,T-6);c.quadraticCurveTo(L,T-2,L,T+16);c.lineTo(L,B);c.lineTo(R,B);c.lineTo(R,T);c.stroke();
+  c.fillStyle=css("--muted");c.font="700 19px 'Atkinson Hyperlegible',sans-serif";c.textAlign="left";c.textBaseline="middle";
+  if(withSolid){const sh=34*Math.max(.2,lat.length/42);c.fillStyle=css("--solid");c.fillRect(L,B-sh,R-L,sh);c.strokeStyle=css("--solid-line");c.lineWidth=1.5;c.strokeRect(L,B-sh,R-L,sh);
+    c.fillStyle=css("--muted");c.fillText("excess Ca(OH)₂(s)",L+14,B-sh-16);}
+  c.fillStyle=css("--muted");
+  if(withSolid){c.fillText("saturated Ca(OH)₂(aq)",L+14,LVL+40);}else{c.fillText("pipetted saturated",L+14,LVL+40);c.fillText("Ca(OH)₂(aq), no solid",L+14,LVL+64);}
+  if(k>0){c.fillText("CaCO₃(s) film",L+14,LVL+100);}
+  c.beginPath();c.arc(380,LVL+6,40,0,6.283);c.lineWidth=3;c.strokeStyle=css("--accent");c.stroke();
+}
+function loop(t){const dt=Math.min(.05,(t-last2)/1000||0);last2=t;
+  if(!$("viewCO2").hidden){if(playing2)update(dt);draw();drawMac();}requestAnimationFrame(loop);}
+function setCover(on){covered=on;$("coverBtn").innerHTML=on?"<span>Uncover beaker</span>":"<span>Cover beaker</span>";$("coverBtn").classList.toggle("on",on);}
+$("coverBtn").onclick=()=>setCover(!covered);
+$("fresh2Btn").onclick=()=>{fresh();setCover(false);};
+for(const b of document.querySelectorAll("#scen button"))b.onclick=()=>{withSolid=b.dataset.solid==="1";for(const o of document.querySelectorAll("#scen button"))o.setAttribute("aria-checked",o===b);fresh();setCover(false);};
+$("play2Btn").onclick=()=>{playing2=!playing2;$("play2Btn").textContent=playing2?"❚❚ Pause":"▶ Play";};
+fresh();requestAnimationFrame(loop);
+})();
 </script>
 </body></html>
