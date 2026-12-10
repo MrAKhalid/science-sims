@@ -2,7 +2,7 @@
 // 1. Put the .html file in the right course/unit folder.
 // 2. Add one line to that unit's "sims" list below: { title, file, blurb }.
 // Bump this number whenever a simulation file changes, so browsers load the new copy.
-window.SIMS_VERSION = "202612091900";
+window.SIMS_VERSION = "202612101510";
 
 window.COURSES = {
   sph4u1: {
@@ -21,7 +21,8 @@ window.COURSES = {
       { id: "fields", name: "Gravitational, Electric, and Magnetic Fields", sims: [
         { title: "Weighing the Earth: Cavendish and Eratosthenes", file: "weighing-the-earth.html", blurb: "Use Cavendish's torsion balance to find G, then Eratosthenes' shadows to find Earth's radius and calculate Earth's mass." },
         { title: "Satellite Orbits: Geostationary vs Geosynchronous", file: "satellite-orbits.html", blurb: "Launch satellites at different speeds, compare geostationary and geosynchronous orbits, and solve orbit problems. Ends with drag and Kessler syndrome." },
-        { title: "Coulomb's Law: The Torsion Balance", file: "coulombs-law.html", blurb: "Charge the spheres in Coulomb's torsion balance and twist the wire to measure the electric force, then find where a charge sits in equilibrium add Coulomb forces in two dimensions, and count the electrons on two charged balloons." }
+        { title: "Coulomb's Law: The Torsion Balance", file: "coulombs-law.html", blurb: "Charge the spheres in Coulomb's torsion balance and twist the wire to measure the electric force, then find where a charge sits in equilibrium add Coulomb forces in two dimensions, and count the electrons on two charged balloons." },
+        { title: "Electric Fields: ε Fields vs g Fields", file: "electric-fields.html", blurb: "Compare the field around a charge with Earth's g field using a test charge and test mass, then connect parallel plates to a power supply to explore a uniform ε field." }
       ]},
       { id: "light", name: "The Wave Nature of Light", sims: [] },
       { id: "modern-physics", name: "Revolutions in Modern Physics", sims: [] }

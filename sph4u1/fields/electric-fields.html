@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Electric Fields</title>
+<meta name="claude:search" content="An interactive physics simulation of electric fields for a grade 12 class. Tab one compares a gravitational field around Earth with the electric field around a positive or negative charge, using a draggable test mass and test charge with toggles for field vectors, radius, field strength and force. Tab two shows a uniform electric field between parallel plates connected to a power supply, with field lines, a field sensor and a test charge that can be released.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a classroom lab bench, clear and exact
+   IDEA the two-column comparison table from the lesson, brought to life side by side
+   PICTURE tab 1 Earth beside a point charge, each with a draggable test object; tab 2 parallel plates wired to a power supply
+   COLOUR white plate, ink, carmine for + and forces, prussian for − and field strength, slate for field vectors
+   TYPE Literata display + Literata text */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--muted:light-dark(#555c6b,#a0a7b5);--rule:light-dark(#d9dce3,#2b303b);--panel:light-dark(#f4f5f8,#171b23);--red:light-dark(#c1121f,#ff5c66);--blue:light-dark(#0b4f8a,#72b4f2);--fld:light-dark(#5b6475,#8f98aa);--lid:light-dark(#2d3138,#3a404b);--plate:light-dark(#c9ccd2,#4a505b);--plated:light-dark(#9aa0aa,#6b7280);--sea:light-dark(#2f7fc1,#3c86c4);--land:light-dark(#3f9a52,#3f8a4e);--tm:light-dark(#8a8f99,#9aa1ad)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1340px;margin:0 auto}
+header.band{padding-bottom:0}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;font-weight:700}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.15;letter-spacing:-.01em;margin:0 0 10px;font-weight:600}
+h3{font-size:18px;margin:0 0 4px;font-weight:600}
+p{margin:0 0 10px}
+.lede{color:var(--muted);max-width:70ch}
+.tabs{display:flex;gap:4px;margin-top:18px;border-bottom:2px solid var(--ink);flex-wrap:wrap}
+.tabs button{font:600 16px Literata,serif;padding:10px 16px;border:2px solid transparent;border-bottom:none;background:none;color:var(--muted);cursor:pointer;border-radius:6px 6px 0 0;margin-bottom:-2px;min-height:44px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink);background:var(--bg)}
+.tabs button:hover{color:var(--ink)}
+.card{border:1px solid var(--rule);border-radius:8px;padding:12px;background:var(--bg)}
+.card.tint{background:var(--panel)}
+.cap{font-size:14px;color:var(--muted);margin:4px 0 0}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:600 15px Literata,serif;min-height:44px;padding:8px 14px;border-radius:6px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--panel)}
+.btn.on{background:var(--ink);color:var(--bg)}
+.btn.go{border-color:var(--red);color:var(--red)}
+.btn.go:hover{background:var(--red);color:#fff}
+.btn.go.on{background:var(--red);color:#fff}
+.btn:focus-visible,.tabs button:focus-visible,input:focus-visible,svg:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden;align-items:stretch}
+.seg .btn{border:none;border-radius:0;min-width:44px}
+.seg .btn+.btn{border-left:1.5px solid var(--ink)}
+.seg .lbl{display:flex;align-items:center;padding:0 10px;font-size:14px;color:var(--muted);background:var(--panel);border-right:1.5px solid var(--ink)}
+.status{padding:8px 14px;border-left:4px solid var(--blue);background:var(--panel);border-radius:0 6px 6px 0}
+svg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;display:block;width:100%;height:auto}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;fill:var(--ink);font-family:Literata,serif}
+svg text.ns{stroke:none}
+.math{font-size:17px;line-height:1.9;overflow-x:auto}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 2px}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}
+.fr>span{padding:0 4px}
+/* tab 1 */
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.panel{display:flex;flex-direction:column;gap:6px}
+.phead{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.phead h2{margin:0;font-size:22px}
+.g h2{color:var(--ink)}
+.facts{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;color:var(--muted)}
+.facts b{color:var(--ink)}
+.eqs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:8px}
+.eq{border:1px solid var(--rule);border-radius:6px;padding:6px 10px;background:var(--panel);font-size:15.5px;line-height:1.5}
+.eq .t{font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.eq .big{font-size:20px;margin:2px 0}
+.eq .sub{overflow-x:auto;white-space:nowrap}
+.eq .res{font-weight:700;color:var(--blue)}
+.eq.f .res{color:var(--red)}
+.eq .note{color:var(--muted);font-size:14.5px}
+.drag{cursor:grab}
+/* tab 2 */
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.left{display:flex;flex-direction:column;gap:10px}
+.rng{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
+.rng input{width:min(220px,40vw);accent-color:var(--red);height:40px}
+.rng output{min-width:4.2em;font-weight:700}
+ol.ex{padding-left:22px;margin:0 0 10px}
+ol.ex li{margin-bottom:6px}
+.found{border-left:4px solid var(--red);padding:4px 0 4px 12px}
+.found li{margin-bottom:4px}
+.hl{color:var(--red);font-weight:600}
+#fs{display:none}
+#hdr #fs:not([hidden]){display:inline-block}
+#hdr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:start}
+#hdr>.lede,#hdr>.tabs{grid-column:1/-1}
+@media(max-width:900px){.pair,.grid2{grid-template-columns:minmax(0,1fr)}}
+@media (orientation:landscape) and (min-width:900px){
+.band{padding-block:12px;max-width:1800px}
+header.band{padding-top:12px}
+#hdr{grid-template-columns:auto minmax(0,1fr) auto;align-items:end;border-bottom:2px solid var(--ink)}
+#hdr h1{font-size:30px;margin:0 0 4px;white-space:nowrap;grid-column:1;grid-row:1}
+#hdr>.lede{display:none}
+#hdr>.tabs{grid-column:1/-1;grid-row:2;margin:0;border-bottom:none;flex-wrap:nowrap}
+#hdr>.tabs button{font-size:14.5px;padding:6px 12px;min-height:38px;white-space:nowrap}
+#hdr #fs{grid-column:3;grid-row:1;margin-bottom:6px;align-self:center}
+.tabs button[aria-selected=true]{border-bottom:2px solid var(--bg);margin-bottom:-2px}
+.btn{min-height:38px;padding:6px 11px;font-size:14px}
+.stage1{height:calc(100svh - var(--hdr,80px) - 24px);min-height:520px;display:flex;flex-direction:column;gap:8px}
+.stage1 .pair{flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr)}
+.stage1 .panel{min-height:0}
+.stage1 .panel>.card{flex:1 1 0;min-height:0;display:flex;padding:4px}
+.stage1 .panel svg{flex:1 1 0;min-height:0;height:100%}
+.stage1 .facts{font-size:14px;gap:12px}.stage1 .eq{padding:4px 10px;font-size:14.5px;line-height:1.4}.stage1 .eq .big{font-size:18px;margin:0}
+.stage2{height:calc(100svh - var(--hdr,80px) - 24px);min-height:500px}
+.stage2>.left>.card{flex:1 1 0;min-height:0;display:flex;padding:4px}
+.stage2 #usvg{flex:1 1 0;min-height:0;height:100%}
+.stage2>.tint{overflow:auto}
+}
+@media(max-width:600px){.tabs button{font-size:15px;padding:8px 10px}}
+</style>
+</head>
+<body>
+
+<header class="band" id="hdr">
+  <h1>Electric Fields (ε fields)</h1>
+  <button class="btn" id="fs" hidden>Full screen</button>
+  <p class="lede">A field fills the space around a mass or a charge, whether or not anything is there to feel it. Put a test mass or a test charge in the field and it feels a force.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-t="compare">1. ε fields vs g fields</button>
+    <button role="tab" aria-selected="false" data-t="uniform">2. Uniform ε fields</button>
+  </div>
+</header>
+
+<main>
+<!-- ===================== TAB 1 ===================== -->
+<section id="compare" class="band">
+ <div class="stage1">
+  <div class="controls">
+    <button class="btn tog" data-k="vec" aria-pressed="false">Show field vectors</button>
+    <button class="btn tog" data-k="rad" aria-pressed="false">Show radius</button>
+    <button class="btn tog" data-k="str" aria-pressed="false">Show field strength</button>
+    <button class="btn tog" data-k="frc" aria-pressed="false">Show force</button>
+    <span class="cap" style="margin:0">Drag the test mass and test charge.</span>
+  </div>
+  <div class="pair">
+    <div class="panel g">
+      <div class="phead">
+        <h2>Gravitational field, g</h2>
+        <div class="controls"><button class="btn" id="gSrc">Remove central mass</button><button class="btn" id="gHas">Remove test mass</button></div>
+      </div>
+      <div class="facts"><span>Acts on <b>mass (kg)</b></span><span>Units <b>N/kg</b></span><span>Test mass <b>m = 10.0 kg</b></span></div>
+      <div class="card"><svg id="gsvg" viewBox="0 0 700 460" tabindex="0" role="img" aria-label="Earth with a test mass near it. Arrow keys move the test mass."></svg></div>
+      <div class="eqs" id="geq"></div>
+    </div>
+    <div class="panel e">
+      <div class="phead">
+        <h2>Electric field, ε</h2>
+        <div class="controls">
+          <div class="seg" role="group" aria-label="Central charge"><span class="lbl">Sign</span><button class="btn src on" data-s="1" aria-label="positive">+</button><button class="btn src" data-s="-1" aria-label="negative">−</button></div>
+          <button class="btn" id="eSrc">Remove central charge</button><button class="btn" id="eHas">Remove test charge</button>
+        </div>
+      </div>
+      <div class="facts"><span>Acts on <b>charge (C)</b></span><span>Units <b>N/C</b></span><span>Test charge <b>q = +2.00 nC</b></span></div>
+      <div class="card"><svg id="esvg" viewBox="0 0 700 460" tabindex="0" role="img" aria-label="A central charge with a test charge near it. Arrow keys move the test charge."></svg></div>
+      <div class="eqs" id="eeq"></div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- ===================== TAB 2 ===================== -->
+<section id="uniform" class="band" hidden>
+  <div class="grid2 stage2">
+    <div class="left">
+      <div class="controls">
+        <button class="btn go" id="uCon">Connect the power supply</button>
+        <button class="btn" id="uSwap">Swap the wires</button>
+        <label class="rng" for="uV">Voltage <input type="range" id="uV" min="0" max="1000" step="50" value="500"><output id="uVo">500 V</output></label>
+      </div>
+      <div class="controls">
+        <button class="btn" id="uLines" aria-pressed="false">Show field lines</button>
+        <button class="btn" id="uFrc" aria-pressed="false">Show force</button>
+        <div class="seg" role="group" aria-label="Test charge sign"><span class="lbl">Test charge</span><button class="btn uq on" data-q="1" aria-label="positive">+</button><button class="btn uq" data-q="-1" aria-label="negative">−</button></div>
+        <button class="btn go" id="uRel">Release test charge</button>
+      </div>
+      <div class="card"><svg id="usvg" viewBox="0 0 900 520" tabindex="0" role="img" aria-label="Two parallel metal plates connected to a power supply, a test charge, and a field sensor with a probe"></svg></div>
+      <div class="status" id="uStat"></div>
+    </div>
+    <div class="card tint">
+      <h2 style="margin-bottom:6px">Uniform ε fields</h2>
+      <div id="uEq"></div>
+      <div class="controls" style="margin:10px 0"><button class="btn" id="foundBtn">Show what we found</button></div>
+      <div id="found" class="found" hidden>
+        <ul style="margin:0 0 8px;padding-left:20px">
+          <li>Field lines are <span class="hl">parallel to each other</span> and <span class="hl">perpendicular to the plates</span>.</li>
+          <li>The field is <span class="hl">uniform in magnitude and direction</span> between the plates (except near the ends).</li>
+          <li>The field is <span class="hl">zero outside</span> of the plates.</li>
+        </ul>
+        <p>Essentially this creates an ε field that resembles a g field! A released charge speeds up toward one plate the way a dropped ball speeds up toward the ground.</p>
+        <p style="margin:0"><b>Application: gel electrophoresis.</b> DNA fragments are negative, so a uniform ε field pulls them through a gel toward the positive plate. Smaller fragments slip through faster and travel farther, which sorts them by size.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const sup=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
+const sci=(x,d=2)=>{if(!isFinite(x)||x===0)return '0';let e=Math.floor(Math.log10(Math.abs(x)));let m=x/10**e;if(Math.abs(+m.toFixed(d))>=10){m/=10;e++}if(e===0)return m.toFixed(d);return `${m.toFixed(d)} × 10${sup(e)}`};
+const n1=v=>v.toFixed(1);
+function arrow(x1,y1,x2,y2,c,w=2.5){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);if(L<2)return '';const ux=dx/L,uy=dy/L,h=Math.min(L*.6,6+w*2.6),hw=h*.55,bx=x2-ux*h,by=y2-uy*h;
+  return `<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(bx)}" y2="${n1(by)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><polygon points="${n1(x2)},${n1(y2)} ${n1(bx-uy*hw)},${n1(by+ux*hw)} ${n1(bx+uy*hw)},${n1(by-ux*hw)}" fill="${c}"/>`}
+const toSvg=(s,e)=>new DOMPoint(e.clientX,e.clientY).matrixTransform(s.getScreenCTM().inverse());
+const K=8.99e9,G=6.67e-11,ME=5.98e24,RE=6.4e6,QS=3.00e-6,QT=2.00e-9,MT=10.0;
+
+/* ---------- tabs ---------- */
+const tabs=[...document.querySelectorAll('.tabs button')];
+function show(t){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$('compare').hidden=t!=='compare';$('uniform').hidden=t!=='uniform';if(t==='uniform')drawU();else drawAll()}
+tabs.forEach(b=>b.onclick=()=>{location.hash=b.dataset.t});
+const route=()=>show(location.hash==='#uniform'?'uniform':'compare');
+addEventListener('hashchange',route);
+
+/* ===================== TAB 1 ===================== */
+const W1=700,H1=460,CX=350,CY=230;
+const T={vec:0,rad:0,str:0,frc:0};
+let src=1,tq=1;
+const PN={g:{x:CX+170,y:CY-95,has:true,src:true,R:52,mpp:RE/52},e:{x:CX+170,y:CY-95,has:true,src:true,R:30,mpp:0.01/30}};
+function strength(k,d){return k==='g'?G*ME/d**2:K*QS/d**2}
+function drawPanel(k){
+  const p=PN[k],R=p.R,s=$(k+'svg');
+  const inward=k==='g'||src<0;
+  let o='';
+  if(k==='g')o+=`<defs><radialGradient id="gE" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#7fc3f0"/><stop offset="1" stop-color="var(--sea)"/></radialGradient><radialGradient id="gM" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#e2e4e8"/><stop offset="1" stop-color="var(--tm)"/></radialGradient></defs>`;
+  else o+=`<defs><radialGradient id="eP" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#ff8a92"/><stop offset="1" stop-color="#c1121f"/></radialGradient><radialGradient id="eN" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#7cb8ef"/><stop offset="1" stop-color="#0b4f8a"/></radialGradient></defs>`;
+  // field vectors
+  if(T.vec&&p.src){for(let gx=30;gx<W1;gx+=56)for(let gy=34;gy<H1;gy+=56){const dx=gx-CX,dy=gy-CY,d=Math.hypot(dx,dy);if(d<R+24)continue;
+    const L=Math.max(12,Math.min(42,42*((R+60)/d)**2)),sg=inward?-1:1,ux=dx/d*sg,uy=dy/d*sg;
+    o+=arrow(gx-ux*L/2,gy-uy*L/2,gx+ux*L/2,gy+uy*L/2,'var(--fld)',2)}}
+  // central body
+  if(!p.src){}else if(k==='g'){o+=`<circle cx="${CX}" cy="${CY}" r="${R}" fill="url(#gE)" stroke="var(--ink)" stroke-width="1.5"/>
+    <path d="M${CX-30} ${CY-30}c10-8 26-6 30 4s-6 14-2 24-14 14-22 6-14-24-6-34zM${CX+8} ${CY-44}c12-2 24 6 30 18s-4 20-14 14-20-10-18-20 0-10 2-12zM${CX+4} ${CY+16}c10-4 24 2 26 14s-10 18-20 14-12-24-6-28z" fill="var(--land)" opacity=".95"/>
+    <text x="${CX}" y="${CY+R+24}" text-anchor="middle" font-size="17" font-weight="600">Earth</text>
+    <text x="${CX}" y="${CY+R+44}" text-anchor="middle" font-size="15" style="fill:var(--muted)">m<tspan font-size="11" dy="4">e</tspan><tspan dy="-4"> = 5.98 × 10²⁴ kg</tspan></text>`}
+  else{o+=`<circle cx="${CX}" cy="${CY}" r="${R}" fill="url(#${src>0?'eP':'eN'})" stroke="var(--ink)" stroke-width="1.5"/><text class="ns" x="${CX}" y="${CY+(src>0?10:9)}" text-anchor="middle" font-size="34" font-weight="700" style="fill:#fff">${src>0?'+':'−'}</text>
+    <text x="${CX}" y="${CY+R+24}" text-anchor="middle" font-size="16" style="fill:var(--muted)">q = ${src>0?'+':'−'}3.00 μC</text><text x="12" y="${H1-12}" font-size="15" style="fill:var(--muted)">Direction of ε: the way a positive test charge is pushed</text>`}
+  // radius
+  const dx=p.x-CX,dy=p.y-CY,d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d,rm=d*p.mpp,nx=-uy,ny=ux,side=ny<0?1:-1;
+  if(T.rad&&p.src){const mx=CX+(p.x-CX)*.45,my=CY+(p.y-CY)*.45;
+    o+=`<line x1="${CX}" y1="${CY}" x2="${n1(p.x)}" y2="${n1(p.y)}" stroke="var(--ink)" stroke-width="1.8" stroke-dasharray="7 5"/><circle cx="${CX}" cy="${CY}" r="3.5" fill="var(--ink)"/>
+    <text x="${n1(mx+nx*20*side)}" y="${n1(my+ny*20*side+5)}" text-anchor="middle" font-size="17" font-weight="600">r = ${k==='g'?sci(rm)+' m':rm.toFixed(3)+' m'}</text>`}
+  // field at P and force
+  const fs=strength(k,rm),fd=inward?-1:1;
+  if(T.str&&p.src){const L=Math.max(40,Math.min(100,60*((R+60)/d)**2));const tx=p.x+ux*fd*L,ty=p.y+uy*fd*L;
+    o+=arrow(p.x,p.y,tx,ty,'var(--blue)',3)+`<text x="${n1(tx+ux*fd*8+nx*side*16)}" y="${n1(ty+uy*fd*8+ny*side*16+6)}" text-anchor="middle" font-size="20" font-weight="700" style="fill:var(--blue)">${k==='g'?'g':'ε'}</text>`}
+  if(T.frc&&p.has&&p.src){const sg=k==='g'?-1:fd*tq,L=Math.max(60,Math.min(125,85*((R+60)/d)**2));const tx=p.x+ux*sg*L,ty=p.y+uy*sg*L;
+    o+=arrow(p.x,p.y,tx,ty,'var(--red)',5)+`<text x="${n1(tx+ux*sg*16-nx*side*18)}" y="${n1(ty+uy*sg*16-ny*side*18+6)}" text-anchor="middle" font-size="19" font-weight="700" style="fill:var(--red)">F<tspan font-size="13" dy="4">${k==='g'?'g':'E'}</tspan></text>`}
+  // test object or empty point P
+  if(p.has){if(k==='g')o+=`<g class="drag"><circle cx="${n1(p.x)}" cy="${n1(p.y)}" r="14" fill="url(#gM)" stroke="var(--ink)" stroke-width="1.5"/><text class="ns" x="${n1(p.x)}" y="${n1(p.y+5)}" text-anchor="middle" font-size="15" font-style="italic" font-weight="700">m</text></g>`;
+    else o+=`<g class="drag"><circle cx="${n1(p.x)}" cy="${n1(p.y)}" r="13" fill="${tq>0?'#c1121f':'#0b4f8a'}" stroke="var(--ink)" stroke-width="1.5"/><text class="ns" x="${n1(p.x)}" y="${n1(p.y+(tq>0?6:5.5))}" text-anchor="middle" font-size="20" font-weight="700" style="fill:#fff">${tq>0?'+':'−'}</text></g>`}
+  else o+=`<g class="drag"><circle cx="${n1(p.x)}" cy="${n1(p.y)}" r="9" fill="var(--bg)" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 3"/><circle cx="${n1(p.x)}" cy="${n1(p.y)}" r="2.5" fill="var(--ink)"/></g>`;
+  if(!p.has)o+=`<text x="${n1(p.x-nx*side*22)}" y="${n1(p.y-ny*side*22+6)}" text-anchor="middle" font-size="18" font-weight="700">P</text>`;
+  s.innerHTML=o;
+  // equations
+  const eq=$(k+'eq');let h='';
+  if(!p.src){const w=k==='g'?'mass':'charge',f=k==='g'?'g':'ε';if(T.str||T.frc)h=`<div class="eq"><div class="t">NO CENTRAL ${w.toUpperCase()}</div><div class="note">There is no central ${w} to make a field, so ${f} = 0 everywhere${T.frc?' and there is no force':''}.</div></div>`;eq.innerHTML=h;s.innerHTML=o;return}
+  const fdir=k==='g'?"toward Earth's centre":(src>0?'away from q':'toward q');
+  if(T.str){h+=k==='g'?`<div class="eq"><div class="t">FIELD STRENGTH AT ${p.has?'THE TEST MASS':'P'}</div><div class="big">g = <span class="fr"><span>Gm<sub>e</sub></span><span>r²</span></span></div><div class="sub">g = <span class="fr"><span>(6.67 × 10⁻¹¹)(5.98 × 10²⁴)</span><span>(${sci(rm)})²</span></span></div><div class="res">g = ${sci(fs)} N/kg [${fdir}]</div></div>`
+    :`<div class="eq"><div class="t">FIELD STRENGTH AT ${p.has?'THE TEST CHARGE':'P'}</div><div class="big">ε = <span class="fr"><span>kq</span><span>r²</span></span></div><div class="sub">ε = <span class="fr"><span>(8.99 × 10⁹)(3.00 × 10⁻⁶)</span><span>(${rm.toFixed(3)})²</span></span></div><div class="res">ε = ${sci(fs)} N/C [${fdir}]</div></div>`}
+  if(T.frc){if(!p.has)h+=`<div class="eq f"><div class="t">FORCE AT P</div><div class="big">${k==='g'?'F<sub>g</sub> = mg':'F<sub>E</sub> = qε'}</div><div class="note">There is no ${k==='g'?'test mass':'test charge'} at P, so there is <b>no force</b>. The field ${k==='g'?'g':'ε'} is still there.</div></div>`;
+    else if(k==='g')h+=`<div class="eq f"><div class="t">FORCE ON THE TEST MASS</div><div class="big">F<sub>g</sub> = mg</div><div class="sub">F<sub>g</sub> = (10.0)(${sci(fs)})</div><div class="res">F<sub>g</sub> = ${sci(MT*fs)} N [${fdir}]</div></div>`;
+    else{const tdir=src*tq>0?'away from q':'toward q';h+=`<div class="eq f"><div class="t">FORCE ON THE TEST CHARGE</div><div class="big">F<sub>E</sub> = qε</div><div class="sub">F<sub>E</sub> = (2.00 × 10⁻⁹)(${sci(fs)})</div><div class="res">F<sub>E</sub> = ${sci(QT*fs)} N [${tdir}]</div>${tq<0?'<div class="note">A negative test charge is pushed opposite to ε.</div>':''}</div>`}}
+  eq.innerHTML=h;
+}
+const drawAll=()=>{drawPanel('g');drawPanel('e')};
+function clampP(k,x,y){const p=PN[k],dx=x-CX,dy=y-CY,d=Math.hypot(dx,dy)||1,mn=p.R+20;if(d<mn){x=CX+dx/d*mn;y=CY+dy/d*mn}p.x=Math.max(18,Math.min(W1-18,x));p.y=Math.max(18,Math.min(H1-18,y))}
+['g','e'].forEach(k=>{const s=$(k+'svg');let dr=false;
+  s.addEventListener('pointerdown',e=>{const q=toSvg(s,e),p=PN[k];if(Math.hypot(q.x-p.x,q.y-p.y)<40){dr=true;s.setPointerCapture(e.pointerId);e.preventDefault()}});
+  s.addEventListener('pointermove',e=>{if(!dr)return;const q=toSvg(s,e);clampP(k,q.x,q.y);drawPanel(k)});
+  const up=()=>{dr=false};s.addEventListener('pointerup',up);s.addEventListener('pointercancel',up);
+  s.addEventListener('keydown',e=>{const m={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];if(!m)return;e.preventDefault();clampP(k,PN[k].x+m[0],PN[k].y+m[1]);drawPanel(k)})});
+document.querySelectorAll('.tog').forEach(b=>b.onclick=()=>{T[b.dataset.k]^=1;b.classList.toggle('on',!!T[b.dataset.k]);b.setAttribute('aria-pressed',!!T[b.dataset.k]);drawAll()});
+['g','e'].forEach(k=>{$(k+'Src').onclick=()=>{const p=PN[k];p.src=!p.src;$(k+'Src').textContent=(p.src?'Remove':'Place')+(k==='g'?' central mass':' central charge');drawPanel(k)}});
+$('gHas').onclick=()=>{PN.g.has=!PN.g.has;$('gHas').textContent=PN.g.has?'Remove test mass':'Place test mass';drawPanel('g')};
+$('eHas').onclick=()=>{PN.e.has=!PN.e.has;$('eHas').textContent=PN.e.has?'Remove test charge':'Place test charge';drawPanel('e')};
+document.querySelectorAll('.src').forEach(b=>b.onclick=()=>{src=+b.dataset.s;document.querySelectorAll('.src').forEach(c=>c.classList.toggle('on',c===b));drawPanel('e')});
+
+/* ===================== TAB 2 ===================== */
+const X0=120,X1=680,YT=190,YB=330,TH=20,MPP=0.05/(YB-YT),MQ=1.0e-3;
+const U={con:false,V:500,pol:1,lines:0,frc:0,q:1,tc:{x:300,y:262,vx:0,vy:0,run:false,hx:300,hy:262,msg:''},pr:{x:470,y:440}};
+const segs=[];for(let i=0;i<=220;i++)segs.push(X0+(X1-X0)*i/220);
+function raw(x,y){let ex=0,ey=0;for(const sx of segs){let dx=x-sx,dy=y-YT,r2=dx*dx+dy*dy+30;ex+=dx/r2;ey+=dy/r2;dy=y-YB;r2=dx*dx+dy*dy+30;ex-=dx/r2;ey-=dy/r2}return[ex,ey]}
+const N0=raw((X0+X1)/2,(YT+YB)/2)[1];
+const eps0=()=>U.con?U.V/0.05:0;
+const inPlate=(x,y)=>x>=X0&&x<=X1&&((y>=YT-TH&&y<=YT)||(y>=YB&&y<=YB+TH));
+function field(x,y){const e=eps0()*U.pol;if(!e)return[0,0];const inX=x>=X0&&x<=X1,inY=y>YT&&y<YB;if(inX&&!inY)return[0,0];
+  const r=raw(x,y);let f=e/N0;if(inX){const de=Math.min(x-X0,X1-x),w=Math.min(1,de/70),sw=w*w*(3-2*w);return[r[0]*f*(1-sw),r[1]*f*(1-sw)+e*sw]}{const dx=x<X0?X0-x:x-X1,dy=y<YT?YT-y:y>YB?y-YB:0;f*=Math.exp(-Math.hypot(dx,dy)/30)}return[r[0]*f,r[1]*f]}
+const dirWord=(ex,ey)=>{const a=Math.atan2(ey,ex)*180/Math.PI;if(Math.abs(Math.abs(a)-90)<8)return ey>0?'down':'up';if(Math.abs(a)<8)return 'right';if(Math.abs(a)>172)return 'left';return (ey>0?'down':'up')+' and '+(ex>0?'right':'left')};
+function drawU(){
+  const s=$('usvg'),con=U.con,pol=U.pol,V=U.V;let o='';
+  // field lines
+  if(U.lines&&con&&V>0){const n=3+Math.round(V/1000*13),dn=pol>0;
+    for(let i=0;i<n;i++){const x=X0+30+(X1-X0-60)*i/(n-1),ym=(YT+YB)/2;o+=`<line x1="${n1(x)}" y1="${YT+1}" x2="${n1(x)}" y2="${YB-1}" stroke="var(--ink)" stroke-width="1.6"/>`+arrow(x,dn?ym-12:ym+12,x,dn?ym+8:ym-8,'var(--ink)',1.6)}
+    [[X0,-1],[X1,1]].forEach(([ex,sd])=>[30,62].forEach(off=>{const xm=ex+sd*off*.75,ym=(YT+YB)/2;
+      o+=`<path d="M${ex} ${YT+2}C${ex+sd*off} ${YT+20} ${ex+sd*off} ${YB-20} ${ex} ${YB-2}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`+arrow(xm,dn?ym-12:ym+12,xm,dn?ym+8:ym-8,'var(--ink)',1.6)}))}
+  // plates
+  o+=`<rect x="${X0}" y="${YT-TH}" width="${X1-X0}" height="${TH}" fill="var(--plate)" stroke="var(--plated)"/><rect x="${X0}" y="${YB}" width="${X1-X0}" height="${TH}" fill="var(--plate)" stroke="var(--plated)"/>`;
+  if(con&&V>0){const n=Math.round(V/1000*24)+2;for(let i=0;i<n;i++){const x=X0+14+(X1-X0-28)*i/(n-1);
+    o+=`<text class="ns" x="${n1(x)}" y="${YT-4}" text-anchor="middle" font-size="18" font-weight="700" style="fill:var(--${pol>0?'red':'blue'})">${pol>0?'+':'−'}</text><text class="ns" x="${n1(x)}" y="${YB+16}" text-anchor="middle" font-size="18" font-weight="700" style="fill:var(--${pol>0?'blue':'red'})">${pol>0?'−':'+'}</text>`}}
+  // power supply
+  const PX=730,PY=200,ang=(-60+120*V/1000)*Math.PI/180,mx=PX+75,my=PY+78;
+  o+=`<rect x="${PX}" y="${PY}" width="150" height="124" rx="8" fill="var(--lid)" stroke="var(--ink)"/><rect x="${PX+18}" y="${PY+14}" width="114" height="72" rx="4" fill="#f4f1e6" stroke="#000"/>
+    <path d="M${mx-48} ${my-28}A56 56 0 0 1 ${mx+48} ${my-28}" fill="none" stroke="#555" stroke-width="1.5"/>
+    <line x1="${mx}" y1="${my}" x2="${n1(mx+50*Math.sin(ang))}" y2="${n1(my-50*Math.cos(ang))}" stroke="#c1121f" stroke-width="2.5"/><circle cx="${mx}" cy="${my}" r="4" fill="#222"/>
+    <text class="ns" x="${PX+24}" y="${PY+80}" font-size="13" font-weight="700" style="fill:#222">${V} V</text>
+    <circle cx="${PX+45}" cy="${PY+104}" r="10" fill="#d62828" stroke="#000"/><circle cx="${PX+105}" cy="${PY+104}" r="10" fill="#1d5fbf" stroke="#000"/>
+    <text x="${PX+75}" y="${PY+146}" text-anchor="middle" font-size="15" style="fill:var(--muted)">power supply</text>`;
+  const red=[PX+45,PY+104],blu=[PX+105,PY+104],tA=[X1,YT-TH/2],bA=[X1,YB+TH/2];
+  if(con){const [t,b]=pol>0?[red,blu]:[blu,red];
+    o+=`<path d="M${tA[0]} ${tA[1]}C${tA[0]+60} ${tA[1]} ${t[0]} ${t[1]-120} ${t[0]} ${t[1]}" fill="none" stroke="${pol>0?'#d62828':'#1d5fbf'}" stroke-width="3"/><path d="M${bA[0]} ${bA[1]}C${bA[0]+60} ${bA[1]} ${b[0]} ${b[1]+70} ${b[0]} ${b[1]}" fill="none" stroke="${pol>0?'#1d5fbf':'#d62828'}" stroke-width="3"/>`}
+  else o+=`<path d="M${tA[0]} ${tA[1]}c30 0 30 40 26 70" fill="none" stroke="#777" stroke-width="3"/><circle cx="${tA[0]+26}" cy="${tA[1]+70}" r="4" fill="#777"/><path d="M${bA[0]} ${bA[1]}c30 0 30 40 22 60" fill="none" stroke="#777" stroke-width="3"/><circle cx="${bA[0]+22}" cy="${bA[1]+60}" r="4" fill="#777"/>`;
+  // test charge
+  const tc=U.tc,[tx,ty]=field(tc.x,tc.y),F=[QT*U.q*tx,QT*U.q*ty],Fm=Math.hypot(...F);
+  if(U.frc){if(Fm>1e-9){const L=Math.max(14,95*Fm/(QT*2e4));o+=arrow(tc.x,tc.y,tc.x+F[0]/Fm*L,tc.y+F[1]/Fm*L,'var(--red)',4.5)+`<text x="${n1(tc.x+F[0]/Fm*L+20)}" y="${n1(tc.y+F[1]/Fm*L+6)}" font-size="18" font-weight="700" style="fill:var(--red)">F<tspan font-size="12" dy="4">E</tspan></text>`}
+    else o+=`<text x="${n1(tc.x+20)}" y="${n1(tc.y-14)}" font-size="16" font-weight="600" style="fill:var(--red)">F<tspan font-size="11" dy="4">E</tspan><tspan dy="-4"> = 0</tspan></text>`}
+  o+=`<g class="drag"><circle cx="${n1(tc.x)}" cy="${n1(tc.y)}" r="12" fill="${U.q>0?'#c1121f':'#0b4f8a'}" stroke="var(--ink)" stroke-width="1.5"/><text class="ns" x="${n1(tc.x)}" y="${n1(tc.y+6)}" text-anchor="middle" font-size="19" font-weight="700" style="fill:#fff">${U.q>0?'+':'−'}</text></g>`;
+  // sensor
+  const pr=U.pr,[px,py]=field(pr.x,pr.y),pm=Math.hypot(px,py),BX=22,BY=405;
+  o+=`<path d="M${BX+214} ${BY+50}C${BX+260} ${BY+50} ${n1(pr.x)} ${n1(pr.y+70)} ${n1(pr.x)} ${n1(pr.y+12)}" fill="none" stroke="#333" stroke-width="3"/>
+    <rect x="${BX}" y="${BY}" width="214" height="100" rx="10" fill="var(--lid)" stroke="var(--ink)"/><rect x="${BX+10}" y="${BY+10}" width="194" height="58" rx="4" fill="#cfe6c8" stroke="#000"/>
+    <text class="ns" x="${BX+18}" y="${BY+34}" font-size="17" font-weight="700" style="fill:#14301a">ε = ${pm<0.5?'0':sci(pm)} N/C</text>
+    <text class="ns" x="${BX+18}" y="${BY+58}" font-size="15" style="fill:#14301a">${pm<0.5?'no field':'direction: '+dirWord(px,py)}</text>
+    <text class="ns" x="${BX+107}" y="${BY+88}" text-anchor="middle" font-size="13" style="fill:#d9dce3">ε FIELD SENSOR</text>`;
+  if(pm>=0.5){const L=34;o+=arrow(pr.x,pr.y,pr.x+px/pm*L,pr.y+py/pm*L,'var(--blue)',2.5)}
+  o+=`<g class="drag"><circle cx="${n1(pr.x)}" cy="${n1(pr.y)}" r="10" fill="none" stroke="#333" stroke-width="3"/><line x1="${n1(pr.x-6)}" y1="${n1(pr.y)}" x2="${n1(pr.x+6)}" y2="${n1(pr.y)}" stroke="#333" stroke-width="1.5"/><line x1="${n1(pr.x)}" y1="${n1(pr.y-6)}" x2="${n1(pr.x)}" y2="${n1(pr.y+6)}" stroke="#333" stroke-width="1.5"/></g>`;
+  s.innerHTML=o;
+  // status + equation
+  const st=!con?'The power supply is not connected, so the plates are neutral and there is no field.':V===0?'Connected, but the voltage is 0 V, so the plates are not charged.':tc.msg||`The top plate is ${pol>0?'positive':'negative'} and the bottom plate is ${pol>0?'negative':'positive'}.`;
+  $('uStat').textContent=st;
+  let h='';if(U.frc){const tm=Math.hypot(tx,ty);h=`<div class="eq f" style="margin-top:4px"><div class="t">FORCE ON THE TEST CHARGE</div><div class="big">F<sub>E</sub> = qε</div>`+(Fm>1e-9?`<div class="sub">F<sub>E</sub> = (2.00 × 10⁻⁹)(${sci(tm)})</div><div class="res">F<sub>E</sub> = ${sci(Fm)} N [${dirWord(...F)}]</div>`:`<div class="note">${con&&V>0?'There is no field where the test charge is, so there is no force.':'There is no field, so there is no force.'}</div>`)+`</div>`}
+  if($('uEq').innerHTML!==h)$('uEq').innerHTML=h;
+}
+// drag in tab 2
+{const s=$('usvg');let dr=null;
+ s.addEventListener('pointerdown',e=>{const q=toSvg(s,e),dt=Math.hypot(q.x-U.tc.x,q.y-U.tc.y),dp=Math.hypot(q.x-U.pr.x,q.y-U.pr.y);
+   if(dt<34&&dt<=dp){dr='tc';stopRun()}else if(dp<34)dr='pr';else return;s.setPointerCapture(e.pointerId);e.preventDefault()});
+ s.addEventListener('pointermove',e=>{if(!dr)return;const q=toSvg(s,e),x=Math.max(14,Math.min(886,q.x)),y=Math.max(14,Math.min(506,q.y));if(inPlate(x,y))return;
+   if(dr==='tc'){U.tc.x=x;U.tc.y=y;U.tc.hx=x;U.tc.hy=y;U.tc.msg=''}else{U.pr.x=x;U.pr.y=y}drawU()});
+ const up=()=>{dr=null};s.addEventListener('pointerup',up);s.addEventListener('pointercancel',up);
+ s.addEventListener('keydown',e=>{const m={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];if(!m)return;e.preventDefault();let x=U.pr.x+m[0],y=U.pr.y+m[1];while(inPlate(x,y)){x+=m[0];y+=m[1]}if(x>10&&x<890&&y>10&&y<510){U.pr.x=x;U.pr.y=y;drawU()}})}
+function stopRun(){U.tc.run=false;U.tc.vx=U.tc.vy=0;$('uRel').textContent='Release test charge';$('uRel').classList.remove('on')}
+$('uRel').onclick=()=>{const tc=U.tc;if(tc.run||tc.x!==tc.hx||tc.y!==tc.hy){stopRun();tc.x=tc.hx;tc.y=tc.hy;tc.msg='';drawU();return}
+  tc.run=true;tc.vx=tc.vy=0;tc.msg='';$('uRel').textContent='Reset test charge';$('uRel').classList.add('on')};
+$('uCon').onclick=()=>{U.con=!U.con;$('uCon').textContent=U.con?'Disconnect':'Connect the power supply';$('uCon').classList.toggle('on',U.con);drawU()};
+$('uSwap').onclick=()=>{U.pol*=-1;drawU()};
+$('uV').oninput=()=>{U.V=+$('uV').value;$('uVo').textContent=U.V+' V';drawU()};
+$('uLines').onclick=()=>{U.lines^=1;$('uLines').classList.toggle('on',!!U.lines);$('uLines').setAttribute('aria-pressed',!!U.lines);drawU()};
+$('uFrc').onclick=()=>{U.frc^=1;$('uFrc').classList.toggle('on',!!U.frc);$('uFrc').setAttribute('aria-pressed',!!U.frc);drawU()};
+document.querySelectorAll('.uq').forEach(b=>b.onclick=()=>{U.q=+b.dataset.q;document.querySelectorAll('.uq').forEach(c=>c.classList.toggle('on',c===b));drawU()});
+$('foundBtn').onclick=()=>{const f=$('found');f.hidden=!f.hidden;$('foundBtn').textContent=f.hidden?'Show what we found':'Hide what we found'};
+let last=0;
+function frame(t){const dt=Math.min(.05,(t-(last||t))/1000);last=t;const tc=U.tc;
+  if(tc.run&&!$('uniform').hidden){const [ex,ey]=field(tc.x,tc.y),ax=QT*U.q*ex/MQ/MPP,ay=QT*U.q*ey/MQ/MPP;
+    tc.vx+=ax*dt;tc.vy+=ay*dt;const nx=tc.x+tc.vx*dt,ny=tc.y+tc.vy*dt;
+    if(inPlate(nx,ny)||(nx>X0&&nx<X1&&((tc.y<YT-TH&&ny>YT-TH)||(tc.y>YB+TH&&ny<YB+TH)))){tc.run=false;tc.msg=`The test charge hit the ${ny<(YT+YB)/2?'top':'bottom'} plate at ${(Math.hypot(tc.vx,tc.vy)*MPP*100).toFixed(1)} cm/s.`;tc.y=ny<(YT+YB)/2?YT+12:YB-12;tc.x=Math.max(X0,Math.min(X1,nx))}
+    else if(nx<10||nx>890||ny<10||ny>510){tc.run=false;tc.msg='The test charge left the screen.';tc.x=Math.max(10,Math.min(890,nx));tc.y=Math.max(10,Math.min(510,ny))}
+    else{tc.x=nx;tc.y=ny;if(!ex&&!ey&&!tc.vx&&!tc.vy){tc.run=false;tc.msg='There is no field where the test charge is, so there is no force and it stays put.'}}
+    drawU()}
+  requestAnimationFrame(frame)}
+
+/* ---------- landscape + fullscreen ---------- */
+const hdr=$('hdr');const setH=()=>document.documentElement.style.setProperty('--hdr',hdr.offsetHeight+'px');
+const hro=new ResizeObserver(setH);hro.observe(hdr);
+const de=document.documentElement,fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement;
+if(de.requestFullscreen||de.webkitRequestFullscreen){const fb=$('fs');fb.hidden=false;
+  fb.onclick=()=>{try{if(fsOn()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(r&&r.catch)r.catch(()=>{fb.textContent='Full screen unavailable'})}}catch(e){fb.textContent='Full screen unavailable'}};
+  const upd=()=>{fb.textContent=fsOn()?'Exit full screen':'Full screen';fb.classList.toggle('on',!!fsOn())};
+  document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd)}
+
+route();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
