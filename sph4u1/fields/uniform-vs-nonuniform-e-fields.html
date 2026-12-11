@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Uniform vs. Non-uniform E Fields</title>
+<meta name="claude:search" content="An interactive physics simulation for a grade 12 class comparing uniform and non-uniform electric fields. Tab one shows parallel metal plates wired to a power supply, with field lines, a field sensor and a test charge that can be released. Tab two shows two draggable point charges, like or unlike, with field lines, field vectors and a sensor that records readings to show the field changes from point to point.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--muted:light-dark(#555c6b,#a0a7b5);--rule:light-dark(#d9dce3,#2b303b);--panel:light-dark(#f4f5f8,#171b23);--red:light-dark(#c1121f,#ff5c66);--blue:light-dark(#0b4f8a,#72b4f2);--fld:light-dark(#5b6475,#8f98aa);--lid:light-dark(#2d3138,#3a404b);--plate:light-dark(#c9ccd2,#4a505b);--plated:light-dark(#9aa0aa,#6b7280);--amb:light-dark(#9a5b00,#f0b04a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1340px;margin:0 auto}
+header.band{padding-bottom:0}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;font-weight:700}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.15;letter-spacing:-.01em;margin:0 0 10px;font-weight:600}
+p{margin:0 0 10px}
+.lede{color:var(--muted);max-width:70ch}
+.tabs{display:flex;gap:4px;margin-top:18px;border-bottom:2px solid var(--ink);flex-wrap:wrap}
+.tabs button{font:600 16px Literata,serif;padding:10px 16px;border:2px solid transparent;border-bottom:none;background:none;color:var(--muted);cursor:pointer;border-radius:6px 6px 0 0;margin-bottom:-2px;min-height:44px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink);background:var(--bg)}
+.tabs button:hover{color:var(--ink)}
+.card{border:1px solid var(--rule);border-radius:8px;padding:12px;background:var(--bg)}
+.card.tint{background:var(--panel)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:600 15px Literata,serif;min-height:44px;padding:8px 14px;border-radius:6px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--panel)}
+.btn.on{background:var(--ink);color:var(--bg)}
+.btn.go{border-color:var(--red);color:var(--red)}
+.btn.go:hover{background:var(--red);color:#fff}
+.btn.go.on{background:var(--red);color:#fff}
+.btn:focus-visible,.tabs button:focus-visible,input:focus-visible,svg:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden;align-items:stretch}
+.seg .btn{border:none;border-radius:0;min-width:44px}
+.seg .btn+.btn{border-left:1.5px solid var(--ink)}
+.seg .lbl{display:flex;align-items:center;padding:0 10px;font-size:14px;color:var(--muted);background:var(--panel);border-right:1.5px solid var(--ink)}
+.status{padding:8px 14px;border-left:4px solid var(--blue);background:var(--panel);border-radius:0 6px 6px 0}
+svg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;display:block;width:100%;height:auto}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;fill:var(--ink);font-family:Literata,serif}
+svg text.ns{stroke:none}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 2px}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}
+.fr>span{padding:0 4px}
+.eq{border:1px solid var(--rule);border-radius:6px;padding:6px 10px;background:var(--bg);font-size:15.5px;line-height:1.5;margin-bottom:8px}
+.eq .t{font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.eq .big{font-size:20px;margin:2px 0}
+.eq .sub{overflow-x:auto;white-space:nowrap}
+.eq .res{font-weight:700;color:var(--blue)}
+.eq.f .res{color:var(--red)}
+.eq .note{color:var(--muted);font-size:14.5px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.left{display:flex;flex-direction:column;gap:10px}
+.rng{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
+.rng input{width:min(220px,40vw);accent-color:var(--red);height:40px}
+.rng output{min-width:4.2em;font-weight:700}
+.found{border-left:4px solid var(--red);padding:4px 0 4px 12px}
+.found li{margin-bottom:4px}
+.hl{color:var(--red);font-weight:600}
+table.rd{width:100%;border-collapse:collapse;font-size:15px;margin:4px 0 8px}
+table.rd th{text-align:left;font-size:13px;color:var(--muted);font-weight:600;border-bottom:1.5px solid var(--ink);padding:3px 6px}
+table.rd td{border-bottom:1px solid var(--rule);padding:3px 6px;white-space:nowrap}
+table.rd td:first-child{font-weight:700;color:var(--amb)}
+.hint{font-size:14px;color:var(--muted);margin:0}
+#fs{display:none}
+#hdr #fs:not([hidden]){display:inline-block}
+#hdr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:start}
+#hdr>.lede,#hdr>.tabs{grid-column:1/-1}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media (orientation:landscape) and (min-width:900px){
+.band{padding-block:12px;max-width:1800px}
+header.band{padding-top:12px}
+#hdr{grid-template-columns:auto minmax(0,1fr) auto;align-items:end;border-bottom:2px solid var(--ink)}
+#hdr h1{font-size:30px;margin:0 0 4px;white-space:nowrap;grid-column:1;grid-row:1}
+#hdr>.lede{display:none}
+#hdr>.tabs{grid-column:1/-1;grid-row:2;margin:0;border-bottom:none;flex-wrap:nowrap}
+#hdr>.tabs button{font-size:14.5px;padding:6px 12px;min-height:38px;white-space:nowrap}
+#hdr #fs{grid-column:3;grid-row:1;margin-bottom:6px;align-self:center}
+.tabs button[aria-selected=true]{border-bottom:2px solid var(--bg);margin-bottom:-2px}
+.btn{min-height:38px;padding:6px 11px;font-size:14px}
+.stage{height:calc(100svh - var(--hdr,80px) - 24px);min-height:500px}
+.stage>.left>.card{flex:1 1 0;min-height:0;display:flex;padding:4px}
+.stage>.left>.card>svg{flex:1 1 0;min-height:0;height:100%}
+.stage>.tint{overflow:auto}
+}
+@media(max-width:600px){.tabs button{font-size:15px;padding:8px 10px}}
+</style>
+</head>
+<body>
+
+<header class="band" id="hdr">
+  <h1>Uniform vs. Non-uniform E Fields</h1>
+  <button class="btn" id="fs" hidden>Full screen</button>
+  <p class="lede">Between charged parallel plates the electric field ε is the same everywhere. Around point charges it never is. Explore both and compare.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-t="uniform">1. Uniform E fields</button>
+    <button role="tab" aria-selected="false" data-t="nonuniform">2. Non-uniform E fields</button>
+  </div>
+</header>
+
+<main>
+<!-- ===================== TAB 1: UNIFORM ===================== -->
+<section id="uniform" class="band">
+  <div class="grid2 stage">
+    <div class="left">
+      <div class="controls">
+        <button class="btn go" id="uCon">Connect the power supply</button>
+        <button class="btn" id="uSwap">Swap the wires</button>
+        <label class="rng" for="uV">Voltage <input type="range" id="uV" min="0" max="1000" step="50" value="500"><output id="uVo">500 V</output></label>
+      </div>
+      <div class="controls">
+        <button class="btn" id="uLines" aria-pressed="false">Show field lines</button>
+        <button class="btn" id="uFrc" aria-pressed="false">Show force</button>
+        <div class="seg" role="group" aria-label="Test charge sign"><span class="lbl">Test charge</span><button class="btn uq on" data-q="1" aria-label="positive">+</button><button class="btn uq" data-q="-1" aria-label="negative">−</button></div>
+        <button class="btn go" id="uRel">Release test charge</button>
+      </div>
+      <div class="card"><svg id="usvg" viewBox="0 0 900 520" tabindex="0" role="img" aria-label="Two parallel metal plates connected to a power supply, a test charge, and a field sensor with a probe. Arrow keys move the probe."></svg></div>
+      <div class="status" id="uStat"></div>
+    </div>
+    <div class="card tint">
+      <h2 style="margin-bottom:6px">Uniform ε fields</h2>
+      <p class="hint">Drag the sensor probe around between the plates. Does the reading change?</p>
+      <div id="uEq" style="margin-top:8px"></div>
+      <div class="controls" style="margin:10px 0"><button class="btn" id="foundBtn">Show what we found</button></div>
+      <div id="found" class="found" hidden>
+        <ul style="margin:0 0 8px;padding-left:20px">
+          <li>Field lines are <span class="hl">parallel to each other</span> and <span class="hl">perpendicular to the plates</span>.</li>
+          <li>The field is <span class="hl">uniform in magnitude and direction</span> between the plates (except near the ends).</li>
+          <li>The field is <span class="hl">zero outside</span> of the plates.</li>
+        </ul>
+        <p>Essentially this creates an ε field that resembles a g field! A released charge speeds up toward one plate the way a dropped ball speeds up toward the ground.</p>
+        <p style="margin:0"><b>Application: gel electrophoresis.</b> DNA fragments are negative, so a uniform ε field pulls them through a gel toward the positive plate. Smaller fragments slip through faster and travel farther, which sorts them by size.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TAB 2: NON-UNIFORM ===================== -->
+<section id="nonuniform" class="band" hidden>
+  <div class="grid2 stage">
+    <div class="left">
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Charge A sign"><span class="lbl">Charge A</span><button class="btn nA on" data-s="1" aria-label="A positive">+</button><button class="btn nA" data-s="-1" aria-label="A negative">−</button></div>
+        <div class="seg" role="group" aria-label="Charge B sign"><span class="lbl">Charge B</span><button class="btn nB" data-s="1" aria-label="B positive">+</button><button class="btn nB on" data-s="-1" aria-label="B negative">−</button></div>
+        <button class="btn" id="nLines" aria-pressed="false">Show field lines</button>
+        <button class="btn" id="nVec" aria-pressed="false">Show field vectors</button>
+        <button class="btn" id="nParts" aria-pressed="false">Show ε from each charge</button>
+      </div>
+      <div class="controls">
+        <button class="btn go" id="nRec">Record this reading</button>
+        <button class="btn" id="nClr">Clear readings</button>
+        <span class="hint">Drag the probe, or drag the charges.</span>
+      </div>
+      <div class="card"><svg id="nsvg" viewBox="0 0 900 520" tabindex="0" role="img" aria-label="Two point charges A and B with a field sensor probe. Arrow keys move the probe."></svg></div>
+      <div class="status" id="nStat"></div>
+    </div>
+    <div class="card tint">
+      <h2 style="margin-bottom:6px">Non-uniform ε fields</h2>
+      <p class="hint">Each charge is 3.00 μC. 1 grid square = 5.0 cm.</p>
+      <div id="nEq" style="margin-top:8px"></div>
+      <div id="nTab"></div>
+      <div class="controls" style="margin:10px 0"><button class="btn" id="nFoundBtn">Show what we found</button></div>
+      <div id="nFound" class="found" hidden>
+        <ul style="margin:0 0 8px;padding-left:20px">
+          <li>Field lines are <span class="hl">curved</span>, so the <span class="hl">direction</span> of ε changes from point to point.</li>
+          <li>Field lines are <span class="hl">crowded near the charges</span> and spread out far away, so the <span class="hl">magnitude</span> of ε changes from point to point.</li>
+          <li>At any point, ε is the <span class="hl">vector sum</span> of the fields from each charge, where each one is ε = <span class="fr"><span>kq</span><span>r²</span></span>.</li>
+          <li><b>Unlike charges:</b> lines leave + and end on −. Even on the line joining them, ε is weakest halfway and stronger near each charge.</li>
+          <li><b>Like charges:</b> lines push away from each other. Halfway between, the two fields cancel and <span class="hl">ε = 0</span>.</li>
+        </ul>
+        <p style="margin:0">Around point charges the field is <span class="hl">never uniform</span>. To make a uniform field you need charged parallel plates.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const sup=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
+const sci=(x,d=2)=>{if(!isFinite(x)||x===0)return '0';let e=Math.floor(Math.log10(Math.abs(x)));let m=x/10**e;if(Math.abs(+m.toFixed(d))>=10){m/=10;e++}if(e===0)return m.toFixed(d);return `${m.toFixed(d)} × 10${sup(e)}`};
+const n1=v=>v.toFixed(1);
+function arrow(x1,y1,x2,y2,c,w=2.5,extra=''){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);if(L<2)return '';const ux=dx/L,uy=dy/L,h=Math.min(L*.6,6+w*2.6),hw=h*.55,bx=x2-ux*h,by=y2-uy*h;
+  return `<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(bx)}" y2="${n1(by)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${extra}/><polygon points="${n1(x2)},${n1(y2)} ${n1(bx-uy*hw)},${n1(by+ux*hw)} ${n1(bx+uy*hw)},${n1(by-ux*hw)}" fill="${c}"/>`}
+const toSvg=(s,e)=>new DOMPoint(e.clientX,e.clientY).matrixTransform(s.getScreenCTM().inverse());
+const K=8.99e9,QT=2.00e-9;
+const dirWord=(ex,ey)=>{const a=Math.atan2(ey,ex)*180/Math.PI;if(Math.abs(Math.abs(a)-90)<8)return ey>0?'down':'up';if(Math.abs(a)<8)return 'right';if(Math.abs(a)>172)return 'left';return (ey>0?'down':'up')+' and '+(ex>0?'right':'left')};
+// compass direction, screen up = N
+const compass=(ex,ey)=>{const a=Math.atan2(-ey,ex)*180/Math.PI;const r=Math.round(a);
+  if(Math.abs(r)<1)return '[E]';if(Math.abs(r)>179)return '[W]';if(Math.abs(r-90)<1)return '[N]';if(Math.abs(r+90)<1)return '[S]';
+  const h=ex>0?'E':'W',v=ey<0?'N':'S',t=Math.abs(Math.atan(Math.abs(ey)/Math.abs(ex))*180/Math.PI);return `[${h} ${t.toFixed(0)}° ${v}]`};
+
+/* ---------- tabs ---------- */
+const tabs=[...document.querySelectorAll('.tabs button')];
+function show(t){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$('uniform').hidden=t!=='uniform';$('nonuniform').hidden=t!=='nonuniform';if(t==='uniform')drawU();else drawN()}
+tabs.forEach(b=>b.onclick=()=>{location.hash=b.dataset.t});
+const route=()=>show(location.hash==='#nonuniform'?'nonuniform':'uniform');
+addEventListener('hashchange',route);
+
+/* ===================== TAB 1: UNIFORM ===================== */
+const X0=120,X1=680,YT=190,YB=330,TH=20,MPP=0.05/(YB-YT),MQ=1.0e-3;
+const U={con:false,V:500,pol:1,lines:0,frc:0,q:1,tc:{x:300,y:262,vx:0,vy:0,run:false,hx:300,hy:262,msg:''},pr:{x:470,y:440}};
+const segs=[];for(let i=0;i<=220;i++)segs.push(X0+(X1-X0)*i/220);
+function raw(x,y){let ex=0,ey=0;for(const sx of segs){let dx=x-sx,dy=y-YT,r2=dx*dx+dy*dy+30;ex+=dx/r2;ey+=dy/r2;dy=y-YB;r2=dx*dx+dy*dy+30;ex-=dx/r2;ey-=dy/r2}return[ex,ey]}
+const N0=raw((X0+X1)/2,(YT+YB)/2)[1];
+const eps0=()=>U.con?U.V/0.05:0;
+const inPlate=(x,y)=>x>=X0&&x<=X1&&((y>=YT-TH&&y<=YT)||(y>=YB&&y<=YB+TH));
+function field(x,y){const e=eps0()*U.pol;if(!e)return[0,0];const inX=x>=X0&&x<=X1,inY=y>YT&&y<YB;if(inX&&!inY)return[0,0];
+  const r=raw(x,y);let f=e/N0;if(inX){const de=Math.min(x-X0,X1-x),w=Math.min(1,de/70),sw=w*w*(3-2*w);return[r[0]*f*(1-sw),r[1]*f*(1-sw)+e*sw]}{const dx=x<X0?X0-x:x-X1,dy=y<YT?YT-y:y>YB?y-YB:0;f*=Math.exp(-Math.hypot(dx,dy)/30)}return[r[0]*f,r[1]*f]}
+function drawU(){
+  const s=$('usvg'),con=U.con,pol=U.pol,V=U.V;let o='';
+  if(U.lines&&con&&V>0){const n=3+Math.round(V/1000*13),dn=pol>0;
+    for(let i=0;i<n;i++){const x=X0+30+(X1-X0-60)*i/(n-1),ym=(YT+YB)/2;o+=`<line x1="${n1(x)}" y1="${YT+1}" x2="${n1(x)}" y2="${YB-1}" stroke="var(--ink)" stroke-width="1.6"/>`+arrow(x,dn?ym-12:ym+12,x,dn?ym+8:ym-8,'var(--ink)',1.6)}
+    [[X0,-1],[X1,1]].forEach(([ex,sd])=>[30,62].forEach(off=>{const xm=ex+sd*off*.75,ym=(YT+YB)/2;
+      o+=`<path d="M${ex} ${YT+2}C${ex+sd*off} ${YT+20} ${ex+sd*off} ${YB-20} ${ex} ${YB-2}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`+arrow(xm,dn?ym-12:ym+12,xm,dn?ym+8:ym-8,'var(--ink)',1.6)}))}
+  o+=`<rect x="${X0}" y="${YT-TH}" width="${X1-X0}" height="${TH}" fill="var(--plate)" stroke="var(--plated)"/><rect x="${X0}" y="${YB}" width="${X1-X0}" height="${TH}" fill="var(--plate)" stroke="var(--plated)"/>`;
+  if(con&&V>0){const n=Math.round(V/1000*24)+2;for(let i=0;i<n;i++){const x=X0+14+(X1-X0-28)*i/(n-1);
+    o+=`<text class="ns" x="${n1(x)}" y="${YT-4}" text-anchor="middle" font-size="18" font-weight="700" style="fill:var(--${pol>0?'red':'blue'})">${pol>0?'+':'−'}</text><text class="ns" x="${n1(x)}" y="${YB+16}" text-anchor="middle" font-size="18" font-weight="700" style="fill:var(--${pol>0?'blue':'red'})">${pol>0?'−':'+'}</text>`}}
+  const PX=730,PY=200,ang=(-60+120*V/1000)*Math.PI/180,mx=PX+75,my=PY+78;
+  o+=`<rect x="${PX}" y="${PY}" width="150" height="124" rx="8" fill="var(--lid)" stroke="var(--ink)"/><rect x="${PX+18}" y="${PY+14}" width="114" height="72" rx="4" fill="#f4f1e6" stroke="#000"/>
+    <path d="M${mx-48} ${my-28}A56 56 0 0 1 ${mx+48} ${my-28}" fill="none" stroke="#555" stroke-width="1.5"/>
+    <line x1="${mx}" y1="${my}" x2="${n1(mx+50*Math.sin(ang))}" y2="${n1(my-50*Math.cos(ang))}" stroke="#c1121f" stroke-width="2.5"/><circle cx="${mx}" cy="${my}" r="4" fill="#222"/>
+    <text class="ns" x="${PX+24}" y="${PY+80}" font-size="13" font-weight="700" style="fill:#222">${V} V</text>
+    <circle cx="${PX+45}" cy="${PY+104}" r="10" fill="#d62828" stroke="#000"/><circle cx="${PX+105}" cy="${PY+104}" r="10" fill="#1d5fbf" stroke="#000"/>
+    <text x="${PX+75}" y="${PY+146}" text-anchor="middle" font-size="15" style="fill:var(--muted)">power supply</text>`;
+  const red=[PX+45,PY+104],blu=[PX+105,PY+104],tA=[X1,YT-TH/2],bA=[X1,YB+TH/2];
+  if(con){const [t,b]=pol>0?[red,blu]:[blu,red];
+    o+=`<path d="M${tA[0]} ${tA[1]}C${tA[0]+60} ${tA[1]} ${t[0]} ${t[1]-120} ${t[0]} ${t[1]}" fill="none" stroke="${pol>0?'#d62828':'#1d5fbf'}" stroke-width="3"/><path d="M${bA[0]} ${bA[1]}C${bA[0]+60} ${bA[1]} ${b[0]} ${b[1]+70} ${b[0]} ${b[1]}" fill="none" stroke="${pol>0?'#1d5fbf':'#d62828'}" stroke-width="3"/>`}
+  else o+=`<path d="M${tA[0]} ${tA[1]}c30 0 30 40 26 70" fill="none" stroke="#777" stroke-width="3"/><circle cx="${tA[0]+26}" cy="${tA[1]+70}" r="4" fill="#777"/><path d="M${bA[0]} ${bA[1]}c30 0 30 40 22 60" fill="none" stroke="#777" stroke-width="3"/><circle cx="${bA[0]+22}" cy="${bA[1]+60}" r="4" fill="#777"/>`;
+  const tc=U.tc,[tx,ty]=field(tc.x,tc.y),F=[QT*U.q*tx,QT*U.q*ty],Fm=Math.hypot(...F);
+  if(U.frc){if(Fm>1e-9){const L=Math.max(14,95*Fm/(QT*2e4));o+=arrow(tc.x,tc.y,tc.x+F[0]/Fm*L,tc.y+F[1]/Fm*L,'var(--red)',4.5)+`<text x="${n1(tc.x+F[0]/Fm*L+20)}" y="${n1(tc.y+F[1]/Fm*L+6)}" font-size="18" font-weight="700" style="fill:var(--red)">F<tspan font-size="12" dy="4">E</tspan></text>`}
+    else o+=`<text x="${n1(tc.x+20)}" y="${n1(tc.y-14)}" font-size="16" font-weight="600" style="fill:var(--red)">F<tspan font-size="11" dy="4">E</tspan><tspan dy="-4"> = 0</tspan></text>`}
+  o+=`<g style="cursor:grab"><circle cx="${n1(tc.x)}" cy="${n1(tc.y)}" r="12" fill="${U.q>0?'#c1121f':'#0b4f8a'}" stroke="var(--ink)" stroke-width="1.5"/><text class="ns" x="${n1(tc.x)}" y="${n1(tc.y+6)}" text-anchor="middle" font-size="19" font-weight="700" style="fill:#fff">${U.q>0?'+':'−'}</text></g>`;
+  const pr=U.pr,[px,py]=field(pr.x,pr.y),pm=Math.hypot(px,py);
+  o+=sensor(pr,px,py,pm<0.5?0:pm,pm<0.5?'no field':'direction: '+dirWord(px,py));
+  s.innerHTML=o;
+  const st=!con?'The power supply is not connected, so the plates are neutral and there is no field.':V===0?'Connected, but the voltage is 0 V, so the plates are not charged.':tc.msg||`The top plate is ${pol>0?'positive':'negative'} and the bottom plate is ${pol>0?'negative':'positive'}.`;
+  $('uStat').textContent=st;
+  let h='';if(U.frc){const tm=Math.hypot(tx,ty);h=`<div class="eq f"><div class="t">FORCE ON THE TEST CHARGE</div><div class="big">F<sub>E</sub> = qε</div>`+(Fm>1e-9?`<div class="sub">F<sub>E</sub> = (2.00 × 10⁻⁹)(${sci(tm)})</div><div class="res">F<sub>E</sub> = ${sci(Fm)} N [${dirWord(...F)}]</div>`:`<div class="note">${con&&V>0?'There is no field where the test charge is, so there is no force.':'There is no field, so there is no force.'}</div>`)+`</div>`}
+  if($('uEq').innerHTML!==h)$('uEq').innerHTML=h;
+}
+// shared sensor drawing (box bottom-left, cable to probe)
+function sensor(pr,px,py,val,line2,noArr){const BX=22,BY=405,pm=Math.hypot(px,py);let o=`<path d="M${BX+214} ${BY+50}C${BX+260} ${BY+50} ${n1(pr.x)} ${n1(pr.y+70)} ${n1(pr.x)} ${n1(pr.y+12)}" fill="none" stroke="#333" stroke-width="3"/>
+    <rect x="${BX}" y="${BY}" width="214" height="100" rx="10" fill="var(--lid)" stroke="var(--ink)"/><rect x="${BX+10}" y="${BY+10}" width="194" height="58" rx="4" fill="#cfe6c8" stroke="#000"/>
+    <text class="ns" x="${BX+18}" y="${BY+34}" font-size="17" font-weight="700" style="fill:#14301a">ε = ${val?sci(val):'0'} N/C</text>
+    <text class="ns" x="${BX+18}" y="${BY+58}" font-size="15" style="fill:#14301a">${line2}</text>
+    <text class="ns" x="${BX+107}" y="${BY+88}" text-anchor="middle" font-size="13" style="fill:#d9dce3">ε FIELD SENSOR</text>`;
+  if(val&&pm>0&&!noArr)o+=arrow(pr.x,pr.y,pr.x+px/pm*34,pr.y+py/pm*34,'var(--blue)',2.5);
+  o+=`<g style="cursor:grab"><circle cx="${n1(pr.x)}" cy="${n1(pr.y)}" r="10" fill="none" stroke="#333" stroke-width="3"/><line x1="${n1(pr.x-6)}" y1="${n1(pr.y)}" x2="${n1(pr.x+6)}" y2="${n1(pr.y)}" stroke="#333" stroke-width="1.5"/><line x1="${n1(pr.x)}" y1="${n1(pr.y-6)}" x2="${n1(pr.x)}" y2="${n1(pr.y+6)}" stroke="#333" stroke-width="1.5"/></g>`;
+  return o}
+{const s=$('usvg');let dr=null;
+ s.addEventListener('pointerdown',e=>{const q=toSvg(s,e),dt=Math.hypot(q.x-U.tc.x,q.y-U.tc.y),dp=Math.hypot(q.x-U.pr.x,q.y-U.pr.y);
+   if(dt<34&&dt<=dp){dr='tc';stopRun()}else if(dp<34)dr='pr';else return;s.setPointerCapture(e.pointerId);e.preventDefault()});
+ s.addEventListener('pointermove',e=>{if(!dr)return;const q=toSvg(s,e),x=Math.max(14,Math.min(886,q.x)),y=Math.max(14,Math.min(506,q.y));if(inPlate(x,y))return;
+   if(dr==='tc'){U.tc.x=x;U.tc.y=y;U.tc.hx=x;U.tc.hy=y;U.tc.msg=''}else{U.pr.x=x;U.pr.y=y}drawU()});
+ const up=()=>{dr=null};s.addEventListener('pointerup',up);s.addEventListener('pointercancel',up);
+ s.addEventListener('keydown',e=>{const m={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];if(!m)return;e.preventDefault();let x=U.pr.x+m[0],y=U.pr.y+m[1];while(inPlate(x,y)){x+=m[0];y+=m[1]}if(x>10&&x<890&&y>10&&y<510){U.pr.x=x;U.pr.y=y;drawU()}})}
+function stopRun(){U.tc.run=false;U.tc.vx=U.tc.vy=0;$('uRel').textContent='Release test charge';$('uRel').classList.remove('on')}
+$('uRel').onclick=()=>{const tc=U.tc;if(tc.run||tc.x!==tc.hx||tc.y!==tc.hy){stopRun();tc.x=tc.hx;tc.y=tc.hy;tc.msg='';drawU();return}
+  tc.run=true;tc.vx=tc.vy=0;tc.msg='';$('uRel').textContent='Reset test charge';$('uRel').classList.add('on')};
+$('uCon').onclick=()=>{U.con=!U.con;$('uCon').textContent=U.con?'Disconnect':'Connect the power supply';$('uCon').classList.toggle('on',U.con);drawU()};
+$('uSwap').onclick=()=>{U.pol*=-1;drawU()};
+$('uV').oninput=()=>{U.V=+$('uV').value;$('uVo').textContent=U.V+' V';drawU()};
+const tog=(id,o,k,fn)=>{$(id).onclick=()=>{o[k]^=1;$(id).classList.toggle('on',!!o[k]);$(id).setAttribute('aria-pressed',!!o[k]);fn()}};
+tog('uLines',U,'lines',drawU);tog('uFrc',U,'frc',drawU);
+document.querySelectorAll('.uq').forEach(b=>b.onclick=()=>{U.q=+b.dataset.q;document.querySelectorAll('.uq').forEach(c=>c.classList.toggle('on',c===b));drawU()});
+const foundTog=(b,f)=>{$(b).onclick=()=>{$(f).hidden=!$(f).hidden;$(b).textContent=$(f).hidden?'Show what we found':'Hide what we found'}};
+foundTog('foundBtn','found');
+
+/* ===================== TAB 2: NON-UNIFORM ===================== */
+const W=900,H=520,QP=3.00e-6,MP2=0.05/50; // 50 px = 5.0 cm
+const N={c:[{x:320,y:230,s:1,n:'A'},{x:580,y:230,s:-1,n:'B'}],pr:{x:450,y:150},lines:0,vec:0,parts:0,rec:[],note:''};
+function eAt(x,y){let ex=0,ey=0;const parts=N.c.map(c=>{const dx=x-c.x,dy=y-c.y,dp=Math.hypot(dx,dy)||1e-9,r=dp*MP2,e=K*QP/(r*r),sx=c.s*e*dx/dp,sy=c.s*e*dy/dp;ex+=sx;ey+=sy;return{e,r,x:sx,y:sy}});return{ex,ey,parts}}
+function traceLines(){const pos=N.c.filter(c=>c.s>0),src=pos.length?pos:N.c,out=[];const nL=16;
+  src.forEach(c=>{const dirn=c.s>0?1:-1;for(let i=0;i<nL;i++){const a=(i+.5)*2*Math.PI/nL;let x=c.x+16*Math.cos(a),y=c.y+16*Math.sin(a);const pts=[[x,y]];
+    for(let k=0;k<900;k++){const {ex,ey}=eAt(x,y),m=Math.hypot(ex,ey);if(!m)break;x+=dirn*4*ex/m;y+=dirn*4*ey/m;pts.push([x,y]);
+      if(x<-40||x>W+40||y<-40||y>H+40)break;if(N.c.some(o=>o!==c&&Math.hypot(x-o.x,y-o.y)<14))break}
+    out.push({pts,dirn})}});return out}
+function drawN(){
+  const s=$('nsvg');let o='';
+  // grid, 5 cm squares
+  for(let x=0;x<=W;x+=50)o+=`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="var(--rule)" stroke-width="1"/>`;
+  for(let y=10;y<=H;y+=50)o+=`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="var(--rule)" stroke-width="1"/>`;
+  // field vectors
+  if(N.vec){const ER=K*QP/(0.15**2);for(let gx=25;gx<W;gx+=50)for(let gy=35;gy<H;gy+=50){if(N.c.some(c=>Math.hypot(gx-c.x,gy-c.y)<30))continue;
+    const {ex,ey}=eAt(gx,gy),m=Math.hypot(ex,ey);if(m<ER*0.004){o+=`<circle cx="${gx}" cy="${gy}" r="2.5" fill="var(--fld)"/>`;continue}
+    const L=Math.max(7,Math.min(44,30*Math.sqrt(m/ER))),ux=ex/m,uy=ey/m;o+=arrow(gx-ux*L/2,gy-uy*L/2,gx+ux*L/2,gy+uy*L/2,'var(--fld)',2)}}
+  // field lines
+  if(N.lines){traceLines().forEach(({pts,dirn})=>{if(pts.length<3)return;o+=`<polyline points="${pts.map(p=>n1(p[0])+','+n1(p[1])).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+    const marks=pts.length>140?[45,Math.floor(pts.length*.55)]:[Math.floor(pts.length/2)];marks.forEach(i=>{if(i<2||i>=pts.length-1)return;const [ax,ay]=pts[i-1],[bx,by]=pts[i+1],L=Math.hypot(bx-ax,by-ay)||1,ux=(bx-ax)/L*dirn,uy=(by-ay)/L*dirn,[cx,cy]=pts[i];
+      o+=`<polygon points="${n1(cx+ux*7)},${n1(cy+uy*7)} ${n1(cx-ux*5-uy*5)},${n1(cy-uy*5+ux*5)} ${n1(cx-ux*5+uy*5)},${n1(cy-uy*5-ux*5)}" fill="var(--ink)"/>`})})}
+  // recorded readings
+  N.rec.forEach((r,i)=>{o+=`<circle cx="${n1(r.x)}" cy="${n1(r.y)}" r="5" fill="var(--amb)"/><text x="${n1(r.x+9)}" y="${n1(r.y-7)}" font-size="16" font-weight="700" style="fill:var(--amb)">${i+1}</text>`});
+  // charges
+  N.c.forEach(c=>{o+=`<g style="cursor:grab"><circle cx="${c.x}" cy="${c.y}" r="22" fill="${c.s>0?'#c1121f':'#0b4f8a'}" stroke="var(--ink)" stroke-width="1.5"/><text class="ns" x="${c.x}" y="${c.y+(c.s>0?10:9)}" text-anchor="middle" font-size="30" font-weight="700" style="fill:#fff">${c.s>0?'+':'−'}</text></g><text x="${c.x}" y="${c.y-30}" text-anchor="middle" font-size="17" font-weight="700">${c.n}</text>`});
+  // probe reading
+  const pr=N.pr,{ex,ey,parts}=eAt(pr.x,pr.y),m=Math.hypot(ex,ey),zero=m<K*QP/(0.15**2)*0.002;
+  if(N.parts){parts.forEach((p,i)=>{const pm=Math.hypot(p.x,p.y),L=Math.max(14,Math.min(110,60*Math.sqrt(p.e/(K*QP/(0.15**2))))),tx=pr.x+p.x/pm*L,ty=pr.y+p.y/pm*L;
+    o+=arrow(pr.x,pr.y,tx,ty,'var(--amb)',2.5,'stroke-dasharray="6 4"')+`<text x="${n1(tx+p.x/pm*14)}" y="${n1(ty+p.y/pm*14+6)}" text-anchor="middle" font-size="16" font-weight="700" style="fill:var(--amb)">ε<tspan font-size="11" dy="4">${N.c[i].n}</tspan></text>`});
+    if(!zero){const L=Math.max(14,Math.min(130,60*Math.sqrt(m/(K*QP/(0.15**2))))),tx=pr.x+ex/m*L,ty=pr.y+ey/m*L;o+=arrow(pr.x,pr.y,tx,ty,'var(--blue)',3.5)+`<text x="${n1(tx+ex/m*14)}" y="${n1(ty+ey/m*14+6)}" text-anchor="middle" font-size="18" font-weight="700" style="fill:var(--blue)">ε</text>`}}
+  o+=sensor(pr,ex,ey,zero?0:m,zero?'fields cancel here':'direction: '+compass(ex,ey),N.parts);
+  s.innerHTML=o;
+  // status
+  const like=N.c[0].s===N.c[1].s;
+  $('nStat').textContent=N.note||(like?`Like charges (both ${N.c[0].s>0?'positive':'negative'}): the field lines push away from each other. Halfway between A and B the two fields cancel.`:'Unlike charges: field lines start on the positive charge and end on the negative charge.');
+  // equations
+  const row=(p,c)=>`<div class="sub">ε<sub>${c.n}</sub> = <span class="fr"><span>kq<sub>${c.n}</sub></span><span>r<sub>${c.n}</sub>²</span></span> = <span class="fr"><span>(8.99 × 10⁹)(3.00 × 10⁻⁶)</span><span>(${p.r.toFixed(3)})²</span></span></div><div class="sub" style="margin-bottom:4px">ε<sub>${c.n}</sub> = <b>${sci(p.e)} N/C</b> <span style="color:var(--muted)">[${c.s>0?'away from':'toward'} ${c.n}]</span></div>`;
+  const h=`<div class="eq"><div class="t">ε AT THE PROBE</div>${row(parts[0],N.c[0])}${row(parts[1],N.c[1])}<div class="note">ε at the probe is the vector sum of ε<sub>A</sub> and ε<sub>B</sub>.</div><div class="res">ε = ${zero?'0 N/C':sci(m)+' N/C '+compass(ex,ey)}</div></div>`;
+  $('nEq').innerHTML=h;
+  $('nTab').innerHTML=N.rec.length?`<table class="rd"><thead><tr><th>#</th><th>ε (N/C)</th><th>Direction</th></tr></thead><tbody>${N.rec.map((r,i)=>`<tr><td>${i+1}</td><td>${r.zero?'0':sci(r.m)}</td><td>${r.zero?'none':r.d}</td></tr>`).join('')}</tbody></table>`:`<p class="hint">Record readings at a few spots, even spots between the charges. Do any two match?</p>`;
+}
+const clampN=(x,y)=>[Math.max(14,Math.min(W-14,x)),Math.max(14,Math.min(H-14,y))];
+function nearCharge(x,y,skip,min){return N.c.some(c=>c!==skip&&Math.hypot(x-c.x,y-c.y)<min)}
+{const s=$('nsvg');let dr=null;
+ s.addEventListener('pointerdown',e=>{const q=toSvg(s,e);const dp=Math.hypot(q.x-N.pr.x,q.y-N.pr.y);
+   if(dp<30)dr='pr';else{const c=N.c.find(c=>Math.hypot(q.x-c.x,q.y-c.y)<34);if(!c)return;dr=c}
+   s.setPointerCapture(e.pointerId);e.preventDefault()});
+ s.addEventListener('pointermove',e=>{if(!dr)return;const q=toSvg(s,e);let [x,y]=clampN(q.x,q.y);
+   if(dr==='pr'){if(nearCharge(x,y,null,26))return;N.pr.x=x;N.pr.y=y}
+   else{[x,y]=[Math.max(40,Math.min(W-40,x)),Math.max(40,Math.min(H-40,y))];if(nearCharge(x,y,dr,70)||Math.hypot(x-N.pr.x,y-N.pr.y)<30)return;dr.x=x;dr.y=y;if(N.rec.length){N.rec=[];N.note='The charges moved, so the old readings were cleared.'}}
+   drawN()});
+ const up=()=>{dr=null};s.addEventListener('pointerup',up);s.addEventListener('pointercancel',up);
+ s.addEventListener('keydown',e=>{const m={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];if(!m)return;e.preventDefault();const [x,y]=clampN(N.pr.x+m[0],N.pr.y+m[1]);if(nearCharge(x,y,null,26))return;N.pr.x=x;N.pr.y=y;drawN()})}
+const signBtns=(cls,i)=>document.querySelectorAll(cls).forEach(b=>b.onclick=()=>{N.c[i].s=+b.dataset.s;document.querySelectorAll(cls).forEach(c=>c.classList.toggle('on',c===b));N.rec=[];N.note='';drawN()});
+signBtns('.nA',0);signBtns('.nB',1);
+tog('nLines',N,'lines',drawN);tog('nVec',N,'vec',drawN);tog('nParts',N,'parts',drawN);
+$('nRec').onclick=()=>{const {ex,ey}=eAt(N.pr.x,N.pr.y),m=Math.hypot(ex,ey),zero=m<K*QP/(0.15**2)*0.002;if(N.rec.length>=8)N.rec.shift();N.rec.push({x:N.pr.x,y:N.pr.y,m,zero,d:compass(ex,ey)});N.note='';drawN()};
+$('nClr').onclick=()=>{N.rec=[];N.note='';drawN()};
+foundTog('nFoundBtn','nFound');
+
+let last=0;
+function frame(t){const dt=Math.min(.05,(t-(last||t))/1000);last=t;const tc=U.tc;
+  if(tc.run&&!$('uniform').hidden){const [ex,ey]=field(tc.x,tc.y),ax=QT*U.q*ex/MQ/MPP,ay=QT*U.q*ey/MQ/MPP;
+    tc.vx+=ax*dt;tc.vy+=ay*dt;const nx=tc.x+tc.vx*dt,ny=tc.y+tc.vy*dt;
+    if(inPlate(nx,ny)||(nx>X0&&nx<X1&&((tc.y<YT-TH&&ny>YT-TH)||(tc.y>YB+TH&&ny<YB+TH)))){tc.run=false;tc.msg=`The test charge hit the ${ny<(YT+YB)/2?'top':'bottom'} plate at ${(Math.hypot(tc.vx,tc.vy)*MPP*100).toFixed(1)} cm/s.`;tc.y=ny<(YT+YB)/2?YT+12:YB-12;tc.x=Math.max(X0,Math.min(X1,nx))}
+    else if(nx<10||nx>890||ny<10||ny>510){tc.run=false;tc.msg='The test charge left the screen.';tc.x=Math.max(10,Math.min(890,nx));tc.y=Math.max(10,Math.min(510,ny))}
+    else{tc.x=nx;tc.y=ny;if(!ex&&!ey&&!tc.vx&&!tc.vy){tc.run=false;tc.msg='There is no field where the test charge is, so there is no force and it stays put.'}}
+    drawU()}
+  requestAnimationFrame(frame)}
+
+/* ---------- landscape + fullscreen ---------- */
+const hdr=$('hdr');const setH=()=>document.documentElement.style.setProperty('--hdr',hdr.offsetHeight+'px');
+const hro=new ResizeObserver(setH);hro.observe(hdr);
+const de=document.documentElement,fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement;
+if(de.requestFullscreen||de.webkitRequestFullscreen){const fb=$('fs');fb.hidden=false;
+  fb.onclick=()=>{try{if(fsOn()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(r&&r.catch)r.catch(()=>{fb.textContent='Full screen unavailable'})}}catch(e){fb.textContent='Full screen unavailable'}};
+  const upd=()=>{fb.textContent=fsOn()?'Exit full screen':'Full screen';fb.classList.toggle('on',!!fsOn())};
+  document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd)}
+
+route();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
