@@ -271,7 +271,7 @@ function base(id){
   return s}
 function rLine(p){return `<line x1="${QX}" y1="${QY}" x2="${p.x}" y2="${p.y}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 4"/>`}
 // detector with a little − to + gauge
-function meter(p,name,l){const w=170,h=62;let bx=p.x+18,by=p.y-h-14;if(bx+w>895)bx=p.x-18-w;if(by<4)by=p.y+14;
+function meter(p,name,l){const w=180,h=62;let bx=p.x+18,by=p.y-h-14;if(bx+w>895)bx=p.x-18-w;if(by<4)by=p.y+14;
   const gx=bx+22,gw=w-44,gy=by+28,zx=gx+gw/2,fw=Math.min(1,Math.abs(l))*gw/2;
   return `<line x1="${p.x}" y1="${p.y}" x2="${bx+(bx>p.x?0:w)}" y2="${by+(by<p.y?h:0)}" stroke="var(--ink)" stroke-width="1.5"/>
   <rect x="${bx}" y="${by}" width="${w}" height="${h}" rx="7" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
@@ -280,7 +280,7 @@ function meter(p,name,l){const w=170,h=62;let bx=p.x+18,by=p.y-h-14;if(bx+w>895)
   <rect x="${n1(l>=0?zx:zx-fw)}" y="${gy}" width="${n1(fw)}" height="12" fill="${vCol(l)}"/>
   <line x1="${zx}" y1="${gy-3}" x2="${zx}" y2="${gy+15}" stroke="var(--ink)" stroke-width="1.5"/>
   <text class="ns" x="${bx+11}" y="${gy+11}" font-size="13" font-weight="700">−</text><text class="ns" x="${bx+w-11}" y="${gy+11}" text-anchor="end" font-size="13" font-weight="700">+</text>
-  <text class="ns" x="${bx+w/2}" y="${by+56}" text-anchor="middle" font-size="14" font-weight="700" style="fill:${vCol(l)}">V: ${vWord(l)}</text>
+  <text class="ns" x="${bx+w/2}" y="${by+56}" text-anchor="middle" font-size="14" font-weight="700" style="fill:${vCol(l)}">V: ${vWord(l)} (J/C)</text>
   <circle cx="${p.x}" cy="${p.y}" r="11" fill="none" stroke="var(--ink)" stroke-width="2.5"/><line x1="${p.x-16}" y1="${p.y}" x2="${p.x+16}" y2="${p.y}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${p.x}" y1="${p.y-16}" x2="${p.x}" y2="${p.y+16}" stroke="var(--ink)" stroke-width="1.5"/>`}
 
 /* ---------- drag helper ---------- */
