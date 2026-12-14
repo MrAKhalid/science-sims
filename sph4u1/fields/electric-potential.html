@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Electric Potential</title>
+<meta name="claude:search" content="An interactive physics simulation for a grade 12 class on electric potential. A point charge Q creates an electric field and an electric potential; a detector reads the potential at any point. Students add a positive or negative test charge to see electric force and electric potential energy appear, compare the energy of positive and negative charges at the same spot, and use two detectors to find the potential difference (voltage).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--muted:light-dark(#555c6b,#a0a7b5);--rule:light-dark(#d9dce3,#2b303b);--panel:light-dark(#f4f5f8,#171b23);--red:light-dark(#c1121f,#ff5c66);--blue:light-dark(#0b4f8a,#72b4f2);--fld:light-dark(#5b6475,#8f98aa);--lid:light-dark(#2d3138,#3a404b);--plate:light-dark(#c9ccd2,#4a505b);--plated:light-dark(#9aa0aa,#6b7280);--amb:light-dark(#9a5b00,#f0b04a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1340px;margin:0 auto}
+header.band{padding-bottom:0}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;font-weight:700}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.15;letter-spacing:-.01em;margin:0 0 10px;font-weight:600}
+p{margin:0 0 10px}
+.lede{color:var(--muted);max-width:70ch}
+.tabs{display:flex;gap:4px;margin-top:18px;border-bottom:2px solid var(--ink);flex-wrap:wrap}
+.tabs button{font:600 16px Literata,serif;padding:10px 16px;border:2px solid transparent;border-bottom:none;background:none;color:var(--muted);cursor:pointer;border-radius:6px 6px 0 0;margin-bottom:-2px;min-height:44px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink);background:var(--bg)}
+.tabs button:hover{color:var(--ink)}
+.card{border:1px solid var(--rule);border-radius:8px;padding:12px;background:var(--bg)}
+.card.tint{background:var(--panel)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:600 15px Literata,serif;min-height:44px;padding:8px 14px;border-radius:6px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--panel)}
+.btn.on{background:var(--ink);color:var(--bg)}
+.btn.go{border-color:var(--red);color:var(--red)}
+.btn.go:hover{background:var(--red);color:#fff}
+.btn.go.on{background:var(--red);color:#fff}
+.btn:focus-visible,.tabs button:focus-visible,input:focus-visible,svg:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden;align-items:stretch}
+.seg .btn{border:none;border-radius:0;min-width:44px}
+.seg .btn+.btn{border-left:1.5px solid var(--ink)}
+.seg .lbl{display:flex;align-items:center;padding:0 10px;font-size:14px;color:var(--muted);background:var(--panel);border-right:1.5px solid var(--ink)}
+.status{padding:8px 14px;border-left:4px solid var(--blue);background:var(--panel);border-radius:0 6px 6px 0}
+svg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;display:block;width:100%;height:auto}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;fill:var(--ink);font-family:Literata,serif}
+svg text.ns{stroke:none}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 2px}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}
+.fr>span{padding:0 4px}
+.eq{border:1px solid var(--rule);border-radius:6px;padding:6px 10px;background:var(--bg);font-size:15.5px;line-height:1.5;margin-bottom:8px}
+.eq .t{font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.eq .big{font-size:20px;margin:2px 0}
+.eq .sub{overflow-x:auto;white-space:nowrap}
+.eq .res{font-weight:700;color:var(--blue)}
+.eq.f .res{color:var(--red)}
+.eq .note{color:var(--muted);font-size:14.5px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.left{display:flex;flex-direction:column;gap:10px}
+.rng{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
+.rng input{width:min(220px,40vw);accent-color:var(--red);height:40px}
+.rng output{min-width:4.2em;font-weight:700}
+.found{border-left:4px solid var(--red);padding:4px 0 4px 12px}
+.found li{margin-bottom:4px}
+.hl{color:var(--red);font-weight:600}
+table.rd{width:100%;border-collapse:collapse;font-size:15px;margin:4px 0 8px}
+table.rd th{text-align:left;font-size:13px;color:var(--muted);font-weight:600;border-bottom:1.5px solid var(--ink);padding:3px 6px}
+table.rd td{border-bottom:1px solid var(--rule);padding:3px 6px;white-space:nowrap}
+table.rd td:first-child{font-weight:700;color:var(--amb)}
+.hint{font-size:14px;color:var(--muted);margin:0}
+#fs{display:none}
+#hdr #fs:not([hidden]){display:inline-block}
+#hdr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:start}
+#hdr>.lede,#hdr>.tabs{grid-column:1/-1}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media (orientation:landscape) and (min-width:900px){
+.band{padding-block:12px;max-width:1800px}
+header.band{padding-top:12px}
+#hdr{grid-template-columns:auto minmax(0,1fr) auto;align-items:end;border-bottom:2px solid var(--ink)}
+#hdr h1{font-size:30px;margin:0 0 4px;white-space:nowrap;grid-column:1;grid-row:1}
+#hdr>.lede{display:none}
+#hdr>.tabs{grid-column:1/-1;grid-row:2;margin:0;border-bottom:none;flex-wrap:nowrap}
+#hdr>.tabs button{font-size:14.5px;padding:6px 12px;min-height:38px;white-space:nowrap}
+#hdr #fs{grid-column:3;grid-row:1;margin-bottom:6px;align-self:center}
+.tabs button[aria-selected=true]{border-bottom:2px solid var(--bg);margin-bottom:-2px}
+.btn{min-height:38px;padding:6px 11px;font-size:14px}
+.stage{height:calc(100svh - var(--hdr,80px) - 24px);min-height:500px}
+.stage>.left>.card{flex:1 1 0;min-height:0;display:flex;padding:4px}
+.stage>.left>.card>svg{flex:1 1 0;min-height:0;height:100%}
+.stage>.tint{overflow:auto}
+}
+@media(max-width:600px){.tabs button{font-size:15px;padding:8px 10px}}
+:root{--neg:light-dark(#5b3cc4,#a98fff);--pos:light-dark(#c1121f,#ff5c66)}
+.sys{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:15.5px;margin:0 0 8px}
+.sys dt{color:var(--muted);font-weight:600}
+.sys dd{margin:0;font-weight:700}
+.sys dd.zero{color:var(--muted)}
+.chkrow{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:8px 0 4px}
+.chkrow label{display:flex;flex-direction:column;font-size:14px;font-weight:600;flex:1 1 11em}
+.inp{font:16px Literata,serif;padding:8px 10px;border:1.5px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+.out{margin:4px 0 8px;padding:6px 10px;border-radius:6px;background:var(--bg);border:1px solid var(--rule);font-size:15px}
+.out.ok{border-color:#2f8a3e}
+.out.no{border-color:var(--red)}
+.pill{display:inline-block;padding:0 6px;border-radius:4px;font-weight:700}
+.vtxt{color:var(--blue);font-weight:700}
+.etxt{color:var(--red);font-weight:700}
+.big0{font-size:15px;border-left:4px solid var(--muted);padding:6px 10px;background:var(--bg);border-radius:0 6px 6px 0;margin:0 0 8px}
+</style>
+</head>
+<body>
+
+<header class="band" id="hdr">
+  <h1>Electric Potential</h1>
+  <button class="btn" id="fs" hidden>Full screen</button>
+  <p class="lede">A charge Q creates an electric field ε and an electric potential V at every point around it. Energy and force only show up once a second charge is placed in the field.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-t="alone">1. Q alone: ε and V</button>
+    <button role="tab" aria-selected="false" data-t="test">2. Add a test charge</button>
+    <button role="tab" aria-selected="false" data-t="diff">3. Potential difference</button>
+  </div>
+</header>
+
+<main>
+<!-- ===================== TAB 1 ===================== -->
+<section id="alone" class="band">
+  <div class="grid2 stage">
+    <div class="left">
+      <div class="controls">
+        <button class="btn tgL" aria-pressed="false">Show ε field lines</button>
+        <button class="btn tgV" aria-pressed="false">Show potential V</button>
+        <button class="btn tgH" aria-pressed="false">Hide readings</button>
+        <span class="hint">Drag the detector around Q.</span>
+      </div>
+      <div class="card"><svg id="s1" viewBox="0 0 900 520" tabindex="0" role="img" aria-label="Charge Q with a potential detector. Arrow keys move the detector."></svg></div>
+      <div class="status" id="st1"></div>
+    </div>
+    <div class="card tint">
+      <h2 style="margin-bottom:6px">Q creates ε and V</h2>
+      <p class="hint">Q = +2.00 μC. 1 grid square = 10 cm. k = 8.99 × 10⁹ N·m²/C².</p>
+      <div id="eq1" style="margin-top:8px"></div>
+      <div class="eq" style="margin-top:8px"><div class="t">THE SYSTEM (Q is the only charge)</div>
+        <dl class="sys"><dt>Electric force F<sub>E</sub></dt><dd class="zero">none (0 N)</dd><dt>Potential energy E<sub>E</sub></dt><dd class="zero">none (0 J)</dd></dl>
+        <div class="note">There is nothing else for Q to push on. A charge can't push on itself, so with only Q there is <b>no force and no electric potential energy</b>. But ε and V are still there at every point, waiting.</div>
+      </div>
+      <div class="chkrow"><label for="a1">Calculate V at the detector (J/C)<input id="a1" class="inp" type="text" inputmode="decimal" placeholder="e.g. 4.5e4"></label><button class="btn go" id="c1">Check</button></div>
+      <div id="o1" class="out" hidden></div>
+      <div class="controls" style="margin:10px 0"><button class="btn" id="f1b">Show what we found</button></div>
+      <div id="f1" class="found" hidden>
+        <ul style="margin:0 0 8px;padding-left:20px">
+          <li>Q creates an <span class="etxt">electric field ε</span> (N/C) and an <span class="vtxt">electric potential V</span> (J/C) at <span class="hl">every point</span> around it, even where nothing is placed.</li>
+          <li>Closer to Q, both are larger: ε = <span class="fr"><span>kQ</span><span>r²</span></span> and V = <span class="fr"><span>kQ</span><span>r</span></span>.</li>
+          <li>Every point on the same circle around Q has the <span class="hl">same V</span>. These circles are called <b>equipotential lines</b>.</li>
+          <li>With only one charge there is <span class="hl">no electric force and no electric potential energy</span>.</li>
+        </ul>
+        <p style="margin:0"><b>V is "energy per coulomb".</b> It tells you how much electric potential energy each coulomb of charge <i>would</i> have if you put it at that spot.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TAB 2 ===================== -->
+<section id="test" class="band" hidden>
+  <div class="grid2 stage">
+    <div class="left">
+      <div class="controls">
+        <button class="btn tgL" aria-pressed="false">Show ε field lines</button>
+        <button class="btn tgV" aria-pressed="false">Show potential V</button>
+        <button class="btn tgH" aria-pressed="false">Hide readings</button>
+        <button class="btn" id="flip">Flip the sign</button>
+        <button class="btn" id="rem">Remove</button>
+      </div>
+      <div class="card"><svg id="s2" viewBox="0 0 900 520" tabindex="0" role="img" aria-label="Charge Q and a tray of test charges. Drag a test charge into the field. Arrow keys move a placed test charge."></svg></div>
+      <div class="status" id="st2"></div>
+    </div>
+    <div class="card tint">
+      <h2 style="margin-bottom:6px">Add a second charge</h2>
+      <p class="hint">Q = +2.00 μC. Test charge q = +1.00 μC or −1.00 μC. 1 grid square = 10 cm.</p>
+      <div class="eq" style="margin-top:8px"><div class="t">THE SYSTEM</div>
+        <dl class="sys" id="sys2"></dl>
+        <div class="note" id="sysNote"></div>
+      </div>
+      <div id="barBox" class="eq" hidden><div class="t">ELECTRIC POTENTIAL ENERGY AT THIS SPOT</div>
+        <svg id="bars" viewBox="0 0 340 190" style="max-height:170px" role="img" aria-label="Energy bars for a positive and a negative test charge at this spot"></svg>
+        <div class="note">Press <b>Flip the sign</b> to compare + and − at the same spot.</div>
+      </div>
+      <div id="eq2"></div>
+      <div id="chk2" hidden>
+        <div class="chkrow"><label for="a2"><span>Calculate E<sub>E</sub> for this test charge (J)</span><input id="a2" class="inp" type="text" inputmode="decimal" placeholder="e.g. -4.5e-2"></label><button class="btn go" id="c2">Check</button></div>
+        <div id="o2" class="out" hidden></div>
+      </div>
+      <div class="controls" style="margin:10px 0"><button class="btn" id="f2b">Show what we found</button></div>
+      <div id="f2" class="found" hidden>
+        <ul style="margin:0 0 8px;padding-left:20px">
+          <li>Only once a <span class="hl">second charge</span> is in the field does the system have an electric force and electric potential energy.</li>
+          <li>Force: F<sub>E</sub> = qε. Energy: E<sub>E</sub> = qV.</li>
+          <li>V at a spot is the <span class="hl">same for both</span> test charges. It belongs to the spot, not to q.</li>
+          <li>A <b>positive</b> q near +Q has <span class="hl">positive, high</span> E<sub>E</sub>. Let go and it is pushed away, toward lower energy.</li>
+          <li>A <b>negative</b> q at the <i>same spot</i> has <span class="hl">negative, low</span> E<sub>E</sub>. It is pulled closer, and its energy gets even lower (more negative).</li>
+        </ul>
+        <p style="margin:0">Like a ball on a hill, a charge that is free to move heads toward <span class="hl">lower electric potential energy</span>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TAB 3 ===================== -->
+<section id="diff" class="band" hidden>
+  <div class="grid2 stage">
+    <div class="left">
+      <div class="controls">
+        <button class="btn tgL" aria-pressed="false">Show ε field lines</button>
+        <button class="btn tgV" aria-pressed="true">Show potential V</button>
+        <button class="btn tgH" aria-pressed="false">Hide readings</button>
+        <button class="btn go" id="mv">Move +q from A to B</button>
+        <span class="hint">Drag detectors A and B.</span>
+      </div>
+      <div class="card"><svg id="s3" viewBox="0 0 900 520" tabindex="0" role="img" aria-label="Charge Q with two potential detectors A and B. Arrow keys move A, shift plus arrow keys move B."></svg></div>
+      <div class="status" id="st3"></div>
+    </div>
+    <div class="card tint">
+      <h2 style="margin-bottom:6px">Potential difference (voltage)</h2>
+      <p class="hint">Q = +2.00 μC. 1 grid square = 10 cm. Moving charge q = +1.00 μC.</p>
+      <div id="eq3" style="margin-top:8px"></div>
+      <div class="chkrow"><label for="a3"><span>Calculate ΔV = V<sub>B</sub> − V<sub>A</sub> (J/C)</span><input id="a3" class="inp" type="text" inputmode="decimal" placeholder="e.g. -3.0e4"></label><button class="btn go" id="c3">Check</button></div>
+      <div id="o3" class="out" hidden></div>
+      <div class="controls" style="margin:10px 0"><button class="btn" id="f3b">Show what we found</button></div>
+      <div id="f3" class="found" hidden>
+        <ul style="margin:0 0 8px;padding-left:20px">
+          <li>Different positions in the field have different potentials. The change ΔV = V<sub>B</sub> − V<sub>A</sub> is the <span class="hl">potential difference</span>, also called <span class="hl">voltage</span>.</li>
+          <li>1 J/C is called 1 <b>volt</b> (V). So 1 V = 1 J/C.</li>
+          <li>Moving a charge q from A to B changes its energy by ΔE<sub>E</sub> = qΔV.</li>
+          <li>If A and B are on the <span class="hl">same equipotential circle</span>, ΔV = 0 and moving between them takes no energy.</li>
+        </ul>
+        <p style="margin:0">A 9 V battery works the same way: every coulomb that goes from one terminal to the other changes its energy by 9 J.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const sup=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
+const sci=(x,d=2)=>{if(!isFinite(x)||x===0)return '0';let e=Math.floor(Math.log10(Math.abs(x)));let m=x/10**e;if(Math.abs(+m.toFixed(d))>=10){m/=10;e++}const ms=m.toFixed(d).replace('-','−');if(e===0)return ms;return `${ms} × 10${sup(e)}`};
+const n1=v=>v.toFixed(1);
+function arrow(x1,y1,x2,y2,c,w=2.5){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);if(L<2)return '';const ux=dx/L,uy=dy/L,h=Math.min(L*.6,6+w*2.6),hw=h*.55,bx=x2-ux*h,by=y2-uy*h;
+  return `<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(bx)}" y2="${n1(by)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><polygon points="${n1(x2)},${n1(y2)} ${n1(bx-uy*hw)},${n1(by+ux*hw)} ${n1(bx+uy*hw)},${n1(by-ux*hw)}" fill="${c}"/>`}
+const toSvg=(s,e)=>new DOMPoint(e.clientX,e.clientY).matrixTransform(s.getScreenCTM().inverse());
+const K=8.99e9,Q=2.00e-6,QT=1.00e-6,QX=450,QY=260,PPM=500,SN=25,RMIN=50;
+const rOf=p=>Math.hypot(p.x-QX,p.y-QY)/PPM;
+const Vr=r=>K*Q/r, Er=r=>K*Q/(r*r);
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const S={lines:false,v:false,hide:[false,false,false]};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim()||'#888';
+// snap a point to the 5 cm grid, keep it on screen and at least 10 cm from Q
+function snap(x,y,old){x=Math.round(x/SN)*SN;y=Math.round(y/SN)*SN;x=Math.max(SN,Math.min(900-SN,x));y=Math.max(SN,Math.min(520-SN,y));
+  if(Math.hypot(x-QX,y-QY)<RMIN-0.1)return old;return {x,y}}
+
+/* ---------- shared drawing ---------- */
+function base(id){
+  let s='';
+  // grid
+  s+=`<g stroke="var(--rule)" stroke-width="1">`;for(let x=QX%50-400;x<=1300;x+=50)s+=`<line x1="${x}" y1="-300" x2="${x}" y2="820"/>`;for(let y=QY%50-300;y<=820;y+=50)s+=`<line x1="-400" y1="${y}" x2="1300" y2="${y}"/>`;s+=`</g>`;
+  if(S.v){
+    s+=`<defs><radialGradient id="${id}g" cx="${QX}" cy="${QY}" r="460" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--blue)" stop-opacity=".55"/><stop offset=".25" stop-color="var(--blue)" stop-opacity=".22"/><stop offset="1" stop-color="var(--blue)" stop-opacity="0"/></radialGradient></defs><rect x="-400" y="-300" width="1700" height="1120" fill="url(#${id}g)"/>`;
+    [10,20,30,50,80].forEach(c=>{const R=c/100*PPM;s+=`<circle cx="${QX}" cy="${QY}" r="${R}" fill="none" stroke="var(--blue)" stroke-width="1.6" stroke-dasharray="6 5"/>`;
+      const a=-Math.PI*5/6,lx=QX+R*Math.cos(a)-4,ly=QY+R*Math.sin(a)-4;s+=`<text x="${n1(lx)}" y="${n1(ly)}" text-anchor="end" font-size="13" font-weight="700" style="fill:var(--blue)">${sci(Vr(c/100))} J/C</text>`});
+  }
+  if(S.lines){const c='var(--red)';for(let i=0;i<16;i++){const a=i*Math.PI/8,cx=Math.cos(a),cy=Math.sin(a);
+      s+=`<line x1="${n1(QX+cx*26)}" y1="${n1(QY+cy*26)}" x2="${n1(QX+cx*700)}" y2="${n1(QY+cy*700)}" stroke="${c}" stroke-width="1.6" opacity=".8"/>`;
+      [95,230].forEach(r=>{s+=arrow(QX+cx*(r-14),QY+cy*(r-14),QX+cx*r,QY+cy*r,c,1.6)})}}
+  s+=`<circle cx="${QX}" cy="${QY}" r="22" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/><text class="ns" x="${QX}" y="${QY+7}" text-anchor="middle" font-size="21" font-weight="700">+Q</text>`;
+  s+=`<text x="12" y="22" font-size="14" style="fill:var(--muted)">1 square = 10 cm</text>`;
+  if(S.lines)s+=`<text x="888" y="22" text-anchor="end" font-size="16" font-weight="700" style="fill:var(--red)">ε (N/C)</text>`;
+  if(S.v)s+=`<text x="888" y="${S.lines?44:22}" text-anchor="end" font-size="16" font-weight="700" style="fill:var(--blue)">V (J/C)</text>`;
+  return s}
+function rLine(p,lbl=true){const r=rOf(p),mx=(p.x+QX)/2,my=(p.y+QY)/2;
+  return `<line x1="${QX}" y1="${QY}" x2="${p.x}" y2="${p.y}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 4"/>`+(lbl?`<text x="${n1(mx)}" y="${n1(my-6)}" text-anchor="middle" font-size="13" style="fill:var(--muted)">r = ${(r*100).toFixed(1)} cm</text>`:'')}
+function meter(p,name,val){const w=200,h=50;let bx=p.x+18,by=p.y-h-14;if(bx+w>895)bx=p.x-18-w;if(by<4)by=p.y+14;
+  return `<line x1="${p.x}" y1="${p.y}" x2="${bx+(bx>p.x?0:w)}" y2="${by+(by<p.y?h:0)}" stroke="var(--ink)" stroke-width="1.5"/>
+  <rect x="${bx}" y="${by}" width="${w}" height="${h}" rx="7" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
+  <text class="ns" x="${bx+10}" y="${by+17}" font-size="12.5" style="fill:var(--muted)">${name}</text>
+  <text class="ns" x="${bx+10}" y="${by+39}" font-size="17" font-weight="700" style="fill:var(--blue)">${val}</text>
+  <circle cx="${p.x}" cy="${p.y}" r="11" fill="none" stroke="var(--ink)" stroke-width="2.5"/><line x1="${p.x-16}" y1="${p.y}" x2="${p.x+16}" y2="${p.y}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${p.x}" y1="${p.y-16}" x2="${p.x}" y2="${p.y+16}" stroke="var(--ink)" stroke-width="1.5"/>`}
+
+/* answer parsing: 4.5e4, 4.5 x 10^4, 45000, unicode minus */
+function parse(s){s=String(s).replace(/[−–]/g,'-').replace(/\s/g,'').replace(/[×xX*]10\^?/,'e').replace(/,/g,'');if(!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s))return NaN;return parseFloat(s)}
+function check(inp,out,ans,unit){const v=parse($(inp).value),o=$(out);o.hidden=false;o.className='out';
+  if(isNaN(v)){o.innerHTML='Type a number, like <b>4.5e4</b> or <b>4.5 × 10^4</b>.';return}
+  const rel=Math.abs(v-ans)/Math.abs(ans||1);
+  if(Math.abs(ans)<1e-12){if(Math.abs(v)<1e-9){o.classList.add('ok');o.innerHTML='<b>Correct!</b> ΔV = 0.'}else{o.classList.add('no');o.innerHTML='Not quite. Look at the distances from Q.'}return}
+  if(rel<=0.02){o.classList.add('ok');o.innerHTML=`<b>Correct!</b> ${sci(ans)} ${unit}`}
+  else if(Math.abs(v+ans)/Math.abs(ans)<=0.02){o.classList.add('no');o.innerHTML='Right size, <b>wrong sign</b>. Check the sign of the charge or the order of subtraction.'}
+  else{const k=Math.log10(Math.abs(v/ans));if(Math.abs(k-Math.round(k))<0.01&&Math.round(k)!==0){o.classList.add('no');o.innerHTML='Off by a power of 10. Is r in <b>metres</b> and Q in <b>coulombs</b>?'}
+    else{o.classList.add('no');o.innerHTML='Not quite. Try again.'}}}
+const clearOut=o=>{$(o).hidden=true};
+
+/* ---------- drag helper ---------- */
+function drag(svg,pick,move,end){let g=null;
+  svg.addEventListener('pointerdown',e=>{const p=toSvg(svg,e);g=pick(p);if(g){svg.setPointerCapture(e.pointerId);e.preventDefault();move(g,p)}});
+  svg.addEventListener('pointermove',e=>{if(g)move(g,toSvg(svg,e))});
+  const up=e=>{if(g){end&&end(g,toSvg(svg,e));g=null}};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up)}
+const near=(a,p,d=34)=>a&&Math.hypot(a.x-p.x,a.y-p.y)<d;
+
+/* ---------- toggles ---------- */
+function syncTg(){document.querySelectorAll('.tgL').forEach(b=>{b.setAttribute('aria-pressed',S.lines);b.classList.toggle('on',S.lines)});
+  document.querySelectorAll('.tgV').forEach(b=>{b.setAttribute('aria-pressed',S.v);b.classList.toggle('on',S.v)});
+  ['alone','test','diff'].forEach((t,i)=>{const b=$(t).querySelector('.tgH');b.setAttribute('aria-pressed',S.hide[i]);b.classList.toggle('on',S.hide[i]);b.textContent=S.hide[i]?'Show readings':'Hide readings'})}
+document.querySelectorAll('.tgL').forEach(b=>b.onclick=()=>{S.lines=!S.lines;syncTg();draw()});
+document.querySelectorAll('.tgV').forEach(b=>b.onclick=()=>{S.v=!S.v;syncTg();draw()});
+['alone','test','diff'].forEach((t,i)=>$(t).querySelector('.tgH').onclick=()=>{S.hide[i]=!S.hide[i];syncTg();draw()});
+const foundTog=(b,f)=>$(b).onclick=()=>{const h=$(f).hidden;$(f).hidden=!h;$(b).textContent=h?'Hide what we found':'Show what we found';$(b).classList.toggle('on',h)};
+foundTog('f1b','f1');foundTog('f2b','f2');foundTog('f3b','f3');
+
+/* ---------- TAB 1 ---------- */
+const A1={p:{x:650,y:110}};
+function draw1(){const p=A1.p,r=rOf(p),V=Vr(r),E=Er(r),h=S.hide[0];
+  $('s1').innerHTML=base('s1')+rLine(p)+meter(p,'POTENTIAL DETECTOR',h?'V = ?':`V = ${sci(V)} J/C`);
+  $('eq1').innerHTML=`<div class="eq"><div class="t">AT THE DETECTOR</div><div>r = ${(r*100).toFixed(1)} cm = ${r.toFixed(3)} m</div></div>
+  <div class="eq"><div class="t">ELECTRIC POTENTIAL (what the detector reads)</div><div class="big">V = ${fr('kQ','r')}</div><div class="sub">V = ${fr('(8.99 × 10⁹)(2.00 × 10⁻⁶)',r.toFixed(3))} = <span class="res">${h?'?':sci(V)+' J/C'}</span></div></div>
+  <div class="eq f"><div class="t">ELECTRIC FIELD</div><div class="big">ε = ${fr('kQ','r²')}</div><div class="sub">ε = ${fr('(8.99 × 10⁹)(2.00 × 10⁻⁶)',`(${r.toFixed(3)})²`)} = <span class="res">${h?'?':sci(E)+' N/C'}</span></div></div>`;
+  $('st1').innerHTML=`Move the detector closer to Q and V goes <b>up</b>. Move it away and V goes <b>down</b>. Q is alone, so nothing feels a force and there is no potential energy.`}
+drag($('s1'),p=>near(A1.p,p,40)?'p':null,(g,p)=>{const n=snap(p.x,p.y,A1.p);if(n!==A1.p){A1.p=n;clearOut('o1');draw1()}});
+$('s1').addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d)return;e.preventDefault();A1.p=snap(A1.p.x+d[0]*SN,A1.p.y+d[1]*SN,A1.p);clearOut('o1');draw1()});
+$('c1').onclick=()=>check('a1','o1',Vr(rOf(A1.p)),'J/C');$('a1').addEventListener('keydown',e=>{if(e.key==='Enter')$('c1').click()});
+
+/* ---------- TAB 2 ---------- */
+const TRAY={x:14,y:408,w:150,h:100},TOK=[{s:1,x:52,y:462},{s:-1,x:124,y:462}];
+const A2={t:null,drag:null,cmp:false};
+const qCol=s=>s>0?'var(--pos)':'var(--neg)';
+function chargeSvg(x,y,s,r=17){return `<circle cx="${x}" cy="${y}" r="${r}" fill="${qCol(s)}" stroke="var(--ink)" stroke-width="2"/><text class="ns" x="${x}" y="${y+7}" text-anchor="middle" font-size="22" font-weight="700" style="fill:#fff">${s>0?'+':'−'}</text>`}
+function draw2(){const t=A2.t,dg=A2.drag,h=S.hide[1];let s=base('s2');
+  s+=`<rect x="${TRAY.x}" y="${TRAY.y}" width="${TRAY.w}" height="${TRAY.h}" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/><text x="${TRAY.x+TRAY.w/2}" y="${TRAY.y+20}" text-anchor="middle" font-size="13" font-weight="700">Test charges</text>`;
+  TOK.forEach(k=>{s+=chargeSvg(k.x,k.y,k.s)+`<text x="${k.x}" y="${k.y+36}" text-anchor="middle" font-size="12">${k.s>0?'+':'−'}1.00 μC</text>`});
+  if(t){const r=rOf(t),E=Er(r),F=QT*E,ux=(t.x-QX)/(r*PPM),uy=(t.y-QY)/(r*PPM),L=Math.min(150,30+F*120,t.s<0?r*PPM-62:999),d=t.s;
+    s+=rLine(t,false);
+    const x1=t.x+d*ux*20,y1=t.y+d*uy*20;s+=arrow(x1,y1,x1+d*ux*L,y1+d*uy*L,'var(--ink)',4);
+    s+=`<text x="${n1(x1+d*ux*(L+16))}" y="${n1(y1+d*uy*(L+16)+5)}" text-anchor="middle" font-size="16" font-weight="700">F<tspan font-size="11" dy="4">E</tspan></text>`;
+    s+=chargeSvg(t.x,t.y,t.s)}
+  if(dg&&!t)s+=chargeSvg(dg.x,dg.y,dg.s);
+  $('s2').innerHTML=s;
+  // system panel
+  if(!t){$('sys2').innerHTML=`<dt>Charges</dt><dd>Q only</dd><dt>Electric force F<sub>E</sub></dt><dd class="zero">none (0 N)</dd><dt>Potential energy E<sub>E</sub></dt><dd class="zero">none (0 J)</dd>`;
+    $('sysNote').innerHTML='With only Q, there is <b>no force and no potential energy</b>. Drag a test charge from the tray into the field.';
+    $('eq2').innerHTML='';$('barBox').hidden=true;$('chk2').hidden=true;
+    $('st2').innerHTML='Q is alone. Its ε field and potential V are there, but nothing is being pushed and no energy is stored. <b>Drag a + or − test charge into the field.</b>';
+    $('flip').disabled=$('rem').disabled=true;return}
+  $('flip').disabled=$('rem').disabled=false;
+  const r=rOf(t),V=Vr(r),E=Er(r),q=t.s*QT,F=Math.abs(q)*E,EE=q*V,sg=t.s>0?'+':'−';
+  $('sys2').innerHTML=`<dt>Charges</dt><dd>Q and q = ${sg}1.00 μC</dd><dt>Electric force F<sub>E</sub></dt><dd>${h?'?':sci(F)+' N'}, ${t.s>0?'away from Q (repel)':'toward Q (attract)'}</dd><dt>Potential energy E<sub>E</sub></dt><dd style="color:${qCol(t.s)}">${h?'?':sci(EE)+' J'}</dd>`;
+  $('sysNote').innerHTML=`Now there are <b>two</b> charges, so the system has an electric force and electric potential energy.`;
+  $('eq2').innerHTML=`<div class="eq"><div class="t">AT THIS SPOT (the same for any charge placed here)</div><div>r = ${r.toFixed(3)} m, &nbsp;V = ${fr('kQ','r')} = <span class="vtxt">${h?'?':sci(V)+' J/C'}</span>, &nbsp;ε = ${fr('kQ','r²')} = <span class="etxt">${h?'?':sci(E)+' N/C'}</span></div></div>
+  <div class="eq"><div class="t">ELECTRIC POTENTIAL ENERGY</div><div class="sub">E<sub>E</sub> = qV = (${sg}1.00 × 10⁻⁶ C)(${h?'V':sci(V)+' J/C'}) = <span class="res" style="color:${qCol(t.s)}">${h?'?':sci(EE)+' J'}</span></div>
+  <div class="note">${t.s>0?'Positive q × positive V = <b>positive</b> energy. Free to move, q would be pushed away from Q.':'Negative q × positive V = <b>negative</b> energy: <b>lower</b> than a + charge at the same spot. Free to move, q would be pulled toward Q.'}</div></div>`;
+  $('barBox').hidden=false;$('chk2').hidden=false;drawBars(V,t.s,h);
+  $('st2').innerHTML=t.s>0?'A <b>positive</b> test charge: E<sub>E</sub> is positive, and gets bigger as you drag it closer to Q.':'A <b>negative</b> test charge: E<sub>E</sub> is negative, and gets <b>lower</b> (more negative) as you drag it closer to Q.'}
+function drawBars(V,s,h){const Z=95,M=0.18,sc=75,bars=[{s:1,x:70},{s:-1,x:210}];let o=`<line x1="20" y1="${Z}" x2="320" y2="${Z}" stroke="var(--ink)" stroke-width="2"/><text x="24" y="${Z-6}" font-size="12" style="fill:var(--muted)">0 J</text><text x="24" y="16" font-size="12" style="fill:var(--muted)">higher</text><text x="24" y="184" font-size="12" style="fill:var(--muted)">lower</text>`;
+  bars.forEach(b=>{const cur=b.s===s,show=cur||A2.cmp;const EE=b.s*QT*V,hh=Math.min(85,Math.abs(EE)/M*sc),y=EE>0?Z-hh:Z;
+    if(show)o+=`<rect x="${b.x}" y="${n1(y)}" width="60" height="${n1(hh)}" fill="${qCol(b.s)}" opacity="${cur?1:.4}"/>`;
+    else o+=`<rect x="${b.x}" y="${Z-30}" width="60" height="60" fill="none" stroke="var(--rule)" stroke-dasharray="4 4"/><text x="${b.x+30}" y="${Z+5}" text-anchor="middle" font-size="12" style="fill:var(--muted)">?</text>`;
+    o+=`<text x="${b.x+30}" y="${b.s>0?Z+18:Z-8}" text-anchor="middle" font-size="13" font-weight="700" style="fill:${qCol(b.s)}">${b.s>0?'+q':'−q'}${cur?' (here)':''}</text>`;
+    if(show&&!h)o+=`<text x="${b.x+30}" y="${b.s>0?n1(y-5):n1(y+hh+14)}" text-anchor="middle" font-size="12">${sci(EE)} J</text>`});
+  $('bars').innerHTML=o}
+function inTray(p){return p.x>TRAY.x-10&&p.x<TRAY.x+TRAY.w+10&&p.y>TRAY.y-10}
+drag($('s2'),p=>{if(near(A2.t,p,30))return 'placed';const k=TOK.find(k=>near(k,p,24));if(k){A2.drag={s:k.s,x:p.x,y:p.y};A2.t=null;return 'new'}return null},
+  (g,p)=>{if(g==='new'){A2.drag.x=p.x;A2.drag.y=p.y;draw2()}else{const n=snap(p.x,p.y,A2.t);if(n!==A2.t){A2.t={...n,s:A2.t.s};clearOut('o2');draw2()}}},
+  (g,p)=>{if(g==='new'){const d=A2.drag;A2.drag=null;if(!inTray(p)){const n=snap(p.x,p.y,null);if(n)A2.t={...n,s:d.s}}A2.cmp=false;clearOut('o2');draw2()}
+    else if(inTray(p)){A2.t=null;draw2()}});
+$('flip').onclick=()=>{if(A2.t){A2.t.s*=-1;A2.cmp=true;clearOut('o2');draw2()}};
+$('rem').onclick=()=>{A2.t=null;draw2()};
+$('s2').addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d||!A2.t)return;e.preventDefault();const n=snap(A2.t.x+d[0]*SN,A2.t.y+d[1]*SN,A2.t);A2.t={...n,s:A2.t.s};clearOut('o2');draw2()});
+$('c2').onclick=()=>{if(A2.t)check('a2','o2',A2.t.s*QT*Vr(rOf(A2.t)),'J')};$('a2').addEventListener('keydown',e=>{if(e.key==='Enter')$('c2').click()});
+
+/* ---------- TAB 3 ---------- */
+const A3={a:{x:550,y:260},b:{x:650,y:410},m:null};
+function draw3(){const {a,b}=A3,h=S.hide[2],ra=rOf(a),rb=rOf(b),Va=Vr(ra),Vb=Vr(rb),dV=Vb-Va,dE=QT*dV;let s=base('s3')+rLine(a,false)+rLine(b,false);
+  s+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="var(--amb)" stroke-width="2.5" stroke-dasharray="8 5"/>`;
+  s+=meter(a,'DETECTOR A',h?'V = ?':`V = ${sci(Va)} J/C`)+meter(b,'DETECTOR B',h?'V = ?':`V = ${sci(Vb)} J/C`);
+  [[a,'A'],[b,'B']].forEach(([p,l])=>{s+=`<text x="${p.x-16}" y="${p.y+28}" text-anchor="middle" font-size="16" font-weight="700" style="fill:var(--amb)">${l}</text>`});
+  if(A3.m)s+=chargeSvg(A3.m.x,A3.m.y,1,14);
+  $('s3').innerHTML=s;
+  const same=Math.abs(ra-rb)<1e-9;
+  $('eq3').innerHTML=`<div class="eq"><div class="t">DETECTOR A</div><div class="sub">r<sub>A</sub> = ${ra.toFixed(3)} m, &nbsp;V<sub>A</sub> = ${fr('kQ','r<sub>A</sub>')} = <span class="res">${h?'?':sci(Va)+' J/C'}</span></div></div>
+  <div class="eq"><div class="t">DETECTOR B</div><div class="sub">r<sub>B</sub> = ${rb.toFixed(3)} m, &nbsp;V<sub>B</sub> = ${fr('kQ','r<sub>B</sub>')} = <span class="res">${h?'?':sci(Vb)+' J/C'}</span></div></div>
+  <div class="eq"><div class="t">POTENTIAL DIFFERENCE (VOLTAGE)</div><div class="sub">ΔV = V<sub>B</sub> − V<sub>A</sub> = <span class="res" style="color:var(--amb)">${h?'?':(same?'0':sci(dV))+' J/C'}</span>${h?'':` = ${same?'0':sci(dV)} V`}</div>
+  <div class="note">Energy change for +1.00 μC moved from A to B: ΔE<sub>E</sub> = qΔV = ${h?'?':(same?'0':sci(dE))+' J'}${h?'':dE>1e-12?' (gains energy)':dE<-1e-12?' (loses energy)':''}</div></div>`;
+  $('st3').innerHTML=same?'A and B are the <b>same distance</b> from Q, so they have the same potential. ΔV = 0.':
+    dV>0?'B is <b>closer</b> to Q than A, so V<sub>B</sub> > V<sub>A</sub> and ΔV is <b>positive</b>. Pushing +q from A to B takes work.':'B is <b>farther</b> from Q than A, so V<sub>B</sub> < V<sub>A</sub> and ΔV is <b>negative</b>. +q would move from A to B on its own.'}
+drag($('s3'),p=>{if(A3.m)return null;const da=Math.hypot(A3.a.x-p.x,A3.a.y-p.y),db=Math.hypot(A3.b.x-p.x,A3.b.y-p.y);if(Math.min(da,db)>40)return null;return da<=db?'a':'b'},
+  (g,p)=>{const o=g==='a'?A3.b:A3.a;let n=snap(p.x,p.y,A3[g]);if(n.x===o.x&&n.y===o.y)n=A3[g];if(n!==A3[g]){A3[g]=n;clearOut('o3');draw3()}});
+$('s3').addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d||A3.m)return;e.preventDefault();const g=e.shiftKey?'b':'a',o=g==='a'?A3.b:A3.a;let n=snap(A3[g].x+d[0]*SN,A3[g].y+d[1]*SN,A3[g]);if(n.x===o.x&&n.y===o.y)n=A3[g];A3[g]=n;clearOut('o3');draw3()});
+$('c3').onclick=()=>{const v=Vr(rOf(A3.b))-Vr(rOf(A3.a));check('a3','o3',Math.abs(rOf(A3.a)-rOf(A3.b))<1e-9?0:v,'J/C')};$('a3').addEventListener('keydown',e=>{if(e.key==='Enter')$('c3').click()});
+$('mv').onclick=()=>{if(A3.m)return;const {a,b}=A3,t0=performance.now(),T=1600;$('mv').disabled=true;
+  const step=t=>{const f=Math.min(1,(t-t0)/T),e=f<.5?2*f*f:1-2*(1-f)*(1-f);A3.m={x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e};draw3();if(f<1)requestAnimationFrame(step);else setTimeout(()=>{A3.m=null;$('mv').disabled=false;draw3()},700)};requestAnimationFrame(step)};
+
+/* ---------- tabs ---------- */
+const tabs=[...document.querySelectorAll('.tabs button')],ids=['alone','test','diff'];
+let cur='alone';
+function draw(){if(cur==='alone')draw1();else if(cur==='test')draw2();else draw3()}
+function show(t){cur=t;tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));ids.forEach(i=>$(i).hidden=i!==t);draw()}
+tabs.forEach(b=>b.onclick=()=>{location.hash=b.dataset.t});
+const route=()=>show(ids.includes(location.hash.slice(1))?location.hash.slice(1):'alone');
+addEventListener('hashchange',route);
+
+/* ---------- landscape + fullscreen ---------- */
+const hdr=$('hdr');const setH=()=>document.documentElement.style.setProperty('--hdr',hdr.offsetHeight+'px');
+new ResizeObserver(setH).observe(hdr);
+const de=document.documentElement,fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement;
+if(de.requestFullscreen||de.webkitRequestFullscreen){const fb=$('fs');fb.hidden=false;
+  fb.onclick=()=>{try{if(fsOn()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(r&&r.catch)r.catch(()=>{fb.textContent='Full screen unavailable'})}}catch(e){fb.textContent='Full screen unavailable'}};
+  const upd=()=>{fb.textContent=fsOn()?'Exit full screen':'Full screen';fb.classList.toggle('on',!!fsOn())};
+  document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd)}
+
+syncTg();route();
+}
+</script>
+</body>
+</html>
