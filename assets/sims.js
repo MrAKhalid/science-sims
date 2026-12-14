@@ -2,7 +2,7 @@
 // 1. Put the .html file in the right course/unit folder.
 // 2. Add one line to that unit's "sims" list below: { title, file, blurb }.
 // Bump this number whenever a simulation file changes, so browsers load the new copy.
-window.SIMS_VERSION = "202612111525";
+window.SIMS_VERSION = "202612141600";
 
 window.COURSES = {
   sph4u1: {
@@ -23,7 +23,8 @@ window.COURSES = {
         { title: "Satellite Orbits: Geostationary vs Geosynchronous", file: "satellite-orbits.html", blurb: "Launch satellites at different speeds, compare geostationary and geosynchronous orbits, and solve orbit problems. Ends with drag and Kessler syndrome." },
         { title: "Coulomb's Law: The Torsion Balance", file: "coulombs-law.html", blurb: "Charge the spheres in Coulomb's torsion balance and twist the wire to measure the electric force, then find where a charge sits in equilibrium add Coulomb forces in two dimensions, and count the electrons on two charged balloons." },
         { title: "Electric Fields: ε Fields vs g Fields", file: "electric-fields.html", blurb: "Compare the field around a charge with Earth's g field using a test charge and test mass." },
-        { title: "Uniform vs. Non-uniform E Fields", file: "uniform-vs-nonuniform-e-fields.html", blurb: "Probe the uniform ε field between charged parallel plates, then drag two point charges around and record sensor readings to see that their field is never uniform." }
+        { title: "Uniform vs. Non-uniform E Fields", file: "uniform-vs-nonuniform-e-fields.html", blurb: "Probe the uniform ε field between charged parallel plates, then drag two point charges around and record sensor readings to see that their field is never uniform." },
+        { title: "Electric Potential", file: "electric-potential.html", blurb: "Use a detector to read the electric potential V around a charge Q, add a positive or negative test charge to see force and potential energy appear, and find the potential difference (voltage) between two points." }
       ]},
       { id: "light", name: "The Wave Nature of Light", sims: [] },
       { id: "modern-physics", name: "Revolutions in Modern Physics", sims: [] }
