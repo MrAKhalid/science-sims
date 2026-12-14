@@ -349,20 +349,27 @@ $('s2').addEventListener('keydown',e=>{const d=keyDir(e);if(!d||!A2.t)return;e.p
 
 /* ---------- TAB 3 ---------- */
 const A3={a:{x:550,y:260},b:{x:650,y:410},m:null};
-function draw3(){const {a,b}=A3,Va=Vl(a),Vb=Vl(b),dV=Vb-Va,same=Math.abs(rOf(a)-rOf(b))<1e-9;let s=base('s3')+rLine(a)+rLine(b);
+// snap onto an equipotential circle (or the other detector's circle) when close, else onto the grid
+function snap3(x,y,old,other){const dx=x-QX,dy=y-QY,d=Math.hypot(dx,dy);
+  const radii=[50,100,150,250,400,Math.hypot(other.x-QX,other.y-QY)];let best=null;
+  radii.forEach(R=>{if(Math.abs(d-R)<16&&(!best||Math.abs(d-R)<Math.abs(d-best)))best=R});
+  if(best&&d>0){const nx=QX+dx/d*best,ny=QY+dy/d*best;if(nx>8&&nx<892&&ny>8&&ny<512)return {x:nx,y:ny}}
+  return snap(x,y,old)}
+function draw3(){const {a,b}=A3,Va=Vl(a),Vb=Vl(b),dV=Vb-Va,same=Math.abs(rOf(a)-rOf(b))<1e-4;let s=base('s3')+rLine(a)+rLine(b);
+  if(same)s+=`<circle cx="${QX}" cy="${QY}" r="${n1(rOf(a)*PPM)}" fill="none" stroke="var(--amb)" stroke-width="3"/>`;
   s+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="var(--amb)" stroke-width="2.5" stroke-dasharray="8 5"/>`;
   s+=meter(a,'DETECTOR A',Va)+meter(b,'DETECTOR B',Vb);
   [[a,'A'],[b,'B']].forEach(([p,l])=>{s+=`<text x="${p.x-16}" y="${p.y+28}" text-anchor="middle" font-size="16" font-weight="700" style="fill:var(--amb)">${l}</text>`});
   if(A3.m)s+=chargeSvg(A3.m.x,A3.m.y,1,14);
   $('s3').innerHTML=s;
-  const dWord=same?'zero':dV>0?'positive':'negative';
+  const dWord=same?'zero (0 V)':dV>0?'positive':'negative';
   $('eq3').innerHTML=`<div class="eq"><div class="t">V AT A</div>${gauge(Va)}<b style="color:${vCol(Va)}">V<sub>A</sub>: ${vWord(Va)}</b></div><div class="eq"><div class="t">V AT B</div>${gauge(Vb)}<b style="color:${vCol(Vb)}">V<sub>B</sub>: ${vWord(Vb)}</b></div>
   <div class="eq"><div class="t">POTENTIAL DIFFERENCE (VOLTAGE)</div><div class="big">ΔV = V<sub>B</sub> − V<sub>A</sub> is <b style="color:var(--amb)">${dWord}</b></div>
   <div class="note">${same?'A and B are on the same circle around Q, so they have the same V.':dV>0?'B is at a <b>higher</b> potential than A.':'B is at a <b>lower</b> potential than A.'}</div>
   <div class="note" style="margin-top:4px">Moving a <b>+</b> charge from A to B: its energy ${same?'<b>stays the same</b>':dV>0?'goes <b>up</b> (you have to push it)':'goes <b>down</b> (it would go on its own)'}.</div></div>`;
-  $('st3').innerHTML=same?'A and B are the <b>same distance</b> from Q, so ΔV = 0. There is no voltage between them.':`There is a <b>voltage</b> between A and B because they are at different distances from Q. Try putting them on the same circle.`}
+  $('st3').innerHTML=same?'A and B are on the <b>same circle</b> (same distance from Q), so ΔV = 0. There is no voltage between them.':`There is a <b>voltage</b> between A and B because they are at different distances from Q. Drag one near the other's circle: it will snap on.`}
 drag($('s3'),p=>{if(A3.m)return null;const da=Math.hypot(A3.a.x-p.x,A3.a.y-p.y),db=Math.hypot(A3.b.x-p.x,A3.b.y-p.y);if(Math.min(da,db)>40)return null;return da<=db?'a':'b'},
-  (g,p)=>{const o=g==='a'?A3.b:A3.a;let n=snap(p.x,p.y,A3[g]);if(n.x===o.x&&n.y===o.y)n=A3[g];if(n!==A3[g]){A3[g]=n;draw3()}});
+  (g,p)=>{const o=g==='a'?A3.b:A3.a;let n=snap3(p.x,p.y,A3[g],o);if(Math.hypot(n.x-o.x,n.y-o.y)<20)n=A3[g];if(n!==A3[g]){A3[g]=n;draw3()}});
 $('s3').addEventListener('keydown',e=>{const d=keyDir(e);if(!d||A3.m)return;e.preventDefault();const g=e.shiftKey?'b':'a',o=g==='a'?A3.b:A3.a;let n=snap(A3[g].x+d[0]*SN,A3[g].y+d[1]*SN,A3[g]);if(n.x===o.x&&n.y===o.y)n=A3[g];A3[g]=n;draw3()});
 $('mv').onclick=()=>{if(A3.m)return;const {a,b}=A3,t0=performance.now(),T=1600;$('mv').disabled=true;
   const step=t=>{const f=Math.min(1,(t-t0)/T),e=f<.5?2*f*f:1-2*(1-f)*(1-f);A3.m={x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e};draw3();if(f<1)requestAnimationFrame(step);else setTimeout(()=>{A3.m=null;$('mv').disabled=false;draw3()},700)};requestAnimationFrame(step)};
