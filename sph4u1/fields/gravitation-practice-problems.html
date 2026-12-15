@@ -4,141 +4,140 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Practice Problems: Universal Gravitation &amp; Orbits</title>
-<meta name="claude:search" content="A practice problem generator for Grade 12 physics on universal gravitation, gravitational field strength and satellite orbits. Students pick a difficulty of one to three chili peppers, get a randomized word problem, type a numeric answer, choose its unit and check it, then reveal a step-by-step worked solution. Clean white worksheet look with a dark mode.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<meta name="claude:search" content="A practice problem generator for Grade 12 physics on universal gravitation, gravitational field strength and satellite orbits. Students pick a difficulty of one to three chili peppers, get a randomized word problem, type a numeric answer, choose its unit and check it, then reveal a step-by-step worked solution. Includes a pop-up of the class formula sheet. Light lavender worksheet look with white cards and an indigo accent.">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--muted:light-dark(#555c6b,#a0a7b5);--rule:light-dark(#d9dce3,#2b303b);--panel:light-dark(#f4f5f8,#171b23);--red:light-dark(#c1121f,#ff5c66);--blue:light-dark(#0b4f8a,#72b4f2);--green:light-dark(#1d6b35,#6fd08c);--amber:light-dark(#8a5a00,#f2c14e);--space:light-dark(#0b2340,#0b1a2e)}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;margin:0;overflow-x:clip}
-.band{padding:14px max(3vw,16px);max-width:1340px;margin:0 auto}
-#hdr{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-bottom:6px}
-h1{font-size:clamp(24px,3vw,34px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700;flex:1 1 420px}
-h2{font-size:20px;margin:0 0 8px;font-weight:600}
-p{margin:0 0 10px}
-.btn{font:600 15px Literata,serif;min-height:44px;padding:8px 14px;border-radius:6px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
-.btn:hover{background:var(--panel)}
-.btn.on{background:var(--ink);color:var(--bg)}
-.btn.go{border-color:var(--red);background:var(--red);color:#fff}
-.btn.go:hover{filter:brightness(1.1)}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}
-.seg .btn{border:none;border-radius:0;min-width:64px;letter-spacing:-.15em}
-.seg .btn+.btn{border-left:1.5px solid var(--ink)}
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.score{color:var(--muted);font-size:15px}
-.score b{color:var(--ink)}
-.consts{background:var(--panel);border-radius:6px;padding:8px 14px;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 22px}
-.consts span{white-space:nowrap}
-.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
-@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
-.card{border:1px solid var(--rule);border-radius:8px;padding:16px 18px;background:var(--bg)}
-.qhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
-.qhead .lvl{font-size:20px;letter-spacing:-.15em}
-.qhead .tag{color:var(--muted);font-size:14px}
-#qText{font-size:clamp(18px,1.9vw,21px);line-height:1.6}
-#qText p{margin:0 0 10px}
-.ask{font-weight:600}
-label.lbl{display:block;font-size:14px;color:var(--muted);font-weight:600;margin-bottom:6px}
-.ansrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#ans{font:16px Literata,serif;min-height:44px;padding:8px 10px;border:1.5px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);flex:1 1 140px;max-width:220px}
-#unit{font:16px Literata,serif;min-height:44px;padding:8px;border:1.5px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink)}
-.fmt{font-size:13px;color:var(--muted);margin:6px 0 0}
-.fb{margin-top:12px;padding:10px 14px;border-radius:0 6px 6px 0;border-left:4px solid var(--rule);background:var(--panel);min-height:48px}
-.fb:empty{display:none}
-.fb.ok{border-left-color:var(--green)}
-.fb.bad{border-left-color:var(--red)}
-.fb.warn{border-left-color:var(--amber)}
-.fb b.ok{color:var(--green)}.fb b.bad{color:var(--red)}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-#solCard{margin-top:18px}
-.sol{font-size:17px;line-height:1.6}
-.sol .given{color:var(--muted);margin-bottom:10px}
-.sol .st{margin:0 0 4px;font-weight:600;color:var(--blue);font-size:15px}
-.ln{display:block;padding:3px 0;line-height:2.6;overflow-x:auto;white-space:nowrap}
-.ln+.st{margin-top:10px}
-.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.3}
-.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}
-.fr>span:last-child{padding:0 4px}
-.rt{display:inline-flex;align-items:center}
-.rt>i{font-style:normal;font-size:1.5em;line-height:1}
-.rt>span{border-top:1.5px solid currentColor;padding:2px 3px 0}
-.final{font-weight:700;color:var(--red);font-size:19px}
-.note{font-size:14px;color:var(--muted)}
-sup,sub{line-height:0}
-/* chooser */
-#chooser{position:fixed;inset:0;background:color-mix(in srgb,var(--space) 92%,transparent);display:grid;place-items:center;z-index:50;padding:16px;overflow:auto}
-#chooser .box{background:var(--bg);border-radius:12px;padding:clamp(18px,3vw,32px);max-width:980px;width:100%}
-#chooser h2{font-size:clamp(24px,3vw,32px);margin-bottom:4px}
-#chooser .lede{color:var(--muted);margin-bottom:18px}
-.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-@media(max-width:640px){.levels{grid-template-columns:minmax(0,1fr)}}
-.levels button{font:inherit;color:var(--ink);text-align:left;background:var(--panel);border:2px solid var(--rule);border-radius:10px;padding:16px;cursor:pointer;min-height:44px;display:flex;flex-direction:column;gap:6px}
-.levels button:hover,.levels button:focus-visible{border-color:var(--red);outline:none}
-.levels .pep{font-size:34px;letter-spacing:-.2em;line-height:1.1}
-.levels b{font-size:19px}
-.levels span{font-size:15px;color:var(--muted)}
+  :root {
+    --bg: #f4f3fb; --panel: #ffffff; --ink: #1d1d2b; --muted: #61617a; --line: #dcdbea;
+    --accent: #4b47c9; --ok: #18794e; --warn: #a3470b; --bad: #b42318;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding-block: 8px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .wrap { max-width: 1360px; margin: 0 auto; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-bottom: 8px; }
+  h1 { font-size: 17px; margin: 0; }
+  header p { margin: 0; color: var(--muted); font-size: 14px; }
+  .badge { background: #fff1ec; border: 1px solid #f3c7b8; color: #111; border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 700; }
+  .badge:empty { display: none; }
+  header .sp { flex: 1; }
+  @media (max-width: 1400px) { header p { display: none; } }
+  .main { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+  .card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 6px; }
+  .card h2 .tag { text-transform: none; letter-spacing: 0; font-weight: 400; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+  .btn { border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 5px 12px; border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn:hover { filter: brightness(0.96); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn:focus-visible, input:focus-visible, select:focus-visible, .lvl:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  select, input[type=text] { font: inherit; padding: 5px 8px; border-radius: 8px; border: 1px solid #c9c8db; background: #fff; color: var(--ink); }
+  .consts { font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 18px; }
+  .consts b { color: var(--ink); font-weight: 600; }
+  .consts span { white-space: nowrap; }
+  #qText { font-size: 16px; line-height: 1.5; }
+  #qText p { margin: 0 0 4px; }
+  #qText .ask { font-weight: 700; margin-top: 6px; }
+  .answer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+  .answer label { font-weight: 600; }
+  #ans { width: 170px; font-variant-numeric: tabular-nums; }
+  .fmt { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+  .fb { margin-top: 8px; font-size: 14.5px; min-height: 1.2em; }
+  .fb.ok { color: var(--ok); font-weight: 600; }
+  .fb.warn { color: var(--warn); font-weight: 600; }
+  .fb.bad { color: var(--bad); font-weight: 600; }
+  .fb .note { font-weight: 400; color: var(--muted); }
+  .stuck { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; }
+  .stucklbl { font-weight: 600; color: var(--muted); }
+  .score { margin-left: auto; font-size: 14px; color: var(--muted); }
+  .score b { color: var(--ink); }
+  .sol { font-family: Cambria, "Times New Roman", serif; font-size: 16px; }
+  .sol .ln { margin: 5px 0; overflow-x: auto; overflow-y: hidden; white-space: nowrap; padding: 8px 0 4px; line-height: 2.2; }
+  .sol .given, .sol .note { font-family: system-ui, sans-serif; font-size: 13px; color: var(--muted); white-space: normal; }
+  .sol .given { margin-bottom: 4px; }
+  .sol .st { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; margin: 10px 0 2px; color: var(--accent); }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 2px; line-height: 1.3; }
+  .fr > span { padding: 0 4px; }
+  .fr > span:first-child { border-bottom: 1.5px solid currentColor; }
+  .rt { display: inline-flex; align-items: stretch; vertical-align: middle; }
+  .rt > sup { align-self: flex-start; font-size: .7em; margin: 2px -.45em 0 0; line-height: 1; }
+  .rt > i { font-style: normal; font-size: 1.5em; line-height: 1; align-self: center; }
+  .rt > span { border-top: 1.5px solid currentColor; padding: 2px 3px 0; }
+  .circ { display: inline-block; border: 2px solid var(--accent); border-radius: 50%; padding: 4px 12px; font-weight: 700; line-height: 1.4; }
+  .modal { position: fixed; inset: 0; background: rgba(20,20,40,.45); display: flex; align-items: center; justify-content: center; z-index: 10; padding: 16px; }
+  .modal .box { background: #fff; border-radius: 16px; padding: 20px 22px; max-width: 820px; width: 100%; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+  .modal h2 { margin: 0 0 4px; font-size: 20px; }
+  .modal p { margin: 0 0 12px; color: var(--muted); }
+  .lvls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 560px) { .lvls { grid-template-columns: 1fr; } }
+  .lvl { border: 2px solid var(--line); background: #fafaff; border-radius: 12px; padding: 12px; text-align: left; cursor: pointer; font: inherit; color: var(--ink); display: flex; flex-direction: column; justify-content: flex-start; gap: 4px; }
+  .lvl:hover { border-color: var(--accent); }
+  .lvl b.chili { display: block; font-size: 24px; letter-spacing: 2px; line-height: 1.3; min-height: 1.3em; color: var(--accent); }
+  .lvl span { font-size: 13px; color: var(--muted); }
+  sub, sup { line-height: 0; }
+  .sheetbox { max-width: 900px; height: calc(100vh - 32px); display: flex; flex-direction: column; padding: 12px 14px; }
+  .sheethead { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .sheethead h2 { font-size: 17px; margin: 0; }
+  .sheethead .sp { flex: 1; }
+  .sheethead a.btn { text-decoration: none; }
+  .sheetscroll { flex: 1; overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .sheetscroll img { width: 100%; min-width: 760px; display: block; }
 </style>
 </head>
 <body>
-<header class="band" id="hdr">
-  <h1>Practice Problems: Universal Gravitation &amp; Orbits</h1>
-  <div class="bar">
-    <div class="seg" role="group" aria-label="Difficulty">
-      <button class="btn" data-l="1" aria-label="Difficulty 1">🌶</button>
-      <button class="btn" data-l="2" aria-label="Difficulty 2">🌶🌶</button>
-      <button class="btn" data-l="3" aria-label="Difficulty 3">🌶🌶🌶</button>
-    </div>
-    <button class="btn" id="fs" hidden>Full screen</button>
-  </div>
-</header>
-<main class="band" style="padding-top:4px">
-  <div class="consts" aria-label="Constants">
-    <span>G = 6.67 × 10<sup>−11</sup> N·m²/kg²</span>
-    <span>m<sub>e</sub> = 5.98 × 10<sup>24</sup> kg</span>
-    <span>r<sub>e</sub> = 6.4 × 10<sup>6</sup> m</span>
-    <span>1 year = 365.25 days</span>
-  </div>
-  <div class="grid" style="margin-top:14px">
-    <section class="card" aria-live="polite">
-      <div class="qhead"><span class="lvl" id="qLvl"></span><span class="tag" id="qNum"></span></div>
-      <div id="qText"></div>
-    </section>
-    <section class="card">
-      <label class="lbl" for="ans">Your answer</label>
-      <div class="ansrow">
+<div class="wrap">
+  <header>
+    <h1>Practice Problems: Universal Gravitation &amp; Orbits</h1>
+    <span id="qLvl" class="badge" aria-label="Question difficulty"></span>
+    <p>Gravity, field strength and orbits: solve for the missing value</p>
+    <span class="sp"></span>
+    <button id="sheetBtn" class="btn" title="Show the SPH4U1 formula sheet">📄 Formula sheet</button>
+    <button id="fs" class="btn" title="Full screen" hidden>⛶ Full screen</button>
+    <button id="newBtn" class="btn primary">New problem</button>
+  </header>
+  <div class="main">
+    <div class="card">
+      <h2>Problem <span class="tag" id="qNum"></span></h2>
+      <div id="qText" aria-live="polite"></div>
+      <div class="answer">
+        <label for="ans">Your answer</label>
         <input id="ans" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="e.g. 630 or 1.8e-1">
         <select id="unit" aria-label="Unit"></select>
-        <button class="btn go" id="check">Check</button>
+        <button id="check" class="btn primary">Check</button>
       </div>
-      <p class="fmt">Type powers of ten as 3.2e7 or 3.2 x 10^7. Choose the unit too.</p>
-      <div class="fb" id="fb" role="status"></div>
-      <div class="actions">
-        <button class="btn" id="solBtn">Show solution</button>
-        <button class="btn" id="newBtn">New question</button>
+      <p class="fmt">Type powers of ten as 3.2e7 or 3.2 x 10^7.</p>
+      <div id="fb" class="fb" role="status"></div>
+      <div class="bar stuck">
+        <span class="stucklbl">Stuck?</span>
+        <button id="solBtn" class="btn">Show solution</button>
+        <span class="score" id="score"></span>
       </div>
-      <p class="score" id="score" style="margin:14px 0 0"></p>
-    </section>
-  </div>
-  <section class="card" id="solCard" hidden>
-    <h2>Solution</h2>
-    <div class="sol" id="sol"></div>
-  </section>
-</main>
-
-<div id="chooser" role="dialog" aria-modal="true" aria-labelledby="chTitle">
-  <div class="box">
-    <h2 id="chTitle">Choose your difficulty</h2>
-    <p class="lede">Every question is new. Type your answer, pick the unit and check it. Stuck? Show the full solution.</p>
-    <div class="levels">
-      <button data-l="1"><span class="pep">🌶</span><b>Mild</b><span>One formula: the force of gravity, field strength g, or centripetal acceleration.</span></button>
-      <button data-l="2"><span class="pep">🌶🌶</span><b>Medium</b><span>Convert units first, use kinematics to find g, or find a planet's or star's mass from an orbit.</span></button>
-      <button data-l="3"><span class="pep">🌶🌶🌶</span><b>Hot</b><span>Altitudes, orbital speed and period, geosynchronous orbits, and zero net force points.</span></button>
     </div>
+    <div id="solCard" class="card" hidden>
+      <h2>Solution</h2>
+      <div id="sol" class="sol"></div>
+    </div>
+  </div>
+</div>
+
+<div id="sheet" class="modal" role="dialog" aria-modal="true" aria-label="SPH4U1 Formulas and Constants" hidden>
+  <div class="box sheetbox">
+    <div class="sheethead"><h2>SPH4U1 Formulas &amp; Constants</h2><span class="sp"></span><a id="sheetPdf" class="btn" href="sph4u1-formula-sheet.pdf" target="_blank" rel="noopener" hidden>Open the PDF</a><button id="sheetClose" class="btn primary">Close</button></div>
+    <div class="sheetscroll"><img src="sph4u1-formula-sheet.png" alt="SPH4U1 Formulas and Constants reference sheet"></div>
+  </div>
+</div>
+
+<div id="chooser" class="modal" role="dialog" aria-modal="true" aria-labelledby="chTitle">
+  <div class="box">
+    <h2 id="chTitle">Choose question difficulty</h2>
+    <p>A new random problem is made each time: different planets, moons, masses, distances and altitudes.</p>
+    <div class="lvls">
+      <button class="lvl" data-l="1"><b class="chili" aria-label="1 chili">🌶️</b><span>Warm-up. One formula: the force of gravity, field strength g, or centripetal acceleration.</span></button>
+      <button class="lvl" data-l="2"><b class="chili" aria-label="2 chilies">🌶️🌶️</b><span>Convert units first, find g from a dropped object, or find a planet’s or star’s mass from an orbit.</span></button>
+      <button class="lvl" data-l="3"><b class="chili" aria-label="3 chilies">🌶️🌶️🌶️</b><span>Challenge. Altitudes, orbital speed and period, geosynchronous orbits, and zero net force points.</span></button>
+    </div>
+    <div style="text-align:right;margin-top:12px"><button id="chCancel" class="btn" hidden>Cancel</button></div>
   </div>
 </div>
 
@@ -146,10 +145,17 @@ sup,sub{line-height:0}
 <script>
 {
 /* ================= constants, numbers ================= */
-const G = 6.67e-11, ME = 5.98e24, RE = 6.4e6, DAY = 86400, YR = 365.25 * DAY;
+const G = 6.67e-11, DAY = 86400, YR = 365.25 * DAY;
 const PI = Math.PI;
-const R = (a, b) => a + Math.random() * (b - a);
-const pick = a => a[Math.floor(Math.random() * a.length)];
+// Earth: reference-sheet values by default; answers are also accepted with the class-notes values (5.98e24 kg, 6.4e6 m)
+let ME = 5.97e24, RE = 6.38e6;
+let rng = Math.random;
+function seeded(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function setEarth(notes) { ME = notes ? 5.98e24 : 5.97e24; RE = notes ? 6.4e6 : 6.38e6; BODY.Earth.m = ME; BODY.Earth.r = RE; }
+let LOOK = [];
+const look = s => { if (!LOOK.includes(s)) LOOK.push(s); };
+const R = (a, b) => a + rng() * (b - a);
+const pick = a => a[Math.floor(rng() * a.length)];
 const rsf = (x, sf) => +(+x).toPrecision(sf);
 const rnd = (a, b, sf) => rsf(R(a, b), sf);
 const rlog = (a, b, sf) => rsf(Math.exp(R(Math.log(a), Math.log(b))), sf);
@@ -209,54 +215,71 @@ const UNITS = [
 const U = Object.fromEntries(UNITS.map(u => [u.id, u]));
 const UL = { N: 'N', kg: 'kg', m: 'm', km: 'km', ms: 'm/s', kms: 'km/s', kmh: 'km/h', ms2: 'm/s<sup>2</sup>', Nkg: 'N/kg', s: 's', min: 'min', h: 'h', d: 'days', yr: 'years' };
 
-/* ================= bodies (formula sheet; Earth from notes) ================= */
+/* ================= bodies (values from the SPH4U1 formula sheet) ================= */
 const BODY = {
-  Earth: { name: 'Earth', m: ME, r: RE, earth: true },
-  Moon: { name: 'the Moon', m: 7.35e22, r: 1.74e6 },
-  Sun: { name: 'the Sun', m: 1.99e30, r: 6.96e8 },
-  Mercury: { name: 'Mercury', m: 3.30e23, r: 2.44e6 },
-  Venus: { name: 'Venus', m: 4.87e24, r: 6.05e6 },
-  Mars: { name: 'Mars', m: 6.42e23, r: 3.40e6, rot: 24.6 },
-  Jupiter: { name: 'Jupiter', m: 1.90e27, r: 6.91e7, rot: 9.93 },
-  Saturn: { name: 'Saturn', m: 5.68e26, r: 6.03e7, rot: 10.7 },
-  Uranus: { name: 'Uranus', m: 8.68e25, r: 2.56e7, rot: 17.2 },
-  Neptune: { name: 'Neptune', m: 1.02e26, r: 2.48e7, rot: 16.1 }
+  Earth: { name: 'Earth', sheet: true, m: 5.97e24, r: 6.38e6, earth: true },
+  Moon: { name: 'the Moon', sheet: true, m: 7.35e22, r: 1.74e6 },
+  Sun: { name: 'the Sun', sheet: true, m: 1.99e30, r: 6.96e8 },
+  Mercury: { name: 'Mercury', sheet: true, m: 3.30e23, r: 2.44e6 },
+  Venus: { name: 'Venus', sheet: true, m: 4.87e24, r: 6.05e6 },
+  Mars: { name: 'Mars', sheet: true, m: 6.42e23, r: 3.40e6, rot: 24.6 },
+  Jupiter: { name: 'Jupiter', sheet: true, m: 1.90e27, r: 6.91e7, rot: 9.93 },
+  Saturn: { name: 'Saturn', sheet: true, m: 5.68e26, r: 6.03e7, rot: 10.7 },
+  Uranus: { name: 'Uranus', sheet: true, m: 8.68e25, r: 2.56e7, rot: 17.2 },
+  Neptune: { name: 'Neptune', sheet: true, m: 1.02e26, r: 2.48e7, rot: 16.1 }
 };
-const FICT = ['Zorya', 'Halcyon', 'Corvane', 'Thessaly', 'Okeanos', 'Brannoch', 'Ostara', 'Kaelen', 'Nyxis', 'Marrow', 'Ashkara', 'Velmont'];
+// invented worlds: each name keeps the same data for the whole session
+const FICT = { rocky: ['Zorya', 'Halcyon', 'Corvane', 'Thessaly', 'Ostara', 'Kaelen'], gas: ['Okeanos', 'Brannoch', 'Nyxis', 'Velmont'], moon: ['Marrow', 'Ashkara', 'Lirien', 'Tavros'] };
+const FCACHE = {};
 function fict(kind = 'rocky') {
-  const nm = pick(FICT);
+  const nm = pick(FICT[kind]);
   let m, rho;
   if (kind === 'gas') { m = rlog(3e25, 3e27, 3); rho = R(700, 1700); }
   else if (kind === 'moon') { m = rlog(2e21, 2e23, 3); rho = R(1800, 3500); }
   else { m = rlog(2e23, 3e25, 3); rho = R(3500, 6000); }
-  const r = rsf(Math.cbrt(3 * m / (4 * PI * rho)), 3);
-  return { name: (kind === 'moon' ? 'the moon ' : 'the planet ') + nm, short: nm, m, r, rot: rnd(kind === 'gas' ? 8 : 15, kind === 'gas' ? 20 : 40, 3), fict: true };
+  const rot = rnd(kind === 'gas' ? 8 : 15, kind === 'gas' ? 20 : 40, 3);
+  if (!FCACHE[nm]) FCACHE[nm] = { name: (kind === 'moon' ? 'the moon ' : 'the planet ') + nm, short: nm, m, r: rsf(Math.cbrt(3 * m / (4 * PI * rho)), 3), rot, fict: true, kind };
+  return FCACHE[nm];
 }
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const nm = b => b.short || b.name.replace(/^the /, '');
-// sentence giving a body's data
-const bodyData = b => b.earth ? '' : `${cap(b.name)} has a mass of ${n(b.m)} kg and a radius of ${n(b.r)} m.`;
-const massData = b => b.earth ? '' : `${cap(b.name)} has a mass of ${n(b.m)} kg.`;
-const mSym = b => b.earth ? mE : 'm';
-const rSym = b => b.earth ? rE : 'r<sub>planet</sub>';
-const bm = b => b.earth ? n(ME, 3) : n(b.m);
-const br = b => b.earth ? n(RE, 2) : n(b.r);
+const nm2 = b => b.fict ? b.short : b.name;              // later mentions
+const an = s => { const t = String(s).replace(/<[^>]+>/g, '').replace(/\s/g, ''), i = t.split(/[.×]/)[0]; return /^8/.test(t) || (/^1[18]/.test(i) && [2, 5, 8].includes(i.length)) ? 'an' : 'a'; };
+const bodyData = b => b.sheet ? '' : `${cap(b.name)} has a mass of ${n(b.m)} kg and a radius of ${n(b.r)} m.`;
+const massData = b => b.sheet ? '' : `${cap(b.name)} has a mass of ${n(b.m)} kg.`;
+const mSym = b => b.earth ? mE : `m<sub>${nm(b)}</sub>`;
+const rSym = b => b.earth ? rE : `r<sub>${nm(b)}</sub>`;
+const bm = b => { if (b.sheet) look(`${mSym(b)} = ${n(b.m)} kg`); return n(b.m); };
+const br = b => { if (b.sheet) look(`${rSym(b)} = ${n(b.r)} m`); return n(b.r); };
+// "Given" entries: only data that is in the question (sheet data is listed separately)
+const gm = b => { const v = bm(b); return b.sheet ? '' : `${mSym(b)} = ${v} kg`; };
+const gr = b => { const v = br(b); return b.sheet ? '' : `${rSym(b)} = ${v} m`; };
+const SHEETM = { 'Earth': () => ME, 'the Moon': () => 7.35e22, 'the Sun': () => 1.99e30, 'Mercury': () => 3.30e23, 'Venus': () => 4.87e24, 'Mars': () => 6.42e23, 'Jupiter': () => 1.90e27, 'Saturn': () => 5.68e26, 'Uranus': () => 8.68e25, 'Neptune': () => 1.02e26 };
+const symOf = name => name === 'Earth' ? mE : `m<sub>${name.replace(/^the /, '')}</sub>`;
+const pm = (name, m) => { if (SHEETM[name]) { m = SHEETM[name](); look(`${symOf(name)} = ${n(m)} kg`); } return m; };
 
 /* ================= problem helpers ================= */
-// p: { text, dim, want, ans (SI), sf, unit (display), steps[], given }
-function done(p) { p.sf = p.sf || 3; if (!p.unit) p.unit = p.want || { F: 'N', M: 'kg', L: 'm', V: 'ms', A: 'ms2', T: 's' }[p.dim]; return p; }
-const ansLine = (sym, x, unit, sf) => `<span class="final">${sym} = ${n(x / U[unit].f, sf)} ${UL[unit]}</span>`;
-const gv = list => `<div class="given">Given: ${list.join(', &nbsp;')}</div>`;
+// p: { text, dim, want, ans (SI), sf, unit (display), steps[], tag }
+function done(p) {
+  if (LOOK.length) p.steps.unshift(`<div class="given">From the reference sheet: ${LOOK.join(', &nbsp;')}</div>`);
+  LOOK = []; p.steps = p.steps.filter(Boolean); p.sf = p.sf || 3;
+  if (!p.unit) p.unit = p.want || { F: 'N', M: 'kg', L: 'm', V: 'ms', A: 'ms2', T: 's' }[p.dim];
+  return p;
+}
+const ansLine = (sym, x, unit, sf) => `${sym} = <span class="circ">${n(x / U[unit].f, sf)} ${UL[unit]}</span>`;
+const gv = list => { list = list.filter(Boolean); return list.length ? `<div class="given">Given: ${list.join(', &nbsp;')}</div>` : ''; };
+// keep the held-back test bank out of the sim
+const near = (x, v, f = 0.03) => Math.abs(x / v - 1) < f;
 
 /* ================= LEVEL 1 ================= */
 const PAIRS = [
   { a: 'student', ma: [45, 95], b: 'student', mb: [45, 95], d: [0.5, 3] },
-  { a: 'car', ma: [1000, 2200], b: 'pickup truck', mb: [2200, 3500], d: [2, 8] },
-  { a: 'bowling ball', ma: [5, 7.3], b: 'bowling ball', mb: [5, 7.3], d: [0.25, 1.2] },
-  { a: 'cargo ship', ma: [2e7, 9e7], b: 'cargo ship', mb: [2e7, 9e7], d: [60, 600], log: 1 },
-  { a: 'astronaut', ma: [60, 110], b: 'space station', mb: [3e5, 4.5e5], d: [20, 120] },
-  { a: 'spacecraft', ma: [500, 5000], b: 'small asteroid', mb: [1e9, 1e12], d: [1e3, 1e5], log: 1 },
-  { a: 'lead sphere', ma: [50, 200], b: 'lead sphere', mb: [0.5, 5], d: [0.1, 0.5] }
+  { a: 'car', ma: [1000, 2200], b: 'pickup truck', mb: [2200, 3500], d: [3, 10] },
+  { a: 'bowling ball', ma: [5, 7.3], b: 'bowling ball', mb: [5, 7.3], d: [0.3, 1.2] },
+  { a: 'cargo ship', ma: [2e7, 9e7], b: 'cargo ship', mb: [2e7, 9e7], d: [100, 600], log: 1, sci: 1 },
+  { a: 'astronaut', ma: [60, 110], b: 'space station', mb: [3e5, 4.5e5], d: [60, 150] },
+  { a: 'spacecraft', ma: [500, 5000], b: 'small asteroid', mb: [1e9, 1e12], d: [1e3, 1e5], log: 1, sci: 1 },
+  { a: 'lead sphere', ma: [50, 200], b: 'lead sphere', mb: [0.5, 5], d: [0.3, 1.0] }
 ];
 function L1_fgTwo() {
   const c = pick(PAIRS), f = c.log ? rlog : rnd;
@@ -264,7 +287,7 @@ function L1_fgTwo() {
   const F = G * ma * mb / d ** 2;
   return done({
     tag: 'Newton’s law of universal gravitation',
-    text: `<p>Calculate the force of gravity between a ${n(ma, 2)} kg ${c.a} and a ${n(mb, 2)} kg ${c.b} whose centres are ${n(d, 2)} m apart.</p>`,
+    text: `<p>Calculate the force of gravity between ${an(n(ma, 2))} ${n(ma, 2)} kg ${c.a} and ${an(n(mb, 2))} ${n(mb, 2)} kg ${c.b} whose centres are ${n(d, 2)} m apart.</p>`,
     dim: 'F', ans: F, sf: 2,
     steps: [gv([`${m1} = ${n(ma, 2)} kg`, `${m2} = ${n(mb, 2)} kg`, `r = ${n(d, 2)} m`]),
       ln(`${Fg} = ${fr(`G${m1}${m2}`, 'r<sup>2</sup>')} = ${fr(`${P(Gs)}${P(n(ma, 2))}${P(n(mb, 2))}`, `${P(n(d, 2))}<sup>2</sup>`)}`),
@@ -273,31 +296,32 @@ function L1_fgTwo() {
 }
 const OBJ = [['student', 45, 95, 'standing on'], ['astronaut in a spacesuit', 110, 180, 'standing on'], ['rover', 180, 1000, 'resting on'], ['lander', 600, 2500, 'resting on'], ['backpack', 5, 20, 'sitting on'], ['dog', 8, 40, 'standing on']];
 function L1_fgSurface() {
-  const b = Math.random() < .3 ? BODY.Earth : Math.random() < .35 ? fict() : BODY[pick(['Moon', 'Mars', 'Mercury', 'Venus'])];
-  const o = pick(OBJ), m = rnd(o[1], o[2], 2);
+  const b = rng() < .3 ? BODY.Earth : rng() < .35 ? fict() : BODY[pick(['Moon', 'Mars', 'Mercury', 'Venus'])];
+  const o = pick(OBJ), m = rnd(o[1], o[2], 2), who = o[0].split(' ')[0];
   const F = G * m * b.m / b.r ** 2;
   return done({
     tag: 'Newton’s law of universal gravitation',
-    text: `<p>${b.earth ? '' : bodyData(b) + ' '}Calculate the force of gravity between a ${n(m, 2)} kg ${o[0]} and ${b.name} when the ${o[0].split(' ')[0]} is ${o[3]} the surface of ${b.name}.</p>`,
+    text: `<p>${b.sheet ? '' : bodyData(b) + ' '}Calculate the force of gravity between ${an(n(m, 2))} ${n(m, 2)} kg ${o[0]} and ${b.name} when the ${who} is ${o[3]} the surface of ${nm2(b)}.</p>`,
     dim: 'F', ans: F, sf: 2,
-    steps: [gv([`${m1} = ${n(m, 2)} kg`, `${m2} = ${mSym(b)} = ${bm(b)} kg`, `r = ${rSym(b)} = ${br(b)} m`]),
-      ln(`${Fg} = ${fr(`G${m1}${m2}`, 'r<sup>2</sup>')} = ${fr(`${P(Gs)}${P(n(m, 2))}${P(bm(b))}`, `${P(br(b))}<sup>2</sup>`)}`),
+    steps: [gv([`${m1} = ${n(m, 2)} kg`, gm(b), gr(b)]),
+      ln(`${Fg} = ${fr(`G${m1}${m2}`, 'r<sup>2</sup>')} &nbsp; with ${m2} = ${mSym(b)} and r = ${rSym(b)}`),
+      ln(`${Fg} = ${fr(`${P(Gs)}${P(n(m, 2))}${P(n(b.m))}`, `${P(n(b.r))}<sup>2</sup>`)}`),
       ln(ansLine(Fg, F, 'N', 2))]
   });
 }
-function gSteps(b, r, rTxt) {
-  return [ln(`${Fg} = ${fr(`G${m1}${m2}`, 'r<sup>2</sup>')} = ${m1}g &nbsp;&nbsp;so&nbsp;&nbsp; g = ${fr(`G${m2}`, 'r<sup>2</sup>')}`),
+function gSteps(b, rTxt) {
+  return [ln(`${Fg} = ${fr(`G${m1}${m2}`, 'r<sup>2</sup>')} = ${m1}g &nbsp;&nbsp;so&nbsp;&nbsp; g = ${fr(`G${mSym(b)}`, 'r<sup>2</sup>')}`),
     ln(`g = ${fr(`${P(Gs)}${P(n(b.m))}`, `${P(rTxt)}<sup>2</sup>`)}`)];
 }
 function L1_gSurface() { // never Earth
-  const b = Math.random() < .4 ? fict(pick(['rocky', 'rocky', 'gas', 'moon'])) : BODY[pick(['Moon', 'Mars', 'Mercury', 'Venus', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Sun'])];
+  const b = rng() < .4 ? fict(pick(['rocky', 'rocky', 'gas', 'moon'])) : BODY[pick(['Moon', 'Mars', 'Mercury', 'Venus', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Sun'])];
   const g = G * b.m / b.r ** 2;
-  const q = pick([`What is the gravitational field strength on the surface of ${b.name}?`, `Determine the gravitational field strength at the surface of ${b.name}.`, `Calculate g at the surface of ${b.name}.`]);
+  const q = pick([`What is the gravitational field strength on the surface of ${nm2(b)}?`, `Determine the gravitational field strength at the surface of ${nm2(b)}.`, `Calculate g at the surface of ${nm2(b)}.`]);
   return done({
     tag: 'Gravitational field strength',
-    text: `<p>${bodyData(b)}</p><p class="ask">${q}</p>`,
-    dim: 'A', want: null, unit: 'Nkg', ans: g, sf: 3,
-    steps: [gv([`m = ${n(b.m)} kg`, `r = ${n(b.r)} m`]), ...gSteps(b, b.r, n(b.r)), ln(ansLine('g', g, 'Nkg', 3))]
+    text: `${b.sheet ? '' : `<p>${bodyData(b)}</p>`}<p class="ask">${q}</p>`,
+    dim: 'A', unit: 'Nkg', ans: g, sf: 3,
+    steps: [gv([gm(b), gr(b)]), ...gSteps(b, n(b.r)), ln(ansLine('g', g, 'Nkg', 3))]
   });
 }
 function L1_gProbe() { // field at a distance from centre, never Earth
@@ -305,79 +329,85 @@ function L1_gProbe() { // field at a distance from centre, never Earth
   const r = rsf(b.r * R(1.5, 12), 2);
   const g = G * b.m / r ** 2;
   const what = pick(['space probe', 'comet', 'spacecraft', 'chunk of ice']);
+  bm(b);
   return done({
     tag: 'Gravitational field strength',
-    text: `<p>A ${what} is ${n(r, 2)} m from the centre of ${b.name}. ${massData(b)}</p><p class="ask">What is the gravitational field strength due to ${b.name} at the location of the ${what}?</p>`,
+    text: `<p>A ${what} is ${n(r, 2)} m from the centre of ${b.name}.</p><p class="ask">What is the gravitational field strength due to ${b.name} at the location of the ${what}?</p>`,
     dim: 'A', unit: 'Nkg', ans: g, sf: 2,
-    steps: [gv([`m = ${n(b.m)} kg`, `r = ${n(r, 2)} m`]), ...gSteps(b, r, n(r, 2)), ln(ansLine('g', g, 'Nkg', 2))]
+    steps: [gv([`r = ${n(r, 2)} m`]), ...gSteps(b, n(r, 2)), ln(ansLine('g', g, 'Nkg', 2))]
   });
 }
 const MOONS = [
-  { p: 'Earth', mp: ME, s: 'the Moon', ms: 7.35e22, d: 3.84e8 },
-  { p: 'Jupiter', mp: 1.90e27, s: 'Io', ms: 8.93e22, d: 4.22e8 },
-  { p: 'Jupiter', mp: 1.90e27, s: 'Europa', ms: 4.80e22, d: 6.71e8 },
-  { p: 'Jupiter', mp: 1.90e27, s: 'Ganymede', ms: 1.48e23, d: 1.07e9 },
-  { p: 'Saturn', mp: 5.68e26, s: 'Titan', ms: 1.35e23, d: 1.22e9 },
-  { p: 'Mars', mp: 6.42e23, s: 'Phobos', ms: 1.07e16, d: 9.38e6 },
-  { p: 'the Sun', mp: 1.99e30, s: 'Earth', ms: ME, d: 1.50e11 },
-  { p: 'the Sun', mp: 1.99e30, s: 'Mars', ms: 6.42e23, d: 2.28e11 },
-  { p: 'the Sun', mp: 1.99e30, s: 'Jupiter', ms: 1.90e27, d: 7.78e11 }
+  { p: 'Earth', s: 'the Moon', d: 3.84e8 },
+  { p: 'Jupiter', s: 'Io', ms: 8.93e22, d: 4.22e8 },
+  { p: 'Jupiter', s: 'Europa', ms: 4.80e22, d: 6.71e8 },
+  { p: 'Jupiter', s: 'Ganymede', ms: 1.48e23, d: 1.07e9 },
+  { p: 'Saturn', s: 'Titan', ms: 1.35e23, d: 1.22e9 },
+  { p: 'Saturn', s: 'Rhea', ms: 2.31e21, d: 5.27e8 },
+  { p: 'Saturn', s: 'Iapetus', ms: 1.81e21, d: 3.56e9 },
+  { p: 'Uranus', s: 'Oberon', ms: 3.08e21, d: 5.84e8 },
+  { p: 'Uranus', s: 'Miranda', ms: 6.59e19, d: 1.30e8 },
+  { p: 'Neptune', s: 'Proteus', ms: 4.4e19, d: 1.18e8, sf: 2 },
+  { p: 'Mars', s: 'Phobos', ms: 1.07e16, d: 9.38e6 },
+  { p: 'the Sun', s: 'Earth', d: 1.50e11 }, { p: 'the Sun', s: 'Mars', d: 2.28e11 }, { p: 'the Sun', s: 'Jupiter', d: 7.78e11 },
+  { p: 'the Sun', s: 'Venus', d: 1.08e11 }, { p: 'the Sun', s: 'Mercury', d: 5.79e10 }, { p: 'the Sun', s: 'Saturn', d: 1.43e12 }
 ];
 function L1_fgMoon() {
-  const c = pick(MOONS);
-  const F = G * c.mp * c.ms / c.d ** 2;
+  const c0 = pick(MOONS), mp = pm(c0.p, 0), ms = pm(c0.s, c0.ms);
+  const F = G * mp * ms / c0.d ** 2, sf = c0.sf || 3;
+  const sm = SHEETM[c0.s] ? '' : ` (mass ${n(ms, sf)} kg)`;
   return done({
     tag: 'Newton’s law of universal gravitation',
-    text: `<p>${cap(c.s)} (mass ${n(c.ms)} kg) orbits ${c.p} (mass ${n(c.mp)} kg). The average distance between their centres is ${n(c.d)} m.</p><p class="ask">Calculate the force of gravity between ${c.s} and ${c.p}.</p>`,
-    dim: 'F', ans: F, sf: 3,
-    steps: [gv([`${m1} = ${n(c.mp)} kg`, `${m2} = ${n(c.ms)} kg`, `r = ${n(c.d)} m`]),
-      ln(`${Fg} = ${fr(`G${m1}${m2}`, 'r<sup>2</sup>')} = ${fr(`${P(Gs)}${P(n(c.mp))}${P(n(c.ms))}`, `${P(n(c.d))}<sup>2</sup>`)}`),
-      ln(ansLine(Fg, F, 'N', 3))]
+    text: `<p>${cap(c0.s)}${sm} orbits ${c0.p}. The average distance between their centres is ${n(c0.d)} m.</p><p class="ask">Calculate the force of gravity between ${c0.s} and ${c0.p}.</p>`,
+    dim: 'F', ans: F, sf,
+    steps: [gv([sm ? `${symOf(c0.s)} = ${n(ms, sf)} kg` : '', `r = ${n(c0.d)} m`]),
+      ln(`${Fg} = ${fr(`G${m1}${m2}`, 'r<sup>2</sup>')} = ${fr(`${P(Gs)}${P(n(mp))}${P(n(ms, sf))}`, `${P(n(c0.d))}<sup>2</sup>`)}`),
+      ln(ansLine(Fg, F, 'N', sf))]
   });
 }
-function orbitBody() { return Math.random() < .45 ? BODY.Earth : Math.random() < .3 ? fict(pick(['rocky', 'gas'])) : BODY[pick(['Mars', 'Jupiter', 'Saturn', 'Moon', 'Venus', 'Neptune'])]; }
+function orbitBody() { return rng() < .45 ? BODY.Earth : rng() < .3 ? fict(pick(['rocky', 'gas'])) : BODY[pick(['Mars', 'Jupiter', 'Saturn', 'Moon', 'Venus', 'Neptune'])]; }
 function L1_ac() {
   const b = orbitBody();
   const r = rsf(b.r * R(1.08, 7), 2), v = rsf(Math.sqrt(G * b.m / r), 3);
   const a = v * v / r;
   return done({
     tag: 'Centripetal acceleration',
-    text: `<p>A satellite orbits ${b.name} with a speed of ${n(v, 3)} m/s at a distance of ${n(r, 2)} m from the centre of ${b.name}.</p><p class="ask">Calculate the acceleration of the satellite.</p>`,
+    text: `<p>A satellite orbits ${b.name} with a speed of ${n(v, 3)} m/s at a distance of ${n(r, 2)} m from the centre of ${nm2(b)}.</p><p class="ask">Calculate the acceleration of the satellite.</p>`,
     dim: 'A', unit: 'ms2', ans: a, sf: 2,
     steps: [gv([`v = ${n(v, 3)} m/s`, `r = ${n(r, 2)} m`]),
       ln(`${ac} = ${fr('v<sup>2</sup>', 'r')} = ${fr(`${P(n(v, 3))}<sup>2</sup>`, n(r, 2))}`),
-      ln(ansLine(ac, a, 'ms2', 2) + ` <span class="note">(toward the centre of ${b.name})</span>`)]
+      ln(ansLine(ac, a, 'ms2', 2) + ` <span class="note">(toward the centre of ${nm2(b)})</span>`)]
   });
 }
 
 /* ================= LEVEL 2 ================= */
 function L2_fgKm() {
-  const choice = Math.random();
-  let b, dkm, who;
+  let b, dkm;
   const o = pick([['student', 45, 95], ['astronaut', 60, 110], ['space probe', 300, 2000], ['satellite', 400, 3000]]);
   const m = rnd(o[1], o[2], 2);
-  if (choice < .5) { b = BODY.Earth; dkm = pick([3.84e5, rnd(1.2e4, 4e5, 3)]); }
+  if (rng() < .5) { b = BODY.Earth; dkm = rng() < .3 ? 3.84e5 : rnd(1.2e4, 4e5, 3); }
   else { b = BODY[pick(['Mars', 'Jupiter', 'Saturn', 'Moon', 'Neptune', 'Uranus'])]; dkm = rsf(b.r / 1e3 * R(1.3, 10), 3); }
   const r = dkm * 1e3, F = G * m * b.m / r ** 2;
   const where = (b.earth && dkm === 3.84e5) ? `at the Moon’s orbital radius, ${n(dkm)} km from the centre of Earth` : `${n(dkm)} km from the centre of ${b.name}`;
   return done({
     tag: 'Universal gravitation with unit conversion',
-    text: `<p>${massData(b)} Calculate the force of gravity between ${b.name} and a ${n(m, 2)} kg ${o[0]} ${where}.</p>`,
+    text: `<p>Calculate the force of gravity between ${b.name} and ${an(n(m, 2))} ${n(m, 2)} kg ${o[0]} ${where}.</p>`,
     dim: 'F', ans: F, sf: 2,
-    steps: [gv([`${m1} = ${n(m, 2)} kg`, `${m2} = ${bm(b)} kg`, `r = ${n(dkm)} km`]),
+    steps: [gv([`${m1} = ${n(m, 2)} kg`, gm(b), `r = ${n(dkm)} km`]),
       ln(`r = ${n(dkm)} km × ${fr('10<sup>3</sup> m', '1 km')} = ${n(r)} m`),
-      ln(`${Fg} = ${fr(`G${m1}${m2}`, 'r<sup>2</sup>')} = ${fr(`${P(Gs)}${P(n(m, 2))}${P(bm(b))}`, `${P(n(r))}<sup>2</sup>`)}`),
+      ln(`${Fg} = ${fr(`G${m1}${m2}`, 'r<sup>2</sup>')} = ${fr(`${P(Gs)}${P(n(m, 2))}${P(n(b.m))}`, `${P(n(r))}<sup>2</sup>`)}`),
       ln(ansLine(Fg, F, 'N', 2))]
   });
 }
 function L2_drop() {
-  const g = R(1.2, 24), h = rnd(0.8, 3.0, 2), t = rsf(Math.sqrt(2 * h / g), 2);
+  const place = pick([['a planet with no atmosphere', 'planet', 3, 25], ['a newly discovered planet with no atmosphere', 'planet', 3, 25], ['an airless moon', 'moon', 0.4, 3], ['a dwarf planet with no air', 'dwarf planet', 0.3, 2.5]]);
+  let g, h, t;
+  do { g = R(place[2], place[3]); h = rnd(0.8, 3.0, 2); t = rsf(Math.sqrt(2 * h / g), 2); } while (t === 1.7 && h === 1.8);
   const ans = 2 * h / t ** 2;
-  const where = pick(['a planet with no atmosphere', 'an airless moon', 'an asteroid-sized dwarf planet with no air', 'a newly discovered planet with no atmosphere']);
   const what = pick(['An object', 'A hammer', 'A rock', 'A wrench', 'A golf ball']);
   return done({
     tag: 'Finding g from kinematics',
-    text: `<p>${what} is dropped from rest on ${where}. It takes ${n(t, 2)} s to fall ${n(h, 2)} m.</p><p class="ask">Determine the gravitational field strength, g, on the surface of this ${where.includes('moon') ? 'moon' : 'world'}.</p>`,
+    text: `<p>${what} is dropped from rest on ${place[0]}. It takes ${n(t, 2)} s to fall ${n(h, 2)} m.</p><p class="ask">Determine the gravitational field strength, g, on the surface of this ${place[1]}.</p>`,
     dim: 'A', unit: 'Nkg', ans, sf: 2,
     steps: [gv([`v<sub>1</sub> = 0`, `Δt = ${n(t, 2)} s`, `Δd = ${n(h, 2)} m`, `a = g`]),
       ln(`Δd = v<sub>1</sub>Δt + ½aΔt<sup>2</sup> &nbsp;&nbsp; (v<sub>1</sub> = 0)`),
@@ -385,17 +415,17 @@ function L2_drop() {
       ln(ansLine('g', ans, 'Nkg', 2) + ` <span class="note">(1 m/s² = 1 N/kg)</span>`)]
   });
 }
-function L2_massFromG() {
-  const b = Math.random() < .65 ? fict(pick(['rocky', 'rocky', 'gas', 'moon'])) : BODY[pick(['Mars', 'Mercury', 'Venus', 'Moon', 'Jupiter', 'Neptune'])];
+function L2_massFromG() { // invented worlds only, so the answer can't be read off the sheet
+  const b = fict(pick(['rocky', 'rocky', 'gas', 'moon']));
   const g = rsf(G * b.m / b.r ** 2, 2);
-  const useKm = Math.random() < .6, rkm = rsf(b.r / 1e3, 3);
+  const useKm = rng() < .6, rkm = rsf(b.r / 1e3, 3);
   const rTxt = useKm ? `${n(rkm)} km` : `${n(b.r)} m`;
   const r = useKm ? rkm * 1e3 : b.r;
   const M = r * r * g / G;
   const how = pick([`An astronaut on ${b.name} measures the gravitational field strength at its surface to be ${n(g, 2)} N/kg.`, `The gravitational field strength at the surface of ${b.name} is ${n(g, 2)} N/kg.`, `A probe that lands on ${b.name} measures g = ${n(g, 2)} N/kg at the surface.`]);
   return done({
     tag: 'Mass of a planet from g',
-    text: `<p>${how} The radius of ${b.name} is ${rTxt}.</p><p class="ask">Determine the mass of ${b.name}.</p>`,
+    text: `<p>${how} The radius of ${nm2(b)} is ${rTxt}.</p><p class="ask">Determine the mass of ${nm2(b)}.</p>`,
     dim: 'M', ans: M, sf: 2,
     steps: [gv([`g = ${n(g, 2)} N/kg`, `r = ${rTxt}`]),
       ...(useKm ? [ln(`r = ${n(rkm)} km × ${fr('10<sup>3</sup> m', '1 km')} = ${n(r)} m`)] : []),
@@ -405,7 +435,7 @@ function L2_massFromG() {
   });
 }
 function satKms() {
-  const b = Math.random() < .5 ? BODY.Earth : BODY[pick(['Mars', 'Jupiter', 'Saturn', 'Venus', 'Neptune', 'Uranus'])];
+  const b = rng() < .5 ? BODY.Earth : BODY[pick(['Mars', 'Jupiter', 'Saturn', 'Venus', 'Neptune', 'Uranus'])];
   const r = rsf(b.r * R(1.1, 6), 2);
   const v = rsf(Math.sqrt(G * b.m / r) / 1e3, 3);
   const ms = rnd(150, 4000, 3);
@@ -415,7 +445,7 @@ function L2_satAc() {
   const { b, r, v, ms } = satKms(), vs = v * 1e3, a = vs * vs / r;
   return done({
     tag: 'Centripetal acceleration with unit conversion',
-    text: `<p>A ${n(ms)} kg satellite orbits ${b.name} with a speed of ${n(v)} km/s at a distance of ${n(r, 2)} m from the centre of ${b.name}.</p><p class="ask">Calculate the acceleration of the satellite.</p>`,
+    text: `<p>${cap(an(n(ms)))} ${n(ms)} kg satellite orbits ${b.name} with a speed of ${n(v)} km/s at a distance of ${n(r, 2)} m from the centre of ${b.name}.</p><p class="ask">Calculate the acceleration of the satellite.</p>`,
     dim: 'A', unit: 'ms2', ans: a, sf: 2,
     steps: [gv([`v = ${n(v)} km/s`, `r = ${n(r, 2)} m`]),
       ln(`v = ${n(v)} km/s × ${fr('10<sup>3</sup> m', '1 km')} = ${n(vs)} m/s`),
@@ -427,7 +457,7 @@ function L2_satFg() {
   const { b, r, v, ms } = satKms(), vs = v * 1e3, a = vs * vs / r, F = ms * a;
   return done({
     tag: 'Gravity as the centripetal force',
-    text: `<p>A ${n(ms)} kg satellite orbits ${b.name} with a speed of ${n(v)} km/s at a distance of ${n(r, 2)} m from the centre of ${b.name}.</p><p class="ask">Calculate the gravitational force on the satellite.</p>`,
+    text: `<p>${cap(an(n(ms)))} ${n(ms)} kg satellite orbits ${b.name} with a speed of ${n(v)} km/s at a distance of ${n(r, 2)} m from the centre of ${b.name}.</p><p class="ask">Calculate the gravitational force on the satellite.</p>`,
     dim: 'F', ans: F, sf: 2, tol: .03,
     steps: [gv([`m = ${n(ms)} kg`, `v = ${n(v)} km/s`, `r = ${n(r, 2)} m`]),
       ln(`v = ${n(v)} km/s × ${fr('10<sup>3</sup> m', '1 km')} = ${n(vs)} m/s`),
@@ -437,115 +467,125 @@ function L2_satFg() {
   });
 }
 // orbit data: central body, orbiter, period (value, unit), radius km
-function orbitData() {
-  const real = [
-    ['the Sun', 'Mercury', 0.241, 'yr', 5.79e7], ['the Sun', 'Venus', 0.615, 'yr', 1.08e8], ['the Sun', 'Mars', 1.88, 'yr', 2.28e8],
-    ['the Sun', 'Jupiter', 11.9, 'yr', 7.78e8], ['the Sun', 'Saturn', 29.5, 'yr', 1.43e9], ['the Sun', 'Uranus', 84.0, 'yr', 2.87e9],
-    ['the Sun', 'Neptune', 164.5, 'yr', 4.5e9], ['Earth', 'the Moon', 27.3, 'd', 3.84e5], ['Jupiter', 'Io', 1.77, 'd', 4.22e5],
-    ['Jupiter', 'Europa', 3.55, 'd', 6.71e5], ['Jupiter', 'Ganymede', 7.15, 'd', 1.07e6], ['Saturn', 'Titan', 15.9, 'd', 1.22e6], ['Mars', 'Phobos', 0.319, 'd', 9.38e3]
-  ];
-  if (Math.random() < .5) { const [c, o, T, tu, rkm] = pick(real); return { c, o, T, tu, rkm }; }
-  // invented star system
-  const star = pick(['a distant star', 'the star Tau Ceti', 'a red dwarf star', 'a star in the Orion arm', 'a young star']);
-  const Ms = 1.99e30 * R(0.3, 3);
-  const rkm = rlog(3e7, 3e9, 2), r = rkm * 1e3;
+const REAL_ORBITS = [
+  ['the Sun', 'Mercury', 0.241, 'yr', 5.79e7], ['the Sun', 'Venus', 0.615, 'yr', 1.08e8], ['the Sun', 'Mars', 1.88, 'yr', 2.28e8],
+  ['the Sun', 'Jupiter', 11.9, 'yr', 7.78e8], ['the Sun', 'Saturn', 29.5, 'yr', 1.43e9], ['the Sun', 'Uranus', 84.0, 'yr', 2.87e9],
+  ['the Sun', 'Neptune', 164.5, 'yr', 4.5e9], ['Earth', 'the Moon', 27.3, 'd', 3.84e5], ['Jupiter', 'Io', 1.77, 'd', 4.22e5],
+  ['Jupiter', 'Europa', 3.55, 'd', 6.71e5], ['Jupiter', 'Ganymede', 7.15, 'd', 1.07e6], ['Saturn', 'Titan', 15.9, 'd', 1.22e6], ['Mars', 'Phobos', 0.319, 'd', 9.38e3]
+];
+const STARS = [['a distant star', 0.5, 3], ['a red dwarf star', 0.1, 0.5], ['a young star', 0.8, 3], ['a Sun-like star', 0.9, 1.1], ['a massive blue star', 3, 8]];
+function orbitData(realChance) {
+  if (rng() < realChance) { const [c, o, T, tu, rkm] = pick(REAL_ORBITS); return { c, o, T, tu, rkm }; }
+  const s = pick(STARS);
+  const Ms = 1.99e30 * R(s[1], s[2]);
+  const rkm = rlog(1e7, 3e9, 3), r = rkm * 1e3;
   const Ts = 2 * PI * Math.sqrt(r ** 3 / (G * Ms));
   const tu = Ts / YR < 0.5 ? 'd' : 'yr';
   const T = rsf(Ts / (tu === 'd' ? DAY : YR), 3);
-  return { c: star, cAsk: 'the star', o: 'a planet', T, tu, rkm, inv: true };
+  return { c: s[0], cAsk: 'the star', o: 'a planet', T, tu, rkm, inv: true };
 }
-const osf = o => (o.inv || o.rkm === 4.5e9) ? 2 : 3;
+const osf = o => o.rkm === 4.5e9 ? 2 : 3;
+const showT = o => o.inv ? n(o.T) : nh(o.T);
+const showR = o => o.inv ? n(o.rkm) : n(o.rkm, Math.max(2, sd(o.rkm)));
 const tuL = tu => tu === 'd' ? 'days' : 'Earth years';
 const tuF = tu => tu === 'd' ? `${fr('24 h', '1 day')} × ${fr('3600 s', '1 h')}` : `${fr('365.25 days', '1 year')} × ${fr('24 h', '1 day')} × ${fr('3600 s', '1 h')}`;
 function orbitText(o) {
-  return o.inv ? `A planet orbits ${o.c} once every ${n(o.T)} ${tuL(o.tu)} in an approximately circular orbit with a radius of ${n(o.rkm)} km.`
-    : `${cap(o.o)} orbits ${o.c} in ${n(o.T)} ${tuL(o.tu)} in an approximately circular orbit at a radius of ${n(o.rkm)} km.`;
+  return o.inv ? `A planet orbits ${o.c} once every ${showT(o)} ${tuL(o.tu)} in an approximately circular orbit with a radius of ${showR(o)} km.`
+    : `${cap(o.o)} orbits ${o.c} in ${showT(o)} ${tuL(o.tu)} in an approximately circular orbit at a radius of ${showR(o)} km.`;
 }
 function orbitConv(o) {
   const Ts = o.T * (o.tu === 'd' ? DAY : YR), r = o.rkm * 1e3;
-  return { Ts, r, steps: [ln(`T = ${n(o.T)} ${o.tu === 'd' ? 'days' : 'years'} × ${tuF(o.tu)} = ${n(Ts, 4)} s`), ln(`r = ${n(o.rkm)} km × ${fr('10<sup>3</sup> m', '1 km')} = ${n(r)} m`)] };
+  return { Ts, r, steps: [ln(`T = ${showT(o)} ${o.tu === 'd' ? 'days' : 'years'} × ${tuF(o.tu)} = ${n(Ts, 4)} s`), ln(`r = ${showR(o)} km × ${fr('10<sup>3</sup> m', '1 km')} = ${n(r, osf(o))} m`)] };
 }
 function L2_orbitV() {
-  const o = orbitData(), { Ts, r, steps } = orbitConv(o), v = 2 * PI * r / Ts;
+  const o = orbitData(.55), { Ts, r, steps } = orbitConv(o), v = 2 * PI * r / Ts;
   const who = o.inv ? 'the planet' : o.o;
   return done({
     tag: 'Orbital speed from period',
     text: `<p>${orbitText(o)}</p><p class="ask">Determine the orbital speed of ${who}.</p>`,
     dim: 'V', unit: 'ms', ans: v, sf: osf(o),
-    steps: [gv([`T = ${n(o.T)} ${tuL(o.tu)}`, `r = ${n(o.rkm)} km`]), ...steps,
-      ln(`v = ${fr('Δd', 'Δt')} = ${fr('2πr', 'T')} = ${fr(`2π${P(n(r))}`, n(Ts, 4))}`),
+    steps: [gv([`T = ${showT(o)} ${tuL(o.tu)}`, `r = ${showR(o)} km`]), ...steps,
+      ln(`v = ${fr('Δd', 'Δt')} = ${fr('2πr', 'T')} = ${fr(`2π${P(n(r, osf(o)))}`, n(Ts, 4))}`),
       ln(ansLine('v', v, 'ms', osf(o)))]
   });
 }
-function L2_centralMass() {
-  const o = orbitData(), { Ts, r, steps } = orbitConv(o), M = 4 * PI * PI * r ** 3 / (G * Ts * Ts);
+function L2_centralMass() { // mostly invented stars (sheet masses would give the answer away)
+  const o = rng() < .2 ? (() => { const x = pick(REAL_ORBITS.slice(0, 7)); return { c: x[0], o: x[1], T: x[2], tu: x[3], rkm: x[4] }; })() : orbitData(0);
+  const { Ts, r, steps } = orbitConv(o), M = 4 * PI * PI * r ** 3 / (G * Ts * Ts);
   const cen = o.cAsk || o.c;
   return done({
     tag: 'Mass of a star or planet from an orbit',
     text: `<p>${orbitText(o)}</p><p class="ask">Determine the mass of ${cen}.</p>`,
     dim: 'M', ans: M, sf: osf(o), tol: .03,
-    steps: [gv([`T = ${n(o.T)} ${tuL(o.tu)}`, `r = ${n(o.rkm)} km`]), ...steps,
+    steps: [gv([`T = ${showT(o)} ${tuL(o.tu)}`, `r = ${showR(o)} km`]), ...steps,
       st('Gravity provides the centripetal force:'),
       ln(`${Fg} = F<sub>c</sub> &nbsp;&nbsp; ${fr(`G${m1}${m2}`, 'r<sup>2</sup>')} = ${fr(`4π<sup>2</sup>r${m2}`, 'T<sup>2</sup>')} &nbsp;&nbsp;so&nbsp;&nbsp; ${m1} = ${fr('4π<sup>2</sup>r<sup>3</sup>', 'GT<sup>2</sup>')}`),
-      ln(`${m1} = ${fr(`4π<sup>2</sup>${P(n(r))}<sup>3</sup>`, `${P(Gs)}${P(n(Ts, 4))}<sup>2</sup>`)}`),
+      ln(`${m1} = ${fr(`4π<sup>2</sup>${P(n(r, osf(o)))}<sup>3</sup>`, `${P(Gs)}${P(n(Ts, 4))}<sup>2</sup>`)}`),
       ln(ansLine(m1, M, 'kg', osf(o)))]
   });
 }
 function L2_vAtR() {
-  const b = Math.random() < .4 ? BODY.Earth : Math.random() < .3 ? fict(pick(['rocky', 'gas'])) : BODY[pick(['Mars', 'Jupiter', 'Saturn', 'Moon', 'Venus', 'Uranus'])];
+  const b = rng() < .4 ? BODY.Earth : rng() < .3 ? fict(pick(['rocky', 'gas'])) : BODY[pick(['Mars', 'Jupiter', 'Saturn', 'Moon', 'Venus', 'Uranus'])];
   const rkm = rsf(b.r / 1e3 * R(1.1, 8), 3), r = rkm * 1e3, v = Math.sqrt(G * b.m / r);
-  const what = pick(['A satellite', 'A space station', 'A weather satellite', 'A small moon']);
+  const opts = ['satellite', 'space station'];
+  if (b.earth) opts.push('weather satellite');
+  if (b.kind === 'gas' || ['Jupiter', 'Saturn', 'Uranus', 'Mars'].includes(b.name)) opts.push('small moon');
+  const what = pick(opts);
   return done({
     tag: 'Orbital speed',
-    text: `<p>${what} moves in a circular orbit ${n(rkm)} km from the centre of ${b.name}. ${massData(b)}</p><p class="ask">Determine its orbital speed.</p>`,
+    text: `<p>A ${what} moves in a circular orbit ${n(rkm)} km from the centre of ${b.name}. ${massData(b)}</p><p class="ask">Determine the orbital speed of the ${what}.</p>`,
     dim: 'V', unit: 'ms', ans: v, sf: 3,
-    steps: [gv([`m = ${bm(b)} kg`, `r = ${n(rkm)} km`]),
+    steps: [gv([gm(b), `r = ${n(rkm)} km`]),
       ln(`r = ${n(rkm)} km × ${fr('10<sup>3</sup> m', '1 km')} = ${n(r)} m`),
       ln(`${Fg} = F<sub>c</sub> &nbsp;&nbsp; ${fr(`G${m1}${m2}`, 'r<sup>2</sup>')} = ${fr(`${m2}v<sup>2</sup>`, 'r')} &nbsp;&nbsp;so&nbsp;&nbsp; v = ${rt(fr(`G${m1}`, 'r'))}`),
-      ln(`v = ${rt(fr(`${P(Gs)}${P(bm(b))}`, n(r)))}`),
+      ln(`v = ${rt(fr(`${P(Gs)}${P(n(b.m))}`, n(r)))}`),
       ln(ansLine('v', v, 'ms', 3))]
   });
 }
 
 /* ================= LEVEL 3 ================= */
 function altBody(allowEarth = true) {
-  if (allowEarth && Math.random() < .45) return BODY.Earth;
-  return Math.random() < .35 ? fict(pick(['rocky', 'moon', 'gas'])) : BODY[pick(['Moon', 'Mars', 'Jupiter', 'Saturn', 'Venus', 'Mercury', 'Neptune'])];
+  if (allowEarth && rng() < .45) return BODY.Earth;
+  return rng() < .35 ? fict(pick(['rocky', 'moon', 'gas'])) : BODY[pick(['Moon', 'Mars', 'Jupiter', 'Saturn', 'Venus', 'Mercury', 'Neptune'])];
 }
 function altKm(b) {
-  if (b.earth) return pick([rnd(250, 2000, 3), rnd(2000, 20000, 3), rnd(20000, 40000, 3), 35786, 410, 20200]);
-  return rsf(b.r / 1e3 * R(0.05, 3), pick([2, 3]));
+  let h;
+  if (b.earth) {
+    do { h = pick([rnd(250, 2000, 3), rnd(2000, 20000, 3), rnd(20000, 40000, 3), 35786, 20200]); } while (near(h, 1336) || near(h, 23222) || sd(h) < 2);
+    return h;
+  }
+  do { h = rsf(b.r / 1e3 * R(0.05, 3), 3); } while (sd(h) < 3);
+  return h;
 }
 function rFromAlt(b, hkm) {
   const r = hkm * 1e3 + b.r;
-  return { r, steps: [ln(`r = altitude + ${rSym(b)} = ${P(`${nh(hkm)} km × ${fr('10<sup>3</sup> m', '1 km')}`)} + ${br(b)} m`), ln(`r = ${n(hkm * 1e3, sd(hkm))} m + ${br(b)} m = ${n(r, 4)} m`)] };
+  return { r, steps: [ln(`r = altitude + ${rSym(b)} = ${P(`${nh(hkm)} km × ${fr('10<sup>3</sup> m', '1 km')}`)} + ${br(b)} m`), ln(`r = ${n(hkm * 1e3, sd(hkm))} m + ${n(b.r)} m = ${n(r, 4)} m`)] };
 }
 const vSteps = (b, r) => [
-  ln(`${Fg} = F<sub>c</sub> &nbsp;&nbsp; ${fr(`G${m1}${m2}`, 'r<sup>2</sup>')} = ${fr(`${m2}v<sup>2</sup>`, 'r')} &nbsp;&nbsp;so&nbsp;&nbsp; v = ${rt(fr(`G${m1}`, 'r'))}`),
+  ln(`${Fg} = F<sub>c</sub> &nbsp;&nbsp; ${fr(`G${mSym(b)}${m2}`, 'r<sup>2</sup>')} = ${fr(`${m2}v<sup>2</sup>`, 'r')} &nbsp;&nbsp;so&nbsp;&nbsp; v = ${rt(fr(`G${mSym(b)}`, 'r'))}`),
   ln(`v = ${rt(fr(`${P(Gs)}${P(bm(b))}`, n(r, 4)))} = ${n(Math.sqrt(G * b.m / r), 5)} m/s`)];
 function L3_altVEarthKmh() {
   const b = BODY.Earth, h = altKm(b), { r, steps } = rFromAlt(b, h), v = Math.sqrt(G * b.m / r);
   return done({
     tag: 'Orbital speed from altitude',
     text: `<p class="ask">Determine the orbital speed, in km/h, of a satellite that has an altitude of ${nh(h)} km above Earth’s surface.</p>`,
-    dim: 'V', want: 'kmh', ans: v, sf: 2,
-    steps: [gv([`altitude = ${nh(h)} km`, `${mE} = ${n(ME)} kg`, `${rE} = ${n(RE, 2)} m`]), ...steps, ...vSteps(b, r),
+    dim: 'V', want: 'kmh', ans: v, sf: 3, centre: Math.sqrt(G * b.m / b.r),
+    steps: [gv([`altitude = ${nh(h)} km`]), ...steps, ...vSteps(b, r),
       ln(`v = ${n(v, 5)} ${fr('m', 's')} × ${fr('1 km', '10<sup>3</sup> m')} × ${fr('3600 s', '1 h')}`),
-      ln(ansLine('v', v, 'kmh', 2))]
+      ln(ansLine('v', v, 'kmh', 3))]
   });
 }
 function L3_altT() {
   const b = altBody(), h = altKm(b), { r, steps } = rFromAlt(b, h), v = Math.sqrt(G * b.m / r), T = 2 * PI * r / v;
   const want = T < 3 * 3600 ? 'min' : 'h';
-  const sf = b.earth ? 2 : 3;
   return done({
     tag: 'Orbital period from altitude',
-    text: `<p>${b.earth ? '' : bodyData(b) + ' '}A satellite orbits ${b.name} at an altitude of ${nh(h)} km.</p><p class="ask">Determine the period of the satellite’s orbit in ${want === 'h' ? 'hours' : 'minutes'}.</p>`,
-    dim: 'T', want, ans: T, sf,
-    steps: [gv([`altitude = ${nh(h)} km`, `${mSym(b)} = ${bm(b)} kg`, `${rSym(b)} = ${br(b)} m`]), ...steps, ...vSteps(b, r),
+    text: `<p>${b.sheet ? '' : bodyData(b) + ' '}A satellite orbits ${b.name} at an altitude of ${nh(h)} km.</p><p class="ask">Determine the period of the satellite’s orbit in ${want === 'h' ? 'hours' : 'minutes'}.</p>`,
+    dim: 'T', want, ans: T, sf: 3,
+    steps: [gv([`altitude = ${nh(h)} km`, gm(b), gr(b)]), ...steps, ...vSteps(b, r),
       ln(`v = ${fr('2πr', 'T')} &nbsp;&nbsp;so&nbsp;&nbsp; T = ${fr('2πr', 'v')} = ${fr(`2π${P(n(r, 4))}`, n(v, 5))} = ${n(T, 5)} s`),
       ln(`T = ${n(T, 5)} s × ${want === 'h' ? fr('1 h', '3600 s') : fr('1 min', '60 s')}`),
-      ln(ansLine('T', T, want, sf))]
+      ln(ansLine('T', T, want, 3))]
   });
 }
 function L3_altVBody() {
@@ -554,36 +594,43 @@ function L3_altVBody() {
     tag: 'Orbital speed from altitude',
     text: `<p>Scientists wish to place a satellite in orbit around ${b.name} at an altitude of ${nh(h)} km. ${bodyData(b)}</p><p class="ask">Calculate the speed of the satellite.</p>`,
     dim: 'V', unit: 'ms', ans: v, sf: 3,
-    steps: [gv([`altitude = ${nh(h)} km`, `m = ${n(b.m)} kg`, `r<sub>planet</sub> = ${n(b.r)} m`]), ...steps, ...vSteps(b, r).slice(0, 1),
+    steps: [gv([`altitude = ${nh(h)} km`, gm(b), gr(b)]), ...steps, ...vSteps(b, r).slice(0, 1),
       ln(`v = ${rt(fr(`${P(Gs)}${P(n(b.m))}`, n(r, 4)))}`), ln(ansLine('v', v, 'ms', 3))]
   });
 }
+// zero net force: big body A, small body B. ref = which centre the distance is measured from
 const ZPAIRS = [
-  { a: 'Earth', ma: ME, b: 'the Moon', mb: 7.35e22, d: 3.84e8 },
-  { a: 'Jupiter', ma: 1.90e27, b: 'Io', mb: 8.93e22, d: 4.22e8 },
-  { a: 'Jupiter', ma: 1.90e27, b: 'Ganymede', mb: 1.48e23, d: 1.07e9 },
-  { a: 'Saturn', ma: 5.68e26, b: 'Titan', mb: 1.35e23, d: 1.22e9 },
-  { a: 'Mars', ma: 6.42e23, b: 'Phobos', mb: 1.07e16, d: 9.38e6 },
-  { a: 'the Sun', ma: 1.99e30, b: 'Earth', mb: ME, d: 1.50e11 }
+  { a: 'Earth', b: 'the Moon', d: 3.84e8, ref: 'a' },
+  { a: 'Jupiter', b: 'Io', mb: 8.93e22, d: 4.22e8, ref: 'b' },
+  { a: 'Jupiter', b: 'Ganymede', mb: 1.48e23, d: 1.07e9, ref: 'b' },
+  { a: 'Saturn', b: 'Titan', mb: 1.35e23, d: 1.22e9, ref: 'b' },
+  { a: 'Uranus', b: 'Oberon', mb: 3.08e21, d: 5.84e8, ref: 'b' },
+  { a: 'the Sun', b: 'Earth', d: 1.50e11, ref: 'b' },
+  { a: 'the Sun', b: 'Jupiter', d: 7.78e11, ref: 'b' }
 ];
 function L3_zero() {
   let c;
-  const k = Math.random();
-  if (k < .55) c = pick(ZPAIRS);
-  else if (k < .8) { const ma = rlog(1e14, 1e18, 2); c = { a: 'asteroid A', ma, b: 'asteroid B', mb: rsf(ma * R(0.05, 0.8), 2), d: rlog(5e4, 5e6, 2), sf: 2 }; }
-  else { const ma = rsf(1.99e30 * R(1, 4), 3); c = { a: 'star A', ma, b: 'star B', mb: rsf(ma * R(0.2, 0.9), 3), d: rlog(5e10, 5e12, 2), sf: 2 }; }
-  const ratio = Math.sqrt(c.mb / c.ma), x = c.d / (1 + ratio);
-  const sf = c.sf || 3;
+  const k = rng();
+  if (k < .55) { const z = pick(ZPAIRS); c = { ...z, ma: pm(z.a, 0), mb: pm(z.b, z.mb), sf: 3 }; }
+  else if (k < .8) {
+    const ma = rlog(1e14, 1e18, 3), ra = Math.cbrt(3 * ma / (4 * PI * 2000));
+    c = { a: 'asteroid A', ma, b: 'asteroid B', mb: rsf(ma * R(0.05, 0.8), 3), d: rsf(ra * R(10, 60), 3), sf: 3, ref: 'a' };
+  } else { const ma = rsf(1.99e30 * R(1, 4), 3); c = { a: 'star A', ma, b: 'star B', mb: rsf(ma * R(0.2, 0.9), 3), d: rlog(5e10, 5e12, 3), sf: 3, ref: 'a' }; }
+  const ratio = Math.sqrt(c.mb / c.ma), x = c.d / (1 + ratio), y = c.d - x;
+  const fromB = c.ref === 'b', ans = fromB ? y : x, refName = fromB ? c.b : c.a, sf = c.sf;
+  const ma = SHEETM[c.a] ? '' : `${cap(c.a)} has a mass of ${n(c.ma, sf)} kg.`, mb = SHEETM[c.b] ? '' : `${cap(c.b)} has a mass of ${n(c.mb, sf)} kg.`;
+  const sa = SHEETM[c.a] ? symOf(c.a) : m1, sb = SHEETM[c.b] ? symOf(c.b) : m2;
   return done({
     tag: 'Point of zero net force',
-    text: `<p>${cap(c.a)} has a mass of ${n(c.ma)} kg and ${c.b} has a mass of ${n(c.mb)} kg. Their centres are ${n(c.d, sf)} m apart.</p><p class="ask">Determine the location between ${c.a} and ${c.b} where a third mass would experience a net gravitational force of zero. Give its distance from the centre of ${c.a}.</p>`,
-    dim: 'L', unit: 'm', ans: x, sf,
-    steps: [gv([`${m1} = ${n(c.ma)} kg`, `${m2} = ${n(c.mb)} kg`, `d = ${n(c.d, sf)} m`, `x = distance from ${c.a}`]),
+    text: `<p>The centres of ${c.a} and ${c.b} are ${n(c.d, sf)} m apart. ${[ma, mb].filter(Boolean).join(' ')}</p><p class="ask">Determine the location between ${c.a} and ${c.b} where a third mass would experience a net gravitational force of zero. Give its distance from the centre of ${refName}.</p>`,
+    dim: 'L', unit: 'm', ans, sf,
+    steps: [gv([ma ? `${m1} = ${n(c.ma, sf)} kg` : '', mb ? `${m2} = ${n(c.mb, sf)} kg` : '', `d = ${n(c.d, sf)} m`, `x = distance from ${c.a}`]),
       st(`For zero net force, the pulls from both objects are equal:`),
-      ln(`${fr(`G${m1}m`, 'x<sup>2</sup>')} = ${fr(`G${m2}m`, '(d − x)<sup>2</sup>')} &nbsp;&nbsp;so&nbsp;&nbsp; ${fr('d − x', 'x')} = ${rt(fr(m2, m1))}`),
-      ln(`${rt(fr(m2, m1))} = ${rt(fr(n(c.mb), n(c.ma)))} = ${n(ratio, 4)}`),
-      ln(`x = ${fr('d', `1 + ${rt(fr(m2, m1))}`)} = ${fr(n(c.d, sf), `1 + ${n(ratio, 4)}`)}`),
-      ln(ansLine('x', x, 'm', sf) + ` <span class="note">from the centre of ${c.a}</span>`)]
+      ln(`${fr(`G${sa}m`, 'x<sup>2</sup>')} = ${fr(`G${sb}m`, '(d − x)<sup>2</sup>')} &nbsp;&nbsp;so&nbsp;&nbsp; ${fr('d − x', 'x')} = ${rt(fr(sb, sa))}`),
+      ln(`${rt(fr(sb, sa))} = ${rt(fr(n(c.mb, sf), n(c.ma, sf)))} = ${n(ratio, 4)}`),
+      ln(`x = ${fr('d', `1 + ${rt(fr(sb, sa))}`)} = ${fr(n(c.d, sf), `1 + ${n(ratio, 4)}`)} = ${n(x, 4)} m`),
+      ...(fromB ? [ln(`distance from ${c.b} = d − x = ${n(c.d, sf)} m − ${n(x, 4)} m`)] : []),
+      ln(ansLine(fromB ? 'd − x' : 'x', ans, 'm', sf) + ` <span class="note">from the centre of ${refName}</span>`)]
   });
 }
 function L3_gAlt() {
@@ -594,30 +641,32 @@ function L3_gAlt() {
   const ms = rnd(200, 3000, 3);
   return done({
     tag: 'Altitude from field strength',
-    text: `<p>${b.earth ? '' : bodyData(b) + ' '}The gravitational field strength is ${n(g, 2)} N/kg at the location of a ${n(ms)} kg satellite in orbit around ${b.name}.</p><p class="ask">Calculate the satellite’s altitude.</p>`,
-    dim: 'L', unit: 'km', ans: h, sf: 2, tol: .04,
-    steps: [gv([`g = ${n(g, 2)} N/kg`, `${mSym(b)} = ${bm(b)} kg`, `${rSym(b)} = ${br(b)} m`, `(the satellite’s mass is not needed)`]),
-      ln(`g = ${fr(`G${mSym(b)}`, 'r<sup>2</sup>')} &nbsp;&nbsp;so&nbsp;&nbsp; r = ${rt(fr(`G${mSym(b)}`, 'g'))} = ${rt(fr(`${P(Gs)}${P(bm(b))}`, n(g, 2)))} = ${n(r, 4)} m`),
-      ln(`altitude = r − ${rSym(b)} = ${n(r, 4)} m − ${br(b)} m = ${n(h, 4)} m`),
+    text: `<p>${b.sheet ? '' : bodyData(b) + ' '}The gravitational field strength is ${n(g, 2)} N/kg at the location of ${an(n(ms))} ${n(ms)} kg satellite in orbit around ${b.name}.</p><p class="ask">Calculate the satellite’s altitude.</p>`,
+    dim: 'L', unit: 'km', ans: h, sf: 2, tol: .04, centre: r,
+    steps: [gv([`g = ${n(g, 2)} N/kg`, gm(b), gr(b), `(the satellite’s mass is not needed)`]),
+      ln(`g = ${fr(`G${mSym(b)}`, 'r<sup>2</sup>')} &nbsp;&nbsp;so&nbsp;&nbsp; r = ${rt(fr(`G${mSym(b)}`, 'g'))} = ${rt(fr(`${P(Gs)}${P(n(b.m))}`, n(g, 2)))} = ${n(r, 4)} m`),
+      ln(`altitude = r − ${rSym(b)} = ${n(r, 4)} m − ${n(b.r)} m = ${n(h, 4)} m`),
       ln(ansLine('altitude', h, 'km', 2) + ` <span class="note">(= ${n(h, 2)} m)</span>`)]
   });
 }
-function geoBody() { return Math.random() < .5 ? fict(pick(['rocky', 'gas'])) : BODY[pick(['Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune'])]; }
+function geoBody() { return rng() < .5 ? fict(pick(['rocky', 'gas'])) : BODY[pick(['Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune'])]; }
 function geoSteps(b) {
   const T = b.rot * 3600, r = Math.cbrt(G * b.m * T * T / (4 * PI * PI));
+  bm(b);
   return { T, r, steps: [
     st('A geosynchronous satellite has the same period as the planet’s rotation.'),
     ln(`T = ${n(b.rot)} h × ${fr('3600 s', '1 h')} = ${n(T, 4)} s`),
-    ln(`${Fg} = F<sub>c</sub> &nbsp;&nbsp; ${fr(`G${m1}${m2}`, 'r<sup>2</sup>')} = ${fr(`4π<sup>2</sup>r${m2}`, 'T<sup>2</sup>')} &nbsp;&nbsp;so&nbsp;&nbsp; r = ${rt(fr(`G${m1}T<sup>2</sup>`, '4π<sup>2</sup>'), 3)}`),
-    ln(`r = ${rt(fr(`${P(Gs)}${P(n(b.m))}${P(n(T, 4))}<sup>2</sup>`, '4π<sup>2</sup>'), 3)} = ${n(r, 4)} m`)] };
+    ln(`${Fg} = F<sub>c</sub> &nbsp;&nbsp; ${fr(`G${mSym(b)}${m2}`, 'r<sup>2</sup>')} = ${fr(`4π<sup>2</sup>r${m2}`, 'T<sup>2</sup>')} &nbsp;&nbsp;so&nbsp;&nbsp; r<sup>3</sup> = ${fr(`G${mSym(b)}T<sup>2</sup>`, '4π<sup>2</sup>')}`),
+    ln(`r<sup>3</sup> = ${fr(`${P(Gs)}${P(n(b.m))}${P(n(T, 4))}<sup>2</sup>`, '4π<sup>2</sup>')} = ${n(r ** 3, 4)} m<sup>3</sup>`),
+    ln(`r = ${rt(n(r ** 3, 4) + ' m<sup>3</sup>', 3)} = ${n(r, 4)} m`)] };
 }
 function L3_geoV() {
   const b = geoBody(), { T, r, steps } = geoSteps(b), v = 2 * PI * r / T;
   return done({
     tag: 'Geosynchronous orbit',
-    text: `<p>${cap(b.name)} has a mass of ${n(b.m)} kg and rotates once every ${n(b.rot)} h.</p><p class="ask">Determine the speed, in kilometres per hour, of a satellite in a geosynchronous orbit around ${b.name}.</p>`,
+    text: `<p>${b.sheet ? cap(b.name) : `${cap(b.name)} has a mass of ${n(b.m)} kg and`} rotates once every ${n(b.rot)} h.</p><p class="ask">Determine the speed, in kilometres per hour, of a satellite in a geosynchronous orbit around ${nm2(b)}.</p>`,
     dim: 'V', want: 'kmh', ans: v, sf: 3,
-    steps: [gv([`m = ${n(b.m)} kg`, `T = ${n(b.rot)} h`]), ...steps,
+    steps: [gv([gm(b), `T = ${n(b.rot)} h`]), ...steps,
       ln(`v = ${fr('2πr', 'T')} = ${fr(`2π${P(n(r, 4))}`, n(T, 4))} = ${n(v, 5)} m/s`),
       ln(`v = ${n(v, 5)} ${fr('m', 's')} × ${fr('1 km', '10<sup>3</sup> m')} × ${fr('3600 s', '1 h')}`),
       ln(ansLine('v', v, 'kmh', 3))]
@@ -627,23 +676,22 @@ function L3_geoAlt() {
   const b = geoBody(), { r, steps } = geoSteps(b), h = r - b.r;
   return done({
     tag: 'Geosynchronous orbit',
-    text: `<p>${bodyData(b)} It rotates once every ${n(b.rot)} h.</p><p class="ask">At what altitude above the surface of ${b.name} must a geosynchronous satellite orbit?</p>`,
-    dim: 'L', unit: 'km', ans: h, sf: 3,
-    steps: [gv([`m = ${n(b.m)} kg`, `r<sub>planet</sub> = ${n(b.r)} m`, `T = ${n(b.rot)} h`]), ...steps,
-      ln(`altitude = r − r<sub>planet</sub> = ${n(r, 4)} m − ${n(b.r)} m = ${n(h, 4)} m`),
+    text: `<p>${b.sheet ? `${cap(b.name)} rotates` : bodyData(b) + ' It rotates'} once every ${n(b.rot)} h.</p><p class="ask">At what altitude above the surface of ${nm2(b)} must a geosynchronous satellite orbit?</p>`,
+    dim: 'L', unit: 'km', ans: h, sf: 3, centre: r,
+    steps: [gv([gm(b), gr(b), `T = ${n(b.rot)} h`]), ...steps,
+      ln(`altitude = r − ${rSym(b)} = ${n(r, 4)} m − ${br(b)} m = ${n(h, 4)} m`),
       ln(ansLine('altitude', h, 'km', 3))]
   });
 }
 function L3_fgAlt() {
   const b = altBody(), h = altKm(b), { r, steps } = rFromAlt(b, h), ms = rnd(150, 5000, 3), F = G * ms * b.m / r ** 2;
-  const sf = b.earth ? 2 : 3;
   return done({
     tag: 'Universal gravitation from altitude',
-    text: `<p>${b.earth ? '' : bodyData(b) + ' '}A ${n(ms)} kg satellite orbits ${b.name} at an altitude of ${nh(h)} km.</p><p class="ask">Calculate the force of gravity on the satellite.</p>`,
-    dim: 'F', ans: F, sf,
-    steps: [gv([`${m1} = ${n(ms)} kg`, `${m2} = ${bm(b)} kg`, `altitude = ${nh(h)} km`]), ...steps,
-      ln(`${Fg} = ${fr(`G${m1}${m2}`, 'r<sup>2</sup>')} = ${fr(`${P(Gs)}${P(n(ms))}${P(bm(b))}`, `${P(n(r, 4))}<sup>2</sup>`)}`),
-      ln(ansLine(Fg, F, 'N', sf))]
+    text: `<p>${b.sheet ? '' : bodyData(b) + ' '}${cap(an(n(ms)))} ${n(ms)} kg satellite orbits ${b.name} at an altitude of ${nh(h)} km.</p><p class="ask">Calculate the force of gravity on the satellite.</p>`,
+    dim: 'F', ans: F, sf: 3,
+    steps: [gv([`${m1} = ${n(ms)} kg`, gm(b), gr(b), `altitude = ${nh(h)} km`]), ...steps,
+      ln(`${Fg} = ${fr(`G${m1}${mSym(b)}`, 'r<sup>2</sup>')} = ${fr(`${P(Gs)}${P(n(ms))}${P(bm(b))}`, `${P(n(r, 4))}<sup>2</sup>`)}`),
+      ln(ansLine(Fg, F, 'N', 3))]
   });
 }
 
@@ -653,6 +701,7 @@ const GEN = {
   3: [L3_altVEarthKmh, L3_altT, L3_altVBody, L3_zero, L3_gAlt, L3_geoV, L3_geoAlt, L3_fgAlt]
 };
 window.__GEN = GEN;
+window.__T = { seeded, setEarth, setRng: f => { rng = f; } };
 
 /* ================= UI ================= */
 const $ = id => document.getElementById(id);
@@ -670,65 +719,100 @@ function nextGen(l) {
 }
 function newQ(l = S.lvl) {
   S.lvl = l;
-  document.querySelectorAll('.seg .btn').forEach(b => b.classList.toggle('on', +b.dataset.l === l));
-  S.p = nextGen(l)();
-  S.count++; S.solved = false; S.shown = false; S.counted = false;
-  $('qLvl').textContent = '🌶'.repeat(l);
-  $('qNum').textContent = `Question ${S.count} · ${S.p.tag}`;
+  const gen = nextGen(l), seed = Math.floor(Math.random() * 2 ** 31);
+  rng = seeded(seed); setEarth(false); LOOK = []; S.p = gen();
+  rng = seeded(seed); setEarth(true); LOOK = []; const q2 = gen(), alt = q2.text === S.p.text ? q2.ans : S.p.ans;
+  setEarth(false); rng = Math.random; LOOK = [];
+  S.p.alt = Math.abs(alt / S.p.ans - 1) > 1e-9 ? alt : null;
+  S.count++; S.solved = false; S.shown = false; S.counted = false; S.tries = 0;
+  $('qLvl').textContent = '🌶️'.repeat(l); $('qLvl').title = 'Question difficulty';
+  $('qNum').textContent = `· ${S.p.tag}`;
   $('qText').innerHTML = S.p.text;
   $('ans').value = ''; $('unit').value = '';
   $('fb').className = 'fb'; $('fb').innerHTML = '';
   $('solCard').hidden = true; $('solBtn').textContent = 'Show solution';
   $('chooser').hidden = true;
   score();
+  $('ans').focus({ preventScroll: true });
 }
-function score() { $('score').innerHTML = S.tried ? `Correct: <b>${S.right}</b> of <b>${S.tried}</b> questions tried` : ''; }
+function score() { $('score').innerHTML = S.tried ? `Correct on the first try: <b>${S.right}</b> of <b>${S.tried}</b>` : ''; }
 
 function parseNum(raw) {
-  let s = raw.replace(/[\s,]/g, '').replace(/[−–]/g, '-').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, c => '0123456789-'['⁰¹²³⁴⁵⁶⁷⁸⁹⁻'.indexOf(c)]);
+  let s = raw.trim();
+  if (/^[+-]?\d+,\d{1,2}$/.test(s)) s = s.replace(',', '.');           // decimal comma, e.g. 1,5
+  s = s.replace(/[\s,]/g, '').replace(/[−–]/g, '-').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, c => '0123456789-'['⁰¹²³⁴⁵⁶⁷⁸⁹⁻'.indexOf(c)]);
   const m = s.match(/^([+-]?(?:\d+\.?\d*|\.\d+))(?:(?:e|E)([+-]?\d+)|(?:[x×X*·])10\^?([+-]?\d+))?$/);
   if (!m) return null;
   const mant = m[1], ex = +(m[2] ?? m[3] ?? 0);
   const v = parseFloat(mant) * 10 ** ex;
-  if (!isFinite(v)) return null;
+  if (!isFinite(v) || v === 0) return null;
   const digits = mant.replace(/^[+-]/, '').replace('.', '').replace(/^0+/, '');
   let min, max;
   if (mant.includes('.')) min = max = Math.max(1, digits.length);
   else { max = Math.max(1, digits.length); min = Math.max(1, digits.replace(/0+$/, '').length); }
   return { v, min, max, mant };
 }
+const LONG = { h: 'hours', min: 'minutes', kmh: 'km/h', s: 'seconds', km: 'km', m: 'm' };
 function check() {
   const p = S.p, fb = $('fb');
   const say = (c, h) => { fb.className = 'fb ' + c; fb.innerHTML = h; };
-  const x = parseNum($('ans').value);
-  if (!x) return say('warn', 'Type a number first, for example 630, 0.18 or 2.7e19.');
+  const raw = $('ans').value;
+  const x = parseNum(raw);
+  if (!x) return say('warn', /[a-zA-Z]{2,}|\d\s*[a-zA-Z/]+$/.test(raw.trim()) && !/e/i.test(raw.replace(/^[^a-zA-Z]*/, '').charAt(0)) ? 'Type only the number here, then pick the unit from the menu.' : 'Type a number first, for example 630, 0.18 or 2.7e19.');
   const uid = $('unit').value;
   if (!uid) return say('warn', 'Choose a unit for your answer.');
   const u = U[uid];
+  S.tries = (S.tries || 0) + 1;
   if (!S.counted) { S.counted = true; S.tried++; }
-  if (u.d !== p.dim) { score(); return say('bad', '<b class="bad">✗</b> That unit does not match the quantity you are finding. Think about what kind of quantity it is.'); }
-  if (p.want && uid !== p.want) { score(); return say('warn', `Right kind of unit, but the question asks for the answer in ${U[p.want].l}.`); }
+  score();
+  if (u.d !== p.dim) return say('bad', '✗ That unit does not match the quantity you are finding. Think about what kind of quantity it is.');
   const si = x.v * u.f;
   const e = Math.floor(Math.log10(Math.abs(x.v)) + 1e-12);
-  const ulp = 0.5 * 10 ** (e - (x.min - 1)) * u.f / Math.abs(p.ans);
-  const tol = Math.min(0.08, Math.max(p.tol || 0.02, ulp + 0.006));
-  const rel = Math.abs(si - p.ans) / Math.abs(p.ans);
-  if (rel > tol) {
-    let msg = '<b class="bad">✗</b> Not quite. Check your equation, your unit conversions and your arithmetic.';
+  const digs = Math.max(x.min, Math.min(x.max, p.sf - 1), 1);
+  const ulp = 0.5 * 10 ** (e - (digs - 1)) * u.f / Math.abs(p.ans);
+  const tol = Math.min(0.05, Math.max(p.tol || 0.02, ulp + 0.004));
+  const relTo = v => Math.abs(si - v) / Math.abs(v);
+  let rel = relTo(p.ans);
+  if (p.alt) rel = Math.min(rel, relTo(p.alt));
+  const right = rel <= tol;
+  if (p.want && uid !== p.want) {
+    return say('warn', right ? `Your value is correct. Now convert it to ${LONG[p.want] || U[p.want].l}, as the question asks.` : `✗ Not quite. Also, the question asks for the answer in ${LONG[p.want] || U[p.want].l}.`);
+  }
+  if (!right) {
+    let msg = '✗ Not quite. Check your equation, your unit conversions and your arithmetic.';
     const k = si / p.ans;
     for (const [f, t] of [[1e3, 'a factor of 1000 (km vs m?)'], [1e-3, 'a factor of 1000 (km vs m?)'], [3.6, 'a factor of 3.6 (m/s vs km/h?)'], [1 / 3.6, 'a factor of 3.6 (m/s vs km/h?)'], [1e6, 'a factor of 10⁶ (did you square km?)'], [1e-6, 'a factor of 10⁶ (did you square km?)']])
-      if (Math.abs(k / f - 1) < 0.04) msg = `<b class="bad">✗</b> Close, but you are off by ${t}`;
-    score(); return say('bad', msg);
+      if (Math.abs(k / f - 1) < 0.04) msg = `✗ Close, but you are off by ${t}`;
+    if (p.centre && p.dim === 'L' && relTo(p.centre) < 0.04) msg = '✗ That is the distance from the centre. Altitude is measured from the surface.';
+    if (p.centre && p.dim === 'V' && relTo(p.centre) < 0.02) msg = '✗ Not quite. Check the orbital radius you used.';
+    if ((p.dim === 'F' || p.dim === 'A') && (Math.abs(k / 4 - 1) < 0.04 || Math.abs(k * 4 - 1) < 0.04)) msg = '✗ Not quite. Did you use a radius (not a diameter) and square it?';
+    return say('bad', msg);
   }
-  if (!S.solved) { S.solved = true; if (!S.shown) S.right++; }
+  if (!S.solved) { S.solved = true; if (!S.shown && S.tries === 1) S.right++; }
   score();
-  let msg = `<b class="ok">✓ Correct!</b> ${p.steps[p.steps.length - 1].replace(/<\/?div[^>]*>/g, '').replace(/class="final"/, '')}`;
+  let msg = `✓ Correct! ${p.steps[p.steps.length - 1].replace(/<\/?div[^>]*>/g, '').replace(/<span class="circ">(.*?)<\/span>/, '$1')}`;
   if (x.max < p.sf - 1 || x.min > p.sf + 1) msg += ` <span class="note">Check your significant digits: the data supports ${p.sf}.</span>`;
   if (S.shown) msg += ' <span class="note">(You looked at the solution, so this one doesn’t count toward your score.)</span>';
+  else if (S.tries > 1) msg += ' <span class="note">(Only first-try answers count toward your score.)</span>';
   say('ok', msg);
 }
 $('check').onclick = check;
-$('ans').addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+$('sheetBtn').onclick = () => { $('sheet').hidden = false; $('sheetClose').focus(); };
+const closeSheet = () => { if (!$('sheet').hidden) { $('sheet').hidden = true; $('sheetBtn').focus(); } };
+$('sheetClose').onclick = closeSheet;
+$('sheet').onclick = e => { if (e.target === $('sheet')) closeSheet(); };
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (!$('sheet').hidden) closeSheet(); else if (!$('chooser').hidden && S.p) { $('chooser').hidden = true; $('newBtn').focus(); } }
+  if (e.key === 'Tab') { // keep focus inside an open dialog
+    const dlg = !$('sheet').hidden ? $('sheet') : !$('chooser').hidden ? $('chooser') : null; if (!dlg) return;
+    const f = [...dlg.querySelectorAll('button:not([hidden]),a[href]:not([hidden])')]; if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  }
+});
+document.querySelector('.lvl').focus();
+if (location.protocol.startsWith('http') && /github\.io$/.test(location.hostname)) $('sheetPdf').hidden = false;
+['ans', 'unit'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); check(); } }));
 $('solBtn').onclick = () => {
   const c = $('solCard');
   if (c.hidden) {
@@ -738,14 +822,17 @@ $('solBtn').onclick = () => {
     c.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
   } else { c.hidden = true; $('solBtn').textContent = 'Show solution'; }
 };
-$('newBtn').onclick = () => newQ();
-document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => newQ(+b.dataset.l));
+const openChooser = () => { $('chooser').hidden = false; $('chCancel').hidden = !S.p; document.querySelector('.lvl').focus(); };
+$('newBtn').onclick = openChooser;
+$('chCancel').onclick = () => { $('chooser').hidden = true; $('newBtn').focus(); };
+$('chooser').onclick = e => { if (e.target === $('chooser') && S.p) $('chooser').hidden = true; };
+document.querySelectorAll('.lvl').forEach(b => b.onclick = () => newQ(+b.dataset.l));
 
 /* full screen */
 const de = document.documentElement, fsOn = () => document.fullscreenElement || document.webkitFullscreenElement;
 if ((de.requestFullscreen || de.webkitRequestFullscreen) && !document.querySelector('script[src*="fullscreen.js"]')) {
   const fb = $('fs'); fb.hidden = false;
-  const upd = () => fb.textContent = fsOn() ? 'Exit full screen' : 'Full screen';
+  const upd = () => fb.textContent = fsOn() ? '✕ Exit full screen' : '⛶ Full screen';
   fb.onclick = () => { try { if (fsOn()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { const r = (de.requestFullscreen || de.webkitRequestFullscreen).call(de); if (r && r.catch) r.catch(() => fb.textContent = 'Full screen unavailable'); } } catch (e) { fb.textContent = 'Full screen unavailable'; } };
   document.addEventListener('fullscreenchange', upd); document.addEventListener('webkitfullscreenchange', upd);
 }
